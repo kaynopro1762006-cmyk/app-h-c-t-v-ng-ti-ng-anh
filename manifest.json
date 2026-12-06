@@ -1,0 +1,8 @@
+{
+  "name": "OpenVocab — Học & Kiểm tra Từ vựng Tiếng Anh",
+  "short_name": "OpenVocab",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f6f7fb",
+  "theme_color": "#4f46e5"
+}
