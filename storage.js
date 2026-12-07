@@ -7,6 +7,69 @@
   const DEFAULT_STORAGE_KEY = 'openvocab_v1_data';
   let currentStorageKey = DEFAULT_STORAGE_KEY;
   let onStateChangeListener = null;
+  let onStreakChangeListener = null;
+
+  const STREAK_MILESTONES = [3, 7, 14, 21, 30, 50, 75, 100, 180, 365];
+
+  function getLocalDateKey(dateObj) {
+    const d = dateObj || new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return y + '-' + m + '-' + day;
+  }
+
+  function shiftLocalDateKey(dateKey, deltaDays) {
+    const parts = String(dateKey || '').split('-').map((n) => parseInt(n, 10));
+    if (parts.length !== 3 || parts.some(isNaN)) return getLocalDateKey();
+    const d = new Date(parts[0], parts[1] - 1, parts[2] + deltaDays);
+    return getLocalDateKey(d);
+  }
+
+  function diffLocalDays(fromKey, toKey) {
+    if (!fromKey || !toKey) return 9999;
+    const a = String(fromKey).split('-').map((n) => parseInt(n, 10));
+    const b = String(toKey).split('-').map((n) => parseInt(n, 10));
+    if (a.length !== 3 || b.length !== 3 || a.some(isNaN) || b.some(isNaN)) return 9999;
+    const t1 = new Date(a[0], a[1] - 1, a[2]).getTime();
+    const t2 = new Date(b[0], b[1] - 1, b[2]).getTime();
+    return Math.round((t2 - t1) / 86400000);
+  }
+
+  function createDefaultStreak() {
+    return {
+      current: 0,
+      best: 0,
+      lastActiveDate: '',
+      todayDate: '',
+      todayActions: 0,
+      dailyGoal: 5,
+      activeDates: [],
+      frozenDates: [],
+      freezes: 1,
+      totalDaysStudied: 0
+    };
+  }
+
+  function normalizeStreak(raw) {
+    const def = createDefaultStreak();
+    const s = Object.assign(def, raw || {});
+    s.current = Math.max(0, parseInt(s.current, 10) || 0);
+    s.best = Math.max(s.current, parseInt(s.best, 10) || 0);
+    s.todayActions = Math.max(0, parseInt(s.todayActions, 10) || 0);
+    s.dailyGoal = Math.max(1, Math.min(50, parseInt(s.dailyGoal, 10) || 5));
+    s.freezes = Math.max(0, Math.min(5, isNaN(parseInt(s.freezes, 10)) ? 1 : parseInt(s.freezes, 10)));
+    s.lastActiveDate = typeof s.lastActiveDate === 'string' ? s.lastActiveDate : '';
+    s.todayDate = typeof s.todayDate === 'string' ? s.todayDate : '';
+    const uniqueSorted = (arr) =>
+      Array.from(new Set((Array.isArray(arr) ? arr : []).filter((x) => /^\d{4}-\d{2}-\d{2}$/.test(String(x)))))
+        .sort()
+        .slice(-120);
+    s.activeDates = uniqueSorted(s.activeDates);
+    s.frozenDates = uniqueSorted(s.frozenDates);
+    s.totalDaysStudied = Math.max(parseInt(s.totalDaysStudied, 10) || 0, s.activeDates.length);
+    return s;
+  }
 
   function uid(prefix) {
     return (prefix || 'id') + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
@@ -51,6 +114,7 @@
         createdAt: now + idx
       })),
       bestMatchTimeMs: null,
+      streak: createDefaultStreak(),
       settings: {
         theme: 'light',
         ttsAccent: 'en-US',
@@ -172,6 +236,7 @@
     if (!parsed.settings.aiModel && parsed.settings.geminiModel) {
       parsed.settings.aiModel = parsed.settings.geminiModel;
     }
+    parsed.streak = normalizeStreak(parsed.streak);
     return parsed;
   }
 
@@ -300,6 +365,33 @@
       ? remote.activeDeckId
       : (deckMap.has(state.activeDeckId) ? state.activeDeckId : mergedDecks[0].id);
 
+    // Smart-merge streak data across devices
+    const localSt = normalizeStreak(state.streak);
+    const remoteSt = normalizeStreak(remote.streak);
+    const todayKey = getLocalDateKey();
+    const mergedActiveDates = Array.from(new Set(localSt.activeDates.concat(remoteSt.activeDates))).sort().slice(-120);
+    const mergedFrozenDates = Array.from(new Set(localSt.frozenDates.concat(remoteSt.frozenDates))).sort().slice(-120);
+    const latestActive = mergedActiveDates.length ? mergedActiveDates[mergedActiveDates.length - 1] : '';
+    const mergedTodayActions = Math.max(
+      localSt.todayDate === todayKey ? localSt.todayActions : 0,
+      remoteSt.todayDate === todayKey ? remoteSt.todayActions : 0
+    );
+    const mergedStreak = normalizeStreak({
+      current: Math.max(
+        localSt.lastActiveDate === latestActive ? localSt.current : 0,
+        remoteSt.lastActiveDate === latestActive ? remoteSt.current : 0
+      ) || Math.max(localSt.current, remoteSt.current),
+      best: Math.max(localSt.best, remoteSt.best),
+      lastActiveDate: latestActive || localSt.lastActiveDate || remoteSt.lastActiveDate,
+      todayDate: mergedTodayActions > 0 ? todayKey : (localSt.todayDate || remoteSt.todayDate),
+      todayActions: mergedTodayActions,
+      dailyGoal: localSt.dailyGoal || remoteSt.dailyGoal || 5,
+      activeDates: mergedActiveDates,
+      frozenDates: mergedFrozenDates,
+      freezes: Math.max(localSt.freezes, remoteSt.freezes),
+      totalDaysStudied: Math.max(localSt.totalDaysStudied, remoteSt.totalDaysStudied, mergedActiveDates.length)
+    });
+
     state = normalizeLoadedState({
       activeDeckId: preferActive,
       decks: mergedDecks,
@@ -308,6 +400,7 @@
         state.bestMatchTimeMs && remote.bestMatchTimeMs
           ? Math.min(state.bestMatchTimeMs, remote.bestMatchTimeMs)
           : (remote.bestMatchTimeMs || state.bestMatchTimeMs || null),
+      streak: mergedStreak,
       settings: mergedSettings,
       updatedAt: Math.max(state.updatedAt || 0, remote.updatedAt || 0, Date.now())
     });
@@ -409,7 +502,7 @@
     };
 
     state.words.unshift(item);
-    saveState();
+    recordStudyActivity(1);
     return item;
   }
 
@@ -482,7 +575,11 @@
       added++;
     }
 
-    saveState();
+    if (added > 0) {
+      recordStudyActivity(Math.min(added, 5));
+    } else {
+      saveState();
+    }
     return { added, updated, skipped };
   }
 
@@ -504,6 +601,162 @@
     return false;
   }
 
+  function setOnStreakChangeListener(fn) {
+    onStreakChangeListener = typeof fn === 'function' ? fn : null;
+  }
+
+  function getStreakSummary() {
+    const st = normalizeStreak(state.streak);
+    const todayKey = getLocalDateKey();
+    const todayActions = st.todayDate === todayKey ? st.todayActions : 0;
+    const litToday = st.lastActiveDate === todayKey;
+    const daysSinceLast = st.lastActiveDate ? diffLocalDays(st.lastActiveDate, todayKey) : 9999;
+
+    let effectiveCurrent = 0;
+    let status = 'idle';
+    if (litToday) {
+      effectiveCurrent = Math.max(1, st.current);
+      status = 'lit';
+    } else if (daysSinceLast === 1 && st.current > 0) {
+      effectiveCurrent = st.current;
+      status = 'pending_keep';
+    } else if (daysSinceLast === 2 && st.freezes > 0 && st.current > 0) {
+      effectiveCurrent = st.current;
+      status = 'freeze_rescue';
+    } else {
+      effectiveCurrent = 0;
+      status = 'idle';
+    }
+
+    const nextMilestone = STREAK_MILESTONES.find((m) => m > effectiveCurrent) || (effectiveCurrent + 30);
+    const activeSet = new Set(st.activeDates);
+    const frozenSet = new Set(st.frozenDates);
+    const weekdayNames = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+
+    const buildDaysList = (count) => {
+      const list = [];
+      for (let offset = -(count - 1); offset <= 0; offset++) {
+        const key = shiftLocalDateKey(todayKey, offset);
+        const parts = key.split('-').map((n) => parseInt(n, 10));
+        const dObj = new Date(parts[0], parts[1] - 1, parts[2]);
+        list.push({
+          dateKey: key,
+          weekdayLabel: weekdayNames[dObj.getDay()],
+          dayNum: parts[2],
+          monthNum: parts[1],
+          isToday: offset === 0,
+          active: activeSet.has(key),
+          frozen: frozenSet.has(key)
+        });
+      }
+      return list;
+    };
+
+    return {
+      current: effectiveCurrent,
+      best: Math.max(st.best, effectiveCurrent),
+      todayActions,
+      dailyGoal: st.dailyGoal,
+      litToday,
+      status,
+      freezes: st.freezes,
+      totalDaysStudied: st.totalDaysStudied,
+      lastActiveDate: st.lastActiveDate,
+      nextMilestone,
+      daysToMilestone: Math.max(1, nextMilestone - effectiveCurrent),
+      last7Days: buildDaysList(7),
+      last28Days: buildDaysList(28)
+    };
+  }
+
+  function recordStudyActivity(amount, opts) {
+    const options = opts || {};
+    const st = normalizeStreak(state.streak);
+    const todayKey = getLocalDateKey();
+    const parsedAmt = parseInt(amount, 10);
+    const inc = isNaN(parsedAmt) ? 1 : Math.max(0, parsedAmt);
+
+    if (st.todayDate !== todayKey) {
+      st.todayDate = todayKey;
+      st.todayActions = 0;
+    }
+    st.todayActions += inc;
+    if (options.completeGoalNow && st.todayActions < st.dailyGoal) {
+      st.todayActions = st.dailyGoal;
+    }
+
+    const alreadyLit = st.lastActiveDate === todayKey;
+    let ignitedToday = false;
+    let usedFreeze = false;
+    let earnedFreeze = false;
+    let milestoneHit = null;
+
+    if (!alreadyLit && st.todayActions >= st.dailyGoal) {
+      const gap = st.lastActiveDate ? diffLocalDays(st.lastActiveDate, todayKey) : 9999;
+      if (gap === 1 && st.current > 0) {
+        st.current += 1;
+      } else if (gap === 2 && st.freezes > 0 && st.current > 0) {
+        st.freezes -= 1;
+        usedFreeze = true;
+        const missedKey = shiftLocalDateKey(todayKey, -1);
+        if (!st.frozenDates.includes(missedKey)) {
+          st.frozenDates.push(missedKey);
+        }
+        st.current += 1;
+      } else {
+        st.current = 1;
+      }
+
+      st.lastActiveDate = todayKey;
+      if (!st.activeDates.includes(todayKey)) {
+        st.activeDates.push(todayKey);
+      }
+      st.totalDaysStudied = Math.max(st.totalDaysStudied + 1, st.activeDates.length);
+      st.best = Math.max(st.best, st.current);
+      ignitedToday = true;
+
+      if (st.current > 0 && st.current % 7 === 0 && st.freezes < 3) {
+        st.freezes += 1;
+        earnedFreeze = true;
+      }
+      if (STREAK_MILESTONES.includes(st.current)) {
+        milestoneHit = st.current;
+      }
+    }
+
+    state.streak = normalizeStreak(st);
+    saveState();
+
+    const summary = getStreakSummary();
+    const evt = {
+      ignitedToday,
+      usedFreeze,
+      earnedFreeze,
+      milestoneHit,
+      summary
+    };
+    if (onStreakChangeListener) {
+      onStreakChangeListener(evt);
+    }
+    return evt;
+  }
+
+  function setDailyGoal(goal) {
+    const clean = Math.max(1, Math.min(50, parseInt(goal, 10) || 5));
+    state.streak = normalizeStreak(state.streak);
+    state.streak.dailyGoal = clean;
+    saveState();
+    const todayKey = getLocalDateKey();
+    if (state.streak.todayDate === todayKey && state.streak.todayActions >= clean && state.streak.lastActiveDate !== todayKey) {
+      return recordStudyActivity(0);
+    }
+    const summary = getStreakSummary();
+    if (onStreakChangeListener) {
+      onStreakChangeListener({ ignitedToday: false, usedFreeze: false, earnedFreeze: false, milestoneHit: null, summary });
+    }
+    return { ignitedToday: false, summary };
+  }
+
   function recordQuizResult(id, isCorrect, explicitStatus) {
     const word = state.words.find((w) => w.id === id);
     if (!word) return;
@@ -521,7 +774,7 @@
       word.wrongCount = (word.wrongCount || 0) + 1;
       word.status = explicitStatus || 'learning';
     }
-    saveState();
+    recordStudyActivity(1);
   }
 
   function getSettings() {
@@ -592,8 +845,10 @@
 
   function resetToSampleData() {
     const currentSettings = getSettings();
+    const currentStreak = normalizeStreak(state.streak);
     state = createSampleData();
     state.settings = Object.assign(state.settings, currentSettings);
+    state.streak = currentStreak;
     saveState();
   }
 
@@ -613,6 +868,10 @@
     updateWord,
     deleteWord,
     recordQuizResult,
+    getStreakSummary,
+    recordStudyActivity,
+    setDailyGoal,
+    setOnStreakChangeListener,
     getSettings,
     updateSettings,
     getBestMatchTimeMs,

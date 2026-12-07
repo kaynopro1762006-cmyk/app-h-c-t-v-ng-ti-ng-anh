@@ -518,6 +518,23 @@
     const retryWrongBtn = document.getElementById('btn-retry-wrong');
     retryWrongBtn.classList.toggle('hidden', wrongItems.length === 0);
 
+    // Update Quiz Summary Streak celebration banner
+    const streakBanner = document.getElementById('summary-streak-banner');
+    if (streakBanner && Storage.getStreakSummary) {
+      const st = (snapshot.streakEvent && snapshot.streakEvent.summary) || Storage.getStreakSummary();
+      const ignited = Boolean(snapshot.streakEvent && snapshot.streakEvent.ignitedToday);
+      streakBanner.classList.remove('hidden');
+      streakBanner.innerHTML =
+        '<span>' +
+        (ignited
+          ? '🔥 Tuyệt vời! Bạn vừa thắp sáng chuỗi <strong>' + st.current + ' ngày</strong> liên tiếp hôm nay!'
+          : st.litToday
+            ? '🔥 Chuỗi <strong>' + st.current + ' ngày</strong> đang cháy rực! Kỷ lục của bạn: <strong>' + st.best + ' ngày</strong>.'
+            : '⚡ Hôm nay: <strong>' + st.todayActions + '/' + st.dailyGoal + '</strong> hoạt động — cố thêm chút nữa để thắp lửa Streak!') +
+        '</span>' +
+        '<span class="hint-pill">Mốc tiếp theo: ' + st.nextMilestone + ' ngày 🏆</span>';
+    }
+
     const reviewList = document.getElementById('quiz-review-mistakes');
     reviewList.innerHTML = snapshot.results
       .map(
@@ -536,6 +553,135 @@
           '</div>'
       )
       .join('');
+  }
+
+  // ==================== STREAK MOTIVATION UI ====================
+  function getStreakMessage(st) {
+    if (st.status === 'lit') {
+      if (st.current >= 30) return 'Đỉnh cao kỷ luật! Ngọn lửa ' + st.current + ' ngày đang cháy không thể cản phá!';
+      if (st.current >= 14) return 'Quá ấn tượng! Bạn đã giữ thói quen học tiếng Anh hơn 2 tuần liền!';
+      if (st.current >= 7) return 'Xuất sắc! Bạn đã vượt mốc 1 tuần liên tiếp — tiếp tục giữ lửa nhé!';
+      if (st.current >= 3) return 'Tuyệt vời! Bạn đang tạo đà rất tốt — đừng để tắt lửa ngày mai nhé!';
+      return 'Đã thắp sáng ngọn lửa hôm nay! Quay lại ngày mai để nâng chuỗi lên ' + (st.current + 1) + ' ngày!';
+    }
+    if (st.status === 'pending_keep') {
+      const rem = Math.max(1, st.dailyGoal - st.todayActions);
+      return 'Còn ' + rem + ' hoạt động nữa là giữ vững chuỗi ' + st.current + ' ngày và nâng lên ' + (st.current + 1) + ' ngày!';
+    }
+    if (st.status === 'freeze_rescue') {
+      return 'Hôm qua bạn lỡ nghỉ 1 ngày — học hôm nay để 🧊 Băng bảo vệ cứu chuỗi ' + st.current + ' ngày ngay!';
+    }
+    return 'Hoàn thành ' + st.dailyGoal + ' câu kiểm tra hoặc thêm từ mới hôm nay để thắp ngọn lửa đầu tiên!';
+  }
+
+  function renderStreakUi(evt) {
+    if (!Storage || !Storage.getStreakSummary) return;
+    const st = (evt && evt.summary) || Storage.getStreakSummary();
+
+    const pill = document.getElementById('btn-streak');
+    const headerCount = document.getElementById('header-streak-count');
+    if (pill && headerCount) {
+      headerCount.textContent = String(st.current);
+      pill.classList.toggle('is-lit', st.litToday);
+      pill.classList.toggle('is-at-risk', !st.litToday && (st.status === 'pending_keep' || st.status === 'freeze_rescue'));
+      pill.title = st.litToday
+        ? 'Chuỗi ' + st.current + ' ngày (Đã hoàn thành mục tiêu hôm nay!)'
+        : 'Chuỗi ' + st.current + ' ngày • Hôm nay: ' + st.todayActions + '/' + st.dailyGoal + ' hoạt động';
+
+      if (evt && evt.ignitedToday) {
+        pill.classList.remove('is-pop');
+        void pill.offsetWidth;
+        pill.classList.add('is-pop');
+      }
+    }
+
+    const heroCard = document.getElementById('streak-hero-card');
+    const heroFlame = document.getElementById('streak-hero-flame');
+    const heroCount = document.getElementById('streak-hero-count');
+    const heroMsg = document.getElementById('streak-hero-msg');
+    if (heroCard && heroCount && heroMsg) {
+      heroCard.classList.toggle('is-lit', st.litToday);
+      if (heroFlame) heroFlame.textContent = st.litToday ? '🔥' : (st.status === 'freeze_rescue' ? '🧊' : '✨');
+      heroCount.textContent = String(st.current);
+      heroMsg.textContent = getStreakMessage(st);
+    }
+
+    const todayLbl = document.getElementById('streak-today-label');
+    const goalSel = document.getElementById('streak-goal-select');
+    const todayBar = document.getElementById('streak-today-bar');
+    if (todayLbl) {
+      todayLbl.innerHTML =
+        'Mục tiêu hôm nay: <strong>' + st.todayActions + ' / ' + st.dailyGoal + '</strong> hoạt động' +
+        (st.litToday ? ' <span class="text-emerald">✓ Đạt</span>' : '');
+    }
+    if (goalSel && [3, 5, 10, 20].includes(st.dailyGoal)) {
+      goalSel.value = String(st.dailyGoal);
+    }
+    if (todayBar) {
+      const pct = Math.min(100, Math.round((st.todayActions / Math.max(1, st.dailyGoal)) * 100));
+      todayBar.style.width = pct + '%';
+    }
+
+    const bestEl = document.getElementById('streak-stat-best');
+    const totalEl = document.getElementById('streak-stat-total');
+    const freezeEl = document.getElementById('streak-stat-freezes');
+    if (bestEl) bestEl.textContent = String(st.best);
+    if (totalEl) totalEl.textContent = String(st.totalDaysStudied);
+    if (freezeEl) freezeEl.textContent = String(st.freezes);
+
+    const weekStrip = document.getElementById('streak-week-strip');
+    if (weekStrip && Array.isArray(st.last7Days)) {
+      weekStrip.innerHTML = st.last7Days
+        .map((d) => {
+          const cls =
+            'streak-day-dot' +
+            (d.active ? ' is-active' : (d.frozen ? ' is-frozen' : '')) +
+            (d.isToday ? ' is-today' : '');
+          const icon = d.active ? '🔥' : (d.frozen ? '🧊' : (d.isToday ? '•' : ''));
+          return (
+            '<div class="streak-day-cell" title="' + esc(d.dateKey) + '">' +
+            '  <div class="' + cls + '">' + icon + '</div>' +
+            '  <span>' + (d.isToday ? '<strong>Nay</strong>' : esc(d.weekdayLabel)) + '</span>' +
+            '</div>'
+          );
+        })
+        .join('');
+    }
+
+    const heatmap = document.getElementById('streak-heatmap-grid');
+    if (heatmap && Array.isArray(st.last28Days)) {
+      heatmap.innerHTML = st.last28Days
+        .map((d) => {
+          const cls =
+            'streak-heat-tile' +
+            (d.active ? ' is-active' : (d.frozen ? ' is-frozen' : '')) +
+            (d.isToday ? ' is-today' : '');
+          const tip = d.dayNum + '/' + d.monthNum + (d.active ? ' — Đã học 🔥' : (d.frozen ? ' — Đã bảo vệ 🧊' : ' — Nghỉ'));
+          return '<div class="' + cls + '" title="' + esc(tip) + '"></div>';
+        })
+        .join('');
+    }
+
+    const milestoneBox = document.getElementById('streak-milestone-box');
+    if (milestoneBox) {
+      milestoneBox.innerHTML =
+        '🎯 Mốc tiếp theo: <strong>' + st.nextMilestone + ' ngày</strong> (còn <strong>' + st.daysToMilestone + '</strong> ngày nữa) • Cứ mỗi <strong>7 ngày</strong> liên tiếp được tặng thêm <strong>+1 🧊 Băng bảo vệ</strong>.';
+    }
+  }
+
+  function handleStreakEvent(evt) {
+    renderStreakUi(evt);
+    if (!evt || !evt.ignitedToday) return;
+    const cur = evt.summary.current;
+    if (evt.usedFreeze) {
+      showToast('🧊 Băng bảo vệ đã cứu chuỗi! Chuỗi Streak của bạn tiếp tục lên ' + cur + ' ngày 🔥', 'success');
+    } else if (evt.earnedFreeze) {
+      showToast('🏆 Mốc ' + cur + ' ngày liên tiếp! Bạn nhận thêm +1 🧊 Băng bảo vệ chuỗi!', 'success');
+    } else if (evt.milestoneHit) {
+      showToast('🎉 Chúc mừng đạt mốc chuỗi ' + cur + ' ngày học tiếng Anh liên tiếp 🔥', 'success');
+    } else {
+      showToast('🔥 Đã thắp sáng chuỗi ' + cur + ' ngày hôm nay! Tiếp tục phát huy nhé!', 'success');
+    }
   }
 
   // ==================== ACCOUNT AUTH & CLOUD SYNC UI ====================
@@ -695,6 +841,10 @@
   // ==================== WIRE EVENTS ON DOM READY ====================
   function init() {
     // Restore remembered login session BEFORE rendering word bank
+    if (Storage.setOnStreakChangeListener) {
+      Storage.setOnStreakChangeListener(handleStreakEvent);
+    }
+
     if (Auth) {
       Auth.initAuth((session, meta) => {
         renderAuthUi(session, meta);
@@ -703,6 +853,7 @@
           syncInlineAiUi();
           renderDeckSelectors();
           renderWordBank();
+          renderStreakUi();
           if (meta.synced) {
             showToast('☁️ Đã đồng bộ từ vựng mới nhất từ Cloud!', 'success');
           }
@@ -715,6 +866,30 @@
 
     renderDeckSelectors();
     renderWordBank();
+    renderStreakUi();
+
+    // Streak Modal & Controls
+    const btnStreak = document.getElementById('btn-streak');
+    if (btnStreak) {
+      btnStreak.addEventListener('click', () => {
+        renderStreakUi();
+        openModal('modal-streak');
+      });
+    }
+    const streakGoalSel = document.getElementById('streak-goal-select');
+    if (streakGoalSel && Storage.setDailyGoal) {
+      streakGoalSel.addEventListener('change', () => {
+        Storage.setDailyGoal(parseInt(streakGoalSel.value, 10) || 5);
+        showToast('Đã cập nhật mục tiêu ' + streakGoalSel.value + ' hoạt động/ngày!', 'success');
+      });
+    }
+    const btnStreakStudy = document.getElementById('btn-streak-start-study');
+    if (btnStreakStudy) {
+      btnStreakStudy.addEventListener('click', () => {
+        closeModal('modal-streak');
+        switchMainTab('quiz');
+      });
+    }
 
     // Sync with local server (PC <-> Phone on LAN)
     Storage.initServerSync(() => {
@@ -722,6 +897,7 @@
       syncInlineAiUi();
       renderDeckSelectors();
       renderWordBank();
+      renderStreakUi();
       showToast('Đã đồng bộ từ vựng mới nhất!', 'success');
     });
 
@@ -782,6 +958,7 @@
           syncInlineAiUi();
           renderDeckSelectors();
           renderWordBank();
+          renderStreakUi();
           renderAuthUi(session, {});
           closeModal('modal-auth');
           showToast('☁️ Đã đăng nhập "' + session.displayName + '" và đồng bộ từ vựng lên Cloud!', 'success');
@@ -825,6 +1002,7 @@
           syncInlineAiUi();
           renderDeckSelectors();
           renderWordBank();
+          renderStreakUi();
           renderAuthUi(session, {});
           closeModal('modal-auth');
           showToast(
@@ -1548,6 +1726,7 @@
         applyTheme(Storage.getSettings().theme);
         renderDeckSelectors();
         renderWordBank();
+        renderStreakUi();
         closeModal('modal-settings');
         showToast('Khôi phục dữ liệu thành công!', 'success');
       } catch (err) {

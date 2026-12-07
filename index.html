@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261207c" />
+  <link rel="stylesheet" href="styles.css?v=20261208a" />
 </head>
 <body>
   <div class="app-shell">
@@ -49,6 +49,10 @@
         </nav>
 
         <div class="header-actions">
+          <button type="button" class="streak-pill" id="btn-streak" title="Chuỗi Streak học tập hằng ngày">
+            <span class="streak-flame" id="header-streak-flame">🔥</span>
+            <span class="streak-count" id="header-streak-count">0</span>
+          </button>
           <button type="button" class="btn btn-secondary btn-sm account-btn" id="btn-account" title="Đăng nhập, Ghi nhớ &amp; Đồng bộ từ vựng">
             <span class="auth-status-dot hidden" id="header-auth-dot"></span>
             <span id="header-auth-label">👤 Đăng nhập</span>
@@ -564,6 +568,8 @@ serendipity"></textarea>
               </div>
             </div>
 
+            <div id="summary-streak-banner" class="summary-streak-banner hidden"></div>
+
             <div class="summary-actions">
               <button type="button" class="btn btn-primary hidden" id="btn-retry-wrong">Ôn lại các từ làm sai</button>
               <button type="button" class="btn btn-secondary" id="btn-retry-all">Làm lại chế độ này</button>
@@ -888,16 +894,80 @@ create policy "own_profile" on public.openvocab_profiles
     </div>
   </div>
 
+  <!-- Streak Motivation & Study History Modal -->
+  <div id="modal-streak" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-streak-title">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h3 id="modal-streak-title">🔥 Chuỗi Streak học tập</h3>
+        <button type="button" class="modal-close" data-close-modal="modal-streak" aria-label="Đóng">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="streak-hero-card" id="streak-hero-card">
+          <div class="streak-hero-flame" id="streak-hero-flame">🔥</div>
+          <div class="streak-hero-num"><span id="streak-hero-count">0</span> <small>ngày</small></div>
+          <div class="streak-hero-msg" id="streak-hero-msg">Bắt đầu học hôm nay để thắp sáng ngọn lửa đầu tiên!</div>
+        </div>
+
+        <div class="streak-goal-box">
+          <div class="streak-goal-head">
+            <span id="streak-today-label">Mục tiêu hôm nay: <strong>0 / 5</strong> hoạt động</span>
+            <select id="streak-goal-select" class="select-control select-sm" title="Mục tiêu mỗi ngày" style="width:auto">
+              <option value="3">3 / ngày (Nhẹ)</option>
+              <option value="5" selected>5 / ngày (Chuẩn)</option>
+              <option value="10">10 / ngày (Chăm)</option>
+              <option value="20">20 / ngày (Siêu tốc)</option>
+            </select>
+          </div>
+          <div class="progress-track">
+            <div id="streak-today-bar" class="streak-progress-fill" style="width:0%"></div>
+          </div>
+        </div>
+
+        <div class="streak-stats-grid">
+          <div class="streak-mini-stat">
+            <strong id="streak-stat-best">0</strong>
+            <span>🏆 Kỷ lục</span>
+          </div>
+          <div class="streak-mini-stat">
+            <strong id="streak-stat-total">0</strong>
+            <span>📅 Tổng ngày</span>
+          </div>
+          <div class="streak-mini-stat" title="Tự động bảo vệ chuỗi nếu bạn lỡ quên học 1 ngày. Đạt mỗi mốc 7 ngày được tặng thêm +1 băng (tối đa 3).">
+            <strong id="streak-stat-freezes">1</strong>
+            <span>🧊 Băng bảo vệ</span>
+          </div>
+        </div>
+
+        <div>
+          <div class="streak-subhead">7 ngày gần nhất</div>
+          <div id="streak-week-strip" class="streak-week-strip"></div>
+        </div>
+
+        <div>
+          <div class="streak-subhead">Lịch chăm chỉ 28 ngày</div>
+          <div id="streak-heatmap-grid" class="streak-heatmap-grid"></div>
+        </div>
+
+        <div id="streak-milestone-box" class="streak-milestone-box"></div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost btn-sm" data-close-modal="modal-streak">Đóng</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-streak-start-study">🚀 Kiểm tra ngay để giữ lửa</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Container -->
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
   <!-- Scripts (versioned query string prevents stale GitHub Pages / browser cache) -->
-  <script src="storage.js?v=20261207c"></script>
-  <script src="auth.js?v=20261207c"></script>
-  <script src="dictionary_data.js?v=20261207c"></script>
-  <script src="grammar_data.js?v=20261207c"></script>
-  <script src="extractor.js?v=20261207c"></script>
-  <script src="quiz.js?v=20261207c"></script>
-  <script src="app.js?v=20261207c"></script>
+  <script src="storage.js?v=20261208a"></script>
+  <script src="auth.js?v=20261208a"></script>
+  <script src="dictionary_data.js?v=20261208a"></script>
+  <script src="grammar_data.js?v=20261208a"></script>
+  <script src="extractor.js?v=20261208a"></script>
+  <script src="quiz.js?v=20261208a"></script>
+  <script src="app.js?v=20261208a"></script>
 </body>
 </html>

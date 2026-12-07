@@ -280,6 +280,10 @@
   function finishSession() {
     if (!activeSession) return;
     const elapsedMs = Date.now() - activeSession.startedAt;
+    let streakEvent = null;
+    if (activeSession.results && activeSession.results.length > 0 && global.VocabStorage && global.VocabStorage.recordStudyActivity) {
+      streakEvent = global.VocabStorage.recordStudyActivity(0, { completeGoalNow: true });
+    }
     const snapshot = {
       mode: activeSession.mode,
       config: activeSession.config,
@@ -287,7 +291,8 @@
       correctCount: activeSession.correctCount,
       wrongCount: activeSession.wrongCount,
       results: activeSession.results,
-      elapsedMs
+      elapsedMs,
+      streakEvent
     };
     stopQuiz();
     if (onSessionFinishCallback) {
@@ -1929,6 +1934,10 @@
 
     if (isCorrect) s.correctCount++;
     else s.wrongCount++;
+
+    if (global.VocabStorage && global.VocabStorage.recordStudyActivity) {
+      global.VocabStorage.recordStudyActivity(1);
+    }
 
     s.results.push({
       wordObj: {
