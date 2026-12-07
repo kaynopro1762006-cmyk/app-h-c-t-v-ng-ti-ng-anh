@@ -4,7 +4,9 @@
 (function (global) {
   'use strict';
 
-  const STORAGE_KEY = 'openvocab_v1_data';
+  const DEFAULT_STORAGE_KEY = 'openvocab_v1_data';
+  let currentStorageKey = DEFAULT_STORAGE_KEY;
+  let onStateChangeListener = null;
 
   function uid(prefix) {
     return (prefix || 'id') + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
@@ -109,7 +111,7 @@
       // On a fresh device (only sample words or older timestamp), adopt server state
       if (remoteUpdated > localUpdated || (localUpdated === 0 && remote.words.length > 0)) {
         state = normalizeLoadedState(remote);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        localStorage.setItem(currentStorageKey, JSON.stringify(state));
         if (onServerSyncCallback) onServerSyncCallback(state);
         return true;
       }
@@ -173,12 +175,13 @@
     return parsed;
   }
 
-  function loadState() {
+  function loadState(keyOverride) {
+    const key = keyOverride || currentStorageKey;
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = localStorage.getItem(key);
       if (!raw) {
         const fresh = createSampleData();
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
+        localStorage.setItem(key, JSON.stringify(fresh));
         return fresh;
       }
       return normalizeLoadedState(JSON.parse(raw));
@@ -188,14 +191,129 @@
     }
   }
 
-  function saveState() {
+  function saveState(skipCloudNotify) {
     try {
       state.updatedAt = Date.now();
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(currentStorageKey, JSON.stringify(state));
       scheduleServerPush();
+      if (!skipCloudNotify && onStateChangeListener) {
+        onStateChangeListener(exportCloudSnapshot());
+      }
     } catch (err) {
       console.error('Failed to save to localStorage:', err);
     }
+  }
+
+  function setOnStateChangeListener(fn) {
+    onStateChangeListener = typeof fn === 'function' ? fn : null;
+  }
+
+  function exportCloudSnapshot() {
+    const copy = JSON.parse(JSON.stringify(state));
+    if (copy.settings) {
+      copy.settings.aiApiKey = '';
+      copy.settings.geminiApiKey = '';
+    }
+    return copy;
+  }
+
+  function switchStorageNamespace(namespaceId, inheritGuestIfEmpty) {
+    const newKey = namespaceId ? ('openvocab_v1_acct_' + namespaceId) : DEFAULT_STORAGE_KEY;
+    if (newKey === currentStorageKey) return state;
+
+    const existingTarget = localStorage.getItem(newKey);
+    const prevState = state;
+    currentStorageKey = newKey;
+
+    if (!existingTarget && inheritGuestIfEmpty && prevState && Array.isArray(prevState.words)) {
+      state = normalizeLoadedState(JSON.parse(JSON.stringify(prevState)));
+      localStorage.setItem(currentStorageKey, JSON.stringify(state));
+    } else {
+      state = loadState(currentStorageKey);
+    }
+    return state;
+  }
+
+  function mergeCloudState(remoteData) {
+    if (!remoteData || !Array.isArray(remoteData.decks) || !Array.isArray(remoteData.words)) {
+      return state;
+    }
+    const remote = normalizeLoadedState(JSON.parse(JSON.stringify(remoteData)));
+    const localSettings = getSettings();
+
+    // Merge decks by id (keep all non-duplicate decks)
+    const deckMap = new Map();
+    remote.decks.forEach((d) => deckMap.set(d.id, d));
+    state.decks.forEach((d) => {
+      if (!deckMap.has(d.id)) {
+        // Avoid duplicating sample deck if remote already has user decks & sample deck
+        const hasRealRemote = remote.decks.some((rd) => rd.id !== 'deck_sample_core');
+        if (d.id === 'deck_sample_core' && hasRealRemote && state.words.filter((w) => w.deckId !== 'deck_sample_core').length === 0) {
+          return;
+        }
+        deckMap.set(d.id, d);
+      }
+    });
+
+    // Merge words by id or (deckId + normalized word), keeping newer review/progress
+    const wordById = new Map();
+    const wordByKey = new Map();
+
+    const addOrMerge = (w) => {
+      if (!w || !w.word || !deckMap.has(w.deckId)) return;
+      const compKey = w.deckId + '::' + normalizeWordKey(w.word);
+      const existing = wordById.get(w.id) || wordByKey.get(compKey);
+      if (!existing) {
+        const clone = Object.assign({}, w);
+        wordById.set(clone.id, clone);
+        wordByKey.set(compKey, clone);
+      } else {
+        const exTime = Math.max(existing.lastReviewedAt || 0, existing.createdAt || 0);
+        const wTime = Math.max(w.lastReviewedAt || 0, w.createdAt || 0);
+        if (wTime > exTime) {
+          Object.assign(existing, w);
+        } else {
+          if (!existing.ipa && w.ipa) existing.ipa = w.ipa;
+          if (!existing.pos && w.pos) existing.pos = w.pos;
+          if (!existing.example && w.example) existing.example = w.example;
+          existing.correctCount = Math.max(existing.correctCount || 0, w.correctCount || 0);
+          existing.wrongCount = Math.max(existing.wrongCount || 0, w.wrongCount || 0);
+        }
+      }
+    };
+
+    remote.words.forEach(addOrMerge);
+    state.words.forEach(addOrMerge);
+
+    const mergedDecks = Array.from(deckMap.values());
+    const mergedWords = Array.from(wordById.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+    // Keep user's local API keys safely on device
+    const mergedSettings = Object.assign({}, remote.settings || {}, {
+      aiApiKey: localSettings.aiApiKey || '',
+      geminiApiKey: localSettings.geminiApiKey || '',
+      aiProvider: localSettings.aiProvider || (remote.settings && remote.settings.aiProvider) || 'gemini',
+      aiModel: localSettings.aiModel || (remote.settings && remote.settings.aiModel) || 'gemini-2.5-flash'
+    });
+
+    const preferActive = deckMap.has(remote.activeDeckId)
+      ? remote.activeDeckId
+      : (deckMap.has(state.activeDeckId) ? state.activeDeckId : mergedDecks[0].id);
+
+    state = normalizeLoadedState({
+      activeDeckId: preferActive,
+      decks: mergedDecks,
+      words: mergedWords,
+      bestMatchTimeMs:
+        state.bestMatchTimeMs && remote.bestMatchTimeMs
+          ? Math.min(state.bestMatchTimeMs, remote.bestMatchTimeMs)
+          : (remote.bestMatchTimeMs || state.bestMatchTimeMs || null),
+      settings: mergedSettings,
+      updatedAt: Math.max(state.updatedAt || 0, remote.updatedAt || 0, Date.now())
+    });
+
+    localStorage.setItem(currentStorageKey, JSON.stringify(state));
+    return state;
   }
 
   function getState() {
@@ -504,6 +622,10 @@
     importFullBackupJson,
     resetToSampleData,
     initServerSync,
-    pullFromServer
+    pullFromServer,
+    setOnStateChangeListener,
+    exportCloudSnapshot,
+    switchStorageNamespace,
+    mergeCloudState
   };
 })(window);

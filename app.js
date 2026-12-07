@@ -5,12 +5,15 @@
   'use strict';
 
   const Storage = global.VocabStorage;
+  const Auth = global.VocabAuth;
   const Extractor = global.VocabExtractor;
   const Quiz = global.VocabQuiz;
   const esc = Quiz.escapeHtml;
 
   let reviewItems = [];
   let lastQuizSnapshot = null;
+  let authPasswordIsRegister = false;
+  let authLinkingFromLocal = false;
 
   // ==================== TOAST & MODALS ====================
   function showToast(message, type) {
@@ -535,8 +538,178 @@
       .join('');
   }
 
+  // ==================== ACCOUNT AUTH & CLOUD SYNC UI ====================
+  function formatSyncTime(ts) {
+    if (!ts) return 'Chưa đồng bộ';
+    const d = new Date(ts);
+    const pad = (n) => String(n).padStart(2, '0');
+    return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()) + ' • ' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1);
+  }
+
+  function switchAuthTab(tabName) {
+    document.querySelectorAll('.seg-btn[data-auth-tab]').forEach((btn) => {
+      const active = btn.getAttribute('data-auth-tab') === tabName;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    ['github', 'password'].forEach((t) => {
+      const panel = document.getElementById('auth-panel-' + t);
+      if (panel) panel.classList.toggle('active', t === tabName);
+    });
+  }
+
+  function setAuthPwMode(isRegister) {
+    authPasswordIsRegister = Boolean(isRegister);
+    const btnLogin = document.getElementById('btn-auth-mode-login');
+    const btnReg = document.getElementById('btn-auth-mode-register');
+    const submitBtn = document.getElementById('btn-auth-pw-submit');
+    const pwInput = document.getElementById('auth-password');
+
+    if (btnLogin && btnReg) {
+      btnLogin.className = 'btn btn-sm ' + (authPasswordIsRegister ? 'btn-secondary' : 'btn-primary');
+      btnReg.className = 'btn btn-sm ' + (authPasswordIsRegister ? 'btn-primary' : 'btn-secondary');
+    }
+    if (submitBtn) {
+      submitBtn.textContent = authPasswordIsRegister ? 'Tạo tài khoản mới' : 'Đăng nhập';
+    }
+    if (pwInput) {
+      pwInput.setAttribute('autocomplete', authPasswordIsRegister ? 'new-password' : 'current-password');
+    }
+  }
+
+  function refreshSupabaseUi() {
+    if (!Auth) return;
+    const cfg = Auth.getSupabaseConfig();
+    const hasSb = Boolean(cfg.url && cfg.anonKey);
+    const urlInput = document.getElementById('sb-url-input');
+    const anonInput = document.getElementById('sb-anon-input');
+    const banner = document.getElementById('auth-password-mode-banner');
+    const lblUser = document.getElementById('lbl-auth-username');
+    const inpUser = document.getElementById('auth-username');
+
+    if (urlInput && document.activeElement !== urlInput) urlInput.value = cfg.url || '';
+    if (anonInput && document.activeElement !== anonInput) anonInput.value = cfg.anonKey || '';
+
+    if (banner) {
+      banner.innerHTML = hasSb
+        ? '<strong>☁️ Đang bật Supabase Cloud:</strong> Đăng ký hoặc Đăng nhập bằng <strong>Email &amp; Mật khẩu</strong> sẽ tự động đồng bộ từ vựng giữa mọi thiết bị!'
+        : '<strong>💻 Chế độ tài khoản trên thiết bị:</strong> Hỗ trợ ghi nhớ đăng nhập &amp; tách riêng bộ từ từng người trên máy này. Để đồng bộ Máy tính ↔ Điện thoại, hãy dùng tab <strong>☁️ Đồng bộ Cloud (GitHub)</strong> hoặc cấu hình Supabase bên dưới.';
+    }
+    if (lblUser) lblUser.textContent = hasSb ? 'Email' : 'Tên đăng nhập';
+    if (inpUser) {
+      inpUser.type = hasSb ? 'email' : 'text';
+      inpUser.placeholder = hasSb ? 'VD: ban@gmail.com' : 'VD: minh_anh';
+    }
+  }
+
+  function renderAuthUi(session, meta) {
+    const dot = document.getElementById('header-auth-dot');
+    const label = document.getElementById('header-auth-label');
+    const loggedOutView = document.getElementById('auth-logged-out-view');
+    const loggedInView = document.getElementById('auth-logged-in-view');
+    const linkBackRow = document.getElementById('auth-link-back-row');
+
+    const isCloud = Boolean(session && (session.mode === 'github' || session.mode === 'supabase'));
+
+    if (label && dot) {
+      if (session) {
+        label.textContent = session.displayName || session.username || 'Tài khoản';
+        dot.classList.remove('hidden', 'is-cloud', 'is-local');
+        dot.classList.add(isCloud ? 'is-cloud' : 'is-local');
+      } else {
+        label.textContent = '👤 Đăng nhập';
+        dot.classList.add('hidden');
+        dot.classList.remove('is-cloud', 'is-local');
+      }
+    }
+
+    if (!loggedOutView || !loggedInView) return;
+
+    if (session && !authLinkingFromLocal) {
+      loggedOutView.classList.add('hidden');
+      loggedInView.classList.remove('hidden');
+
+      const avatarBox = document.getElementById('auth-avatar-box');
+      if (avatarBox) {
+        if (session.avatarUrl) {
+          avatarBox.innerHTML = '<img src="' + esc(session.avatarUrl) + '" alt="Avatar" />';
+        } else {
+          const initial = (session.displayName || session.username || 'U').trim().charAt(0).toUpperCase();
+          avatarBox.textContent = initial || '👤';
+        }
+      }
+
+      const nameEl = document.getElementById('auth-user-name');
+      const modeEl = document.getElementById('auth-user-mode');
+      const syncEl = document.getElementById('auth-last-sync');
+      const syncBtn = document.getElementById('btn-auth-sync-now');
+      const linkBtn = document.getElementById('btn-auth-link-cloud');
+
+      if (nameEl) nameEl.textContent = session.displayName || session.username || 'Người dùng';
+      if (modeEl) {
+        if (session.mode === 'github') {
+          modeEl.textContent = '☁️ Cloud GitHub Private Gist (@' + session.username + ')';
+        } else if (session.mode === 'supabase') {
+          modeEl.textContent = '☁️ Cloud Supabase (' + session.username + ')';
+        } else {
+          modeEl.textContent = '💻 Tài khoản thiết bị (' + (session.remember ? 'Đã ghi nhớ đăng nhập' : 'Chỉ nhớ phiên này') + ')';
+        }
+      }
+      if (syncEl) {
+        if (meta && meta.syncing) {
+          syncEl.textContent = '⏳ Đang đồng bộ dữ liệu với Cloud...';
+        } else if (isCloud) {
+          syncEl.textContent = 'Đồng bộ gần nhất: ' + formatSyncTime(session.lastSyncedAt) + ' • Tự lưu khi bạn thêm/sửa từ';
+        } else {
+          syncEl.textContent = 'Dữ liệu đang lưu riêng trên trình duyệt máy này. Hãy liên kết Cloud để mang từ vựng sang điện thoại.';
+        }
+      }
+      if (syncBtn) {
+        syncBtn.classList.toggle('hidden', !isCloud);
+        syncBtn.disabled = Boolean(meta && meta.syncing);
+        syncBtn.textContent = (meta && meta.syncing) ? '⏳ Đang đồng bộ...' : '🔄 Đồng bộ ngay';
+      }
+      if (linkBtn) {
+        linkBtn.classList.toggle('hidden', isCloud);
+      }
+    } else {
+      loggedOutView.classList.remove('hidden');
+      loggedInView.classList.add('hidden');
+      if (linkBackRow) linkBackRow.classList.toggle('hidden', !(authLinkingFromLocal && session));
+      refreshSupabaseUi();
+    }
+  }
+
+  function syncInlineAiUi() {
+    const ocrModeSelect = document.getElementById('ocr-engine-mode');
+    const inlineAiBox = document.getElementById('ai-vision-inline-box');
+    const inlineProvider = document.getElementById('inline-ai-provider');
+    const inlineKey = document.getElementById('inline-ai-key');
+    if (!ocrModeSelect || !inlineAiBox || !inlineProvider || !inlineKey) return;
+    const s = Storage.getSettings();
+    inlineProvider.value = s.aiProvider || 'gemini';
+    inlineKey.value = s.aiApiKey || s.geminiApiKey || '';
+    inlineAiBox.classList.toggle('hidden', ocrModeSelect.value !== 'ai_vision');
+  }
+
   // ==================== WIRE EVENTS ON DOM READY ====================
   function init() {
+    // Restore remembered login session BEFORE rendering word bank
+    if (Auth) {
+      Auth.initAuth((session, meta) => {
+        renderAuthUi(session, meta);
+        if (meta && (meta.synced || meta.loggedOut)) {
+          applyTheme(Storage.getSettings().theme);
+          syncInlineAiUi();
+          renderDeckSelectors();
+          renderWordBank();
+          if (meta.synced) {
+            showToast('☁️ Đã đồng bộ từ vựng mới nhất từ Cloud!', 'success');
+          }
+        }
+      });
+    }
+
     const settings = Storage.getSettings();
     applyTheme(settings.theme);
 
@@ -554,7 +727,154 @@
 
     global.addEventListener('focus', () => {
       Storage.pullFromServer();
+      if (Auth && Auth.getSession()) {
+        Auth.syncNow().catch(() => {});
+      }
     });
+
+    // Account Login & Cloud Sync Modal Events
+    if (Auth) {
+      document.getElementById('btn-account').addEventListener('click', () => {
+        authLinkingFromLocal = false;
+        renderAuthUi(Auth.getSession(), {});
+        openModal('modal-auth');
+      });
+
+      document.querySelectorAll('.seg-btn[data-auth-tab]').forEach((btn) => {
+        btn.addEventListener('click', () => switchAuthTab(btn.getAttribute('data-auth-tab')));
+      });
+
+      document.getElementById('btn-auth-mode-login').addEventListener('click', () => setAuthPwMode(false));
+      document.getElementById('btn-auth-mode-register').addEventListener('click', () => setAuthPwMode(true));
+
+      document.getElementById('btn-auth-link-cloud').addEventListener('click', () => {
+        authLinkingFromLocal = true;
+        switchAuthTab('github');
+        renderAuthUi(Auth.getSession(), {});
+      });
+
+      document.getElementById('btn-auth-link-cancel').addEventListener('click', () => {
+        authLinkingFromLocal = false;
+        renderAuthUi(Auth.getSession(), {});
+      });
+
+      document.getElementById('form-auth-github').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const tokenInput = document.getElementById('auth-gh-token');
+        const remember = document.getElementById('chk-auth-gh-remember').checked;
+        const submitBtn = document.getElementById('btn-auth-gh-submit');
+        const token = tokenInput.value.trim();
+        if (!token) return;
+
+        const localSnapToMerge = authLinkingFromLocal ? Storage.exportCloudSnapshot() : null;
+        submitBtn.disabled = true;
+        const origText = submitBtn.textContent;
+        submitBtn.textContent = '⏳ Đang kết nối GitHub Cloud...';
+        try {
+          const session = await Auth.loginWithGithubToken(token, remember);
+          if (localSnapToMerge) {
+            Storage.mergeCloudState(localSnapToMerge);
+            await Auth.syncNow();
+          }
+          authLinkingFromLocal = false;
+          tokenInput.value = '';
+          applyTheme(Storage.getSettings().theme);
+          syncInlineAiUi();
+          renderDeckSelectors();
+          renderWordBank();
+          renderAuthUi(session, {});
+          closeModal('modal-auth');
+          showToast('☁️ Đã đăng nhập "' + session.displayName + '" và đồng bộ từ vựng lên Cloud!', 'success');
+        } catch (err) {
+          showToast(err.message || 'Không đăng nhập được bằng GitHub Token.', 'error');
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = origText;
+        }
+      });
+
+      document.getElementById('form-auth-password').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const userVal = document.getElementById('auth-username').value.trim();
+        const pwVal = document.getElementById('auth-password').value;
+        const remember = document.getElementById('chk-auth-remember').checked;
+        const submitBtn = document.getElementById('btn-auth-pw-submit');
+        const sbCfg = Auth.getSupabaseConfig();
+        const useSupabase = Boolean(sbCfg.url && sbCfg.anonKey);
+        const localSnapToMerge = authLinkingFromLocal ? Storage.exportCloudSnapshot() : null;
+
+        submitBtn.disabled = true;
+        const origText = submitBtn.textContent;
+        submitBtn.textContent = '⏳ Đang xử lý...';
+        try {
+          let session;
+          if (useSupabase) {
+            session = await Auth.loginOrRegisterSupabase(authPasswordIsRegister, userVal, pwVal, remember);
+            if (localSnapToMerge) {
+              Storage.mergeCloudState(localSnapToMerge);
+              await Auth.syncNow();
+            }
+          } else {
+            session = authPasswordIsRegister
+              ? await Auth.registerLocal(userVal, pwVal, remember)
+              : await Auth.loginLocal(userVal, pwVal, remember);
+          }
+          authLinkingFromLocal = false;
+          document.getElementById('auth-password').value = '';
+          applyTheme(Storage.getSettings().theme);
+          syncInlineAiUi();
+          renderDeckSelectors();
+          renderWordBank();
+          renderAuthUi(session, {});
+          closeModal('modal-auth');
+          showToast(
+            (authPasswordIsRegister ? 'Đã tạo tài khoản & đăng nhập "' : 'Chào mừng trở lại, "') +
+              session.displayName +
+              '"!',
+            'success'
+          );
+        } catch (err) {
+          showToast(err.message || 'Đăng nhập thất bại.', 'error');
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = origText;
+        }
+      });
+
+      document.getElementById('btn-save-supabase').addEventListener('click', () => {
+        const url = document.getElementById('sb-url-input').value.trim();
+        const anon = document.getElementById('sb-anon-input').value.trim();
+        if (!url || !anon) {
+          showToast('Hãy nhập đủ cả Supabase Project URL và Anon Public Key.', 'warning');
+          return;
+        }
+        Auth.saveSupabaseConfig(url, anon);
+        refreshSupabaseUi();
+        showToast('Đã lưu cấu hình Supabase Cloud! Giờ bạn có thể Đăng ký / Đăng nhập bằng Email.', 'success');
+      });
+
+      document.getElementById('btn-clear-supabase').addEventListener('click', () => {
+        Auth.saveSupabaseConfig('', '');
+        refreshSupabaseUi();
+        showToast('Đã ngắt Supabase, chuyển về tài khoản trên thiết bị.', 'success');
+      });
+
+      document.getElementById('btn-auth-sync-now').addEventListener('click', async () => {
+        try {
+          await Auth.syncNow();
+        } catch (err) {
+          showToast('Lỗi đồng bộ Cloud: ' + err.message, 'error');
+        }
+      });
+
+      document.getElementById('btn-auth-logout').addEventListener('click', () => {
+        if (!confirm('Đăng xuất khỏi tài khoản hiện tại? Dữ liệu trong tài khoản vẫn được giữ nguyên an toàn.')) return;
+        authLinkingFromLocal = false;
+        Auth.logout();
+        closeModal('modal-auth');
+        showToast('Đã đăng xuất tài khoản.', 'success');
+      });
+    }
 
     // Navigation Tabs
     document.querySelectorAll('.nav-tab').forEach((btn) => {
@@ -1144,16 +1464,8 @@
 
     // Inline AI Vision Controls Sync
     const ocrModeSelect = document.getElementById('ocr-engine-mode');
-    const inlineAiBox = document.getElementById('ai-vision-inline-box');
     const inlineProvider = document.getElementById('inline-ai-provider');
     const inlineKey = document.getElementById('inline-ai-key');
-
-    function syncInlineAiUi() {
-      const s = Storage.getSettings();
-      inlineProvider.value = s.aiProvider || 'gemini';
-      inlineKey.value = s.aiApiKey || s.geminiApiKey || '';
-      inlineAiBox.classList.toggle('hidden', ocrModeSelect.value !== 'ai_vision');
-    }
 
     syncInlineAiUi();
 

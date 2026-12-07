@@ -49,6 +49,10 @@
         </nav>
 
         <div class="header-actions">
+          <button type="button" class="btn btn-secondary btn-sm account-btn" id="btn-account" title="Đăng nhập, Ghi nhớ &amp; Đồng bộ từ vựng">
+            <span class="auth-status-dot hidden" id="header-auth-dot"></span>
+            <span id="header-auth-label">👤 Đăng nhập</span>
+          </button>
           <button type="button" class="btn btn-secondary btn-sm" id="btn-mobile-connect" title="Mở trên điện thoại &amp; Đồng bộ">
             📱 Điện thoại
           </button>
@@ -375,7 +379,7 @@ serendipity"></textarea>
             <div class="card-header-row">
               <div>
                 <h1 class="section-title">Thiết lập bài kiểm tra</h1>
-                <p class="section-desc">Chọn bộ từ, phạm vi ôn tập và một trong 6 cách kiểm tra bên dưới.</p>
+                <p class="section-desc">Chọn bộ từ, phạm vi ôn tập và một trong 7 cách kiểm tra bên dưới (kể cả AI tạo câu hỏi &amp; chấm bài).</p>
               </div>
               <div class="quiz-ready-count" id="quiz-eligible-badge">0 từ sẵn sàng</div>
             </div>
@@ -490,6 +494,17 @@ serendipity"></textarea>
                 <p>Đề thi kiểu OpenQuiz kết hợp Trắc nghiệm + Đúng/Sai + Tự luận, chấm điểm 10.</p>
               </div>
               <span class="mode-tag">OpenQuiz Test</span>
+            </button>
+
+            <button type="button" class="mode-card mode-card-featured" data-mode="ai_coach">
+              <div class="mode-icon mode-teal">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>
+              </div>
+              <div class="mode-body">
+                <h3>AI Kiểm tra &amp; Chấm bài</h3>
+                <p>Tự tạo câu hỏi ngẫu nhiên (đặt câu, dịch Việt–Anh, hỏi đáp, chia từ) và AI chuyên tiếng Anh chấm ngữ pháp, sửa câu chi tiết.</p>
+              </div>
+              <span class="mode-tag mode-tag-teal">🤖 AI Gia sư Tiếng Anh</span>
             </button>
           </div>
         </div>
@@ -663,8 +678,8 @@ serendipity"></textarea>
         </div>
 
         <div class="settings-section">
-          <h4>AI Vision &amp; Chuẩn hóa từ vựng (Tùy chọn)</h4>
-          <p class="section-desc">Dùng khi muốn đọc ảnh chữ viết tay / chia nhiều cột cực chuẩn và tự điền đủ Từ chuẩn, Phiên âm, Loại từ, Nghĩa, Ví dụ. Key chỉ lưu trong trình duyệt của bạn.</p>
+          <h4>AI Tiếng Anh (Chấm bài, Tạo câu hỏi &amp; Đọc ảnh)</h4>
+          <p class="section-desc">Dùng cho chế độ <strong>AI Kiểm tra &amp; Chấm bài</strong> (tạo câu hỏi ngẫu nhiên, sửa ngữ pháp) và <strong>AI Vision</strong> (đọc ảnh viết tay). Key chỉ lưu riêng trên máy này, không bao giờ gửi lên Cloud.</p>
           <div class="form-grid-3">
             <div class="form-group">
               <label for="setting-ai-provider">Nhà cung cấp AI</label>
@@ -731,11 +746,142 @@ serendipity"></textarea>
     </div>
   </div>
 
+  <!-- Account Login & Cloud Sync Modal -->
+  <div id="modal-auth" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-auth-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-auth-title">Tài khoản &amp; Đồng bộ từ vựng</h3>
+        <button type="button" class="modal-close" data-close-modal="modal-auth" aria-label="Đóng">&times;</button>
+      </div>
+      <div class="modal-body">
+        <!-- Logged-Out View (or Link Cloud View) -->
+        <div id="auth-logged-out-view">
+          <div id="auth-link-back-row" class="hidden" style="margin-bottom:10px">
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-auth-link-cancel">← Quay lại hồ sơ hiện tại</button>
+          </div>
+
+          <div class="segmented-tabs auth-tabs" role="tablist" aria-label="Phương thức đăng nhập">
+            <button type="button" class="seg-btn active" data-auth-tab="github" role="tab" aria-selected="true">
+              ☁️ Đồng bộ Cloud (GitHub)
+            </button>
+            <button type="button" class="seg-btn" data-auth-tab="password" role="tab" aria-selected="false">
+              🔐 Tài khoản &amp; Mật khẩu
+            </button>
+          </div>
+
+          <!-- Tab 1: GitHub Private Gist Cloud Sync (Recommended for instant PC <-> Phone sync) -->
+          <div id="auth-panel-github" class="auth-panel active">
+            <div class="alert-banner" style="margin-top:0">
+              <strong>Khuyên dùng để không bao giờ mất từ:</strong> Đăng nhập bằng <strong>GitHub Token (quyền gist)</strong> sẽ tự động lưu toàn bộ bộ từ của bạn lên <strong>Gist Riêng tư (Private)</strong> và đồng bộ tự động giữa Máy tính ↔ Điện thoại ↔ 4G/5G.
+            </div>
+            <form id="form-auth-github" class="auth-form">
+              <div class="form-group">
+                <label for="auth-gh-token">GitHub Personal Access Token (quyền <code>gist</code>)</label>
+                <input type="password" id="auth-gh-token" class="input-control" placeholder="ghp_... hoặc github_pat_..." autocomplete="off" required />
+              </div>
+              <label class="checkbox-inline">
+                <input type="checkbox" id="chk-auth-gh-remember" checked />
+                <span>Ghi nhớ đăng nhập &amp; tự đồng bộ trên thiết bị này</span>
+              </label>
+              <div class="form-actions-row">
+                <button type="submit" class="btn btn-primary" id="btn-auth-gh-submit">☁️ Đăng nhập &amp; Đồng bộ ngay</button>
+              </div>
+            </form>
+            <details class="ai-key-help" open>
+              <summary>Cách tạo GitHub Token trong 15 giây (Miễn phí 100%)</summary>
+              <ol style="margin:8px 0 0;padding-left:18px;line-height:1.6">
+                <li>Bấm vào link tạo nhanh (đã tích sẵn quyền <code>gist</code>): <a href="https://github.com/settings/tokens/new?scopes=gist&description=OpenVocab+Cloud+Sync" target="_blank" rel="noopener noreferrer">Tạo GitHub Token ngay →</a></li>
+                <li>Kéo xuống chọn thời hạn <strong>No expiration</strong> (hoặc 90 days) → bấm nút xanh <strong>Generate token</strong>.</li>
+                <li>Copy chuỗi bắt đầu bằng <code>ghp_...</code> dán vào ô trên (dùng cùng 1 mã này trên cả Máy tính và Điện thoại là tự khớp mọi từ vựng!).</li>
+              </ol>
+            </details>
+          </div>
+
+          <!-- Tab 2: Username/Email + Password (Local Device OR Supabase Cloud) -->
+          <div id="auth-panel-password" class="auth-panel">
+            <div id="auth-password-mode-banner" class="alert-banner" style="margin-top:0"></div>
+
+            <div class="auth-submode-row">
+              <button type="button" class="btn btn-primary btn-sm" id="btn-auth-mode-login">Đăng nhập</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-auth-mode-register">Đăng ký tài khoản mới</button>
+            </div>
+
+            <form id="form-auth-password" class="auth-form">
+              <div class="form-group">
+                <label for="auth-username" id="lbl-auth-username">Tên đăng nhập</label>
+                <input type="text" id="auth-username" class="input-control" placeholder="VD: minh_anh" autocomplete="username" required />
+              </div>
+              <div class="form-group">
+                <label for="auth-password">Mật khẩu</label>
+                <input type="password" id="auth-password" class="input-control" placeholder="Tối thiểu 4 ký tự (6 ký tự nếu dùng Supabase)" autocomplete="current-password" required />
+              </div>
+              <label class="checkbox-inline">
+                <input type="checkbox" id="chk-auth-remember" checked />
+                <span>Ghi nhớ đăng nhập (không cần nhập lại khi mở web)</span>
+              </label>
+              <div class="form-actions-row">
+                <button type="submit" class="btn btn-primary" id="btn-auth-pw-submit">Đăng nhập</button>
+              </div>
+            </form>
+
+            <details class="ai-key-help" id="supabase-setup-details">
+              <summary>Nâng cao: Bật Supabase Cloud (Cho nhiều người dùng đăng ký Email + Mật khẩu)</summary>
+              <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px">
+                <p style="margin:0;font-size:0.82rem">Nếu bạn muốn nhiều người cùng tạo tài khoản bằng Email/Mật khẩu và đồng bộ dữ liệu trên máy chủ miễn phí của <a href="https://supabase.com" target="_blank" rel="noopener noreferrer">Supabase</a>:</p>
+                <div class="form-grid-2">
+                  <div class="form-group">
+                    <label for="sb-url-input">Supabase Project URL</label>
+                    <input type="url" id="sb-url-input" class="input-control input-sm" placeholder="https://xxxx.supabase.co" autocomplete="off" />
+                  </div>
+                  <div class="form-group">
+                    <label for="sb-anon-input">Supabase Anon Public Key</label>
+                    <input type="password" id="sb-anon-input" class="input-control input-sm" placeholder="eyJhbGci..." autocomplete="off" />
+                  </div>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  <button type="button" class="btn btn-secondary btn-sm" id="btn-save-supabase">Lưu kết nối Supabase</button>
+                  <button type="button" class="btn btn-ghost btn-sm text-danger" id="btn-clear-supabase">Ngắt Supabase (dùng tài khoản máy)</button>
+                </div>
+                <p style="margin:4px 0 0;font-size:0.8rem">Chạy đoạn SQL sau trong <em>Supabase → SQL Editor</em> (chỉ 1 lần):</p>
+                <pre class="sql-snippet-box">create table if not exists public.openvocab_profiles (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  data jsonb not null,
+  updated_at timestamptz default now()
+);
+alter table public.openvocab_profiles enable row level security;
+create policy "own_profile" on public.openvocab_profiles
+  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);</pre>
+              </div>
+            </details>
+          </div>
+        </div>
+
+        <!-- Logged-In Profile View -->
+        <div id="auth-logged-in-view" class="hidden">
+          <div class="auth-profile-card">
+            <div class="auth-avatar" id="auth-avatar-box">👤</div>
+            <div class="auth-profile-info">
+              <div class="auth-profile-name" id="auth-user-name">Người dùng</div>
+              <div class="auth-profile-meta" id="auth-user-mode">Tài khoản trên thiết bị</div>
+              <div class="auth-profile-sync" id="auth-last-sync">Chưa đồng bộ Cloud</div>
+            </div>
+          </div>
+          <div class="backup-actions" style="justify-content:flex-end">
+            <button type="button" class="btn btn-primary btn-sm hidden" id="btn-auth-sync-now">🔄 Đồng bộ ngay</button>
+            <button type="button" class="btn btn-secondary btn-sm hidden" id="btn-auth-link-cloud">☁️ Liên kết đồng bộ Cloud</button>
+            <button type="button" class="btn btn-ghost btn-sm text-danger" id="btn-auth-logout">Đăng xuất</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Container -->
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
   <!-- Scripts (classic order, works under both file:// and http://) -->
   <script src="storage.js"></script>
+  <script src="auth.js"></script>
   <script src="dictionary_data.js"></script>
   <script src="extractor.js"></script>
   <script src="quiz.js"></script>

@@ -697,17 +697,113 @@
     '- "example": one short, natural, clear English example sentence using that word/phrase. ' +
     'Return ONLY a valid JSON array of objects, with no extra text.';
 
+  function getGeminiEndpoint(model, apiKey) {
+    const useModel = model || PROVIDER_CONFIG.gemini.defaultModel;
+    const isExpressVertexKey = /^AQ\./.test(String(apiKey || '').trim());
+    if (isExpressVertexKey) {
+      return (
+        'https://aiplatform.googleapis.com/v1/publishers/google/models/' +
+        encodeURIComponent(useModel) +
+        ':generateContent?key=' +
+        encodeURIComponent(apiKey)
+      );
+    }
+    return (
+      'https://generativelanguage.googleapis.com/v1beta/models/' +
+      encodeURIComponent(useModel) +
+      ':generateContent?key=' +
+      encodeURIComponent(apiKey)
+    );
+  }
+
+  function parseAiJsonValue(rawText) {
+    let cleaned = String(rawText || '').trim();
+    cleaned = cleaned.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```\s*$/i, '').trim();
+    const firstObj = cleaned.indexOf('{');
+    const firstArr = cleaned.indexOf('[');
+    let start = -1;
+    let end = -1;
+    if (firstObj !== -1 && (firstArr === -1 || firstObj < firstArr)) {
+      start = firstObj;
+      end = cleaned.lastIndexOf('}');
+    } else if (firstArr !== -1) {
+      start = firstArr;
+      end = cleaned.lastIndexOf(']');
+    }
+    if (start !== -1 && end > start) {
+      cleaned = cleaned.slice(start, end + 1);
+    }
+    return JSON.parse(cleaned);
+  }
+
+  async function callAiTextJson(prompt, opts) {
+    const settings = global.VocabStorage.getSettings();
+    const provider = (opts && opts.provider) || settings.aiProvider || 'gemini';
+    const apiKey = (opts && opts.apiKey) || settings.aiApiKey || settings.geminiApiKey || '';
+    const model = (opts && opts.model) || settings.aiModel || settings.geminiModel || '';
+    const temperature = (opts && typeof opts.temperature === 'number') ? opts.temperature : 0.4;
+
+    if (!apiKey) {
+      throw new Error('Chưa nhập API Key AI. Hãy vào Cài đặt hoặc khung AI Vision để dán Gemini / Groq API Key.');
+    }
+
+    if (provider === 'gemini') {
+      const endpoint = getGeminiEndpoint(model, apiKey);
+      const resp = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ role: 'user', parts: [{ text: prompt }] }],
+          generationConfig: {
+            temperature,
+            responseMimeType: 'application/json'
+          }
+        })
+      });
+      if (!resp.ok) {
+        const errBody = await resp.text();
+        throw new Error('Lỗi Gemini API (' + resp.status + '): ' + errBody.slice(0, 220));
+      }
+      const data = await resp.json();
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+      return parseAiJsonValue(rawText);
+    }
+
+    const cfg = PROVIDER_CONFIG[provider] || PROVIDER_CONFIG.openai;
+    const useModel = model || cfg.defaultModel;
+    const headers = {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer ' + apiKey
+    };
+    if (provider === 'openrouter') {
+      headers['HTTP-Referer'] = global.location ? global.location.origin : 'http://localhost';
+      headers['X-Title'] = 'OpenVocab';
+    }
+
+    const resp = await fetch(cfg.endpoint, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        model: useModel,
+        temperature,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    if (!resp.ok) {
+      const errBody = await resp.text();
+      throw new Error('Lỗi ' + cfg.label + ' (' + resp.status + '): ' + errBody.slice(0, 220));
+    }
+    const data = await resp.json();
+    const rawText = data?.choices?.[0]?.message?.content || '{}';
+    return parseAiJsonValue(rawText);
+  }
+
   async function callAiVisionProvider(blob, provider, apiKey, model) {
     const { base64, dataUrl } = await blobToBase64(blob);
     const mimeType = blob.type || 'image/jpeg';
 
     if (provider === 'gemini') {
-      const useModel = model || PROVIDER_CONFIG.gemini.defaultModel;
-      const endpoint =
-        'https://generativelanguage.googleapis.com/v1beta/models/' +
-        encodeURIComponent(useModel) +
-        ':generateContent?key=' +
-        encodeURIComponent(apiKey);
+      const endpoint = getGeminiEndpoint(model, apiKey);
 
       const resp = await fetch(endpoint, {
         method: 'POST',
@@ -715,6 +811,7 @@
         body: JSON.stringify({
           contents: [
             {
+              role: 'user',
               parts: [
                 { text: VISION_PROMPT },
                 { inline_data: { mime_type: mimeType, data: base64 } }
@@ -795,18 +892,13 @@
       })));
 
     if (provider === 'gemini') {
-      const useModel = model || PROVIDER_CONFIG.gemini.defaultModel;
-      const endpoint =
-        'https://generativelanguage.googleapis.com/v1beta/models/' +
-        encodeURIComponent(useModel) +
-        ':generateContent?key=' +
-        encodeURIComponent(apiKey);
+      const endpoint = getGeminiEndpoint(model, apiKey);
 
       const resp = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
+          contents: [{ role: 'user', parts: [{ text: prompt }] }],
           generationConfig: { temperature: 0.1, responseMimeType: 'application/json' }
         })
       });
@@ -1165,6 +1257,7 @@
     extractImages,
     enrichWord,
     enrichBatch,
-    normalizePos
+    normalizePos,
+    callAiTextJson
   };
 })(window);
