@@ -736,37 +736,142 @@
     return JSON.parse(cleaned);
   }
 
-  async function callAiTextJson(prompt, opts) {
+  function extractGeminiAnswerText(data) {
+    const parts = data?.candidates?.[0]?.content?.parts;
+    if (!Array.isArray(parts) || !parts.length) return '{}';
+    const nonThought = parts.filter((p) => !p.thought && typeof p.text === 'string' && p.text.trim());
+    const chosen = nonThought.length ? nonThought[nonThought.length - 1] : parts[parts.length - 1];
+    return (chosen && chosen.text) || '{}';
+  }
+
+  function extractGeminiGrounding(data) {
+    const gm = data?.candidates?.[0]?.groundingMetadata;
+    if (!gm) return { webSearchQueries: [], webSources: [] };
+    const queries = Array.isArray(gm.webSearchQueries) ? gm.webSearchQueries.filter(Boolean) : [];
+    const seen = new Set();
+    const sources = [];
+    const chunks = Array.isArray(gm.groundingChunks) ? gm.groundingChunks : [];
+    chunks.forEach((ch) => {
+      const uri = ch?.web?.uri;
+      const title = ch?.web?.title || uri;
+      if (uri && !seen.has(uri)) {
+        seen.add(uri);
+        sources.push({ title: String(title), uri: String(uri) });
+      }
+    });
+    return { webSearchQueries: queries, webSources: sources.slice(0, 6) };
+  }
+
+  async function fetchWebWordEvidence(wordText) {
+    const clean = String(wordText || '').trim();
+    if (!clean) return { summary: '', sources: [] };
+    const encoded = encodeURIComponent(clean);
+    const slug = encodeURIComponent(clean.toLowerCase().replace(/\s+/g, '-'));
+    const sources = [
+      { title: 'Cambridge Dictionary: ' + clean, uri: 'https://dictionary.cambridge.org/dictionary/english/' + slug },
+      { title: 'Oxford Learner\'s: ' + clean, uri: 'https://www.oxfordlearnersdictionaries.com/definition/english/' + slug }
+    ];
+    let summary = '';
+    try {
+      const resp = await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/' + encoded);
+      if (resp.ok) {
+        const arr = await resp.json();
+        const entry = Array.isArray(arr) ? arr[0] : null;
+        if (entry && Array.isArray(entry.meanings)) {
+          const snippets = [];
+          entry.meanings.slice(0, 2).forEach((m) => {
+            const def = m.definitions && m.definitions[0];
+            if (def && def.definition) {
+              snippets.push('(' + (m.partOfSpeech || '') + ') ' + def.definition + (def.example ? ' Ex: ' + def.example : ''));
+            }
+          });
+          if (snippets.length) summary = snippets.join(' | ');
+        }
+      }
+    } catch (_) {}
+    return { summary, sources };
+  }
+
+  async function callAiTextJsonDetailed(prompt, opts) {
     const settings = global.VocabStorage.getSettings();
     const provider = (opts && opts.provider) || settings.aiProvider || 'gemini';
     const apiKey = (opts && opts.apiKey) || settings.aiApiKey || settings.geminiApiKey || '';
     const model = (opts && opts.model) || settings.aiModel || settings.geminiModel || '';
     const temperature = (opts && typeof opts.temperature === 'number') ? opts.temperature : 0.4;
+    const useWebSearch = Boolean(opts && opts.useWebSearch);
+    const useThinking = Boolean(opts && opts.useThinking);
 
     if (!apiKey) {
-      throw new Error('Chưa nhập API Key AI. Hãy vào Cài đặt hoặc khung AI Vision để dán Gemini / Groq API Key.');
+      throw new Error('Chưa nhập API Key AI. Hãy vào Cài đặt để dán Gemini / Groq API Key.');
     }
 
     if (provider === 'gemini') {
       const endpoint = getGeminiEndpoint(model, apiKey);
-      const resp = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+
+      const doGeminiFetch = async (withSearch, withThinking) => {
+        const genConfig = { temperature };
+        if (!withSearch) {
+          genConfig.responseMimeType = 'application/json';
+        }
+        if (withThinking) {
+          genConfig.thinkingConfig = { thinkingBudget: 1024 };
+        }
+        const payload = {
           contents: [{ role: 'user', parts: [{ text: prompt }] }],
-          generationConfig: {
-            temperature,
-            responseMimeType: 'application/json'
-          }
-        })
-      });
+          generationConfig: genConfig
+        };
+        if (withSearch) {
+          payload.tools = [{ googleSearch: {} }];
+        }
+        return fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+      };
+
+      let usedWebSearch = useWebSearch;
+      let usedThinking = useThinking;
+      let resp = await doGeminiFetch(usedWebSearch, usedThinking);
+
+      // Graceful fallback if model/endpoint rejects googleSearch or thinkingConfig
+      if (!resp.ok && (resp.status === 400 || resp.status === 403) && (usedWebSearch || usedThinking)) {
+        usedWebSearch = false;
+        usedThinking = false;
+        resp = await doGeminiFetch(false, false);
+      }
+
       if (!resp.ok) {
         const errBody = await resp.text();
         throw new Error('Lỗi Gemini API (' + resp.status + '): ' + errBody.slice(0, 220));
       }
       const data = await resp.json();
-      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
-      return parseAiJsonValue(rawText);
+      const rawText = extractGeminiAnswerText(data);
+      const grounding = extractGeminiGrounding(data);
+      try {
+        return {
+          data: parseAiJsonValue(rawText),
+          webSearchUsed: usedWebSearch && (grounding.webSearchQueries.length > 0 || grounding.webSources.length > 0),
+          thinkingUsed: usedThinking,
+          webSearchQueries: grounding.webSearchQueries,
+          webSources: grounding.webSources
+        };
+      } catch (parseErr) {
+        if (usedWebSearch || usedThinking) {
+          const retryResp = await doGeminiFetch(false, false);
+          if (retryResp.ok) {
+            const retryData = await retryResp.json();
+            return {
+              data: parseAiJsonValue(extractGeminiAnswerText(retryData)),
+              webSearchUsed: false,
+              thinkingUsed: false,
+              webSearchQueries: grounding.webSearchQueries,
+              webSources: grounding.webSources
+            };
+          }
+        }
+        throw parseErr;
+      }
     }
 
     const cfg = PROVIDER_CONFIG[provider] || PROVIDER_CONFIG.openai;
@@ -795,7 +900,18 @@
     }
     const data = await resp.json();
     const rawText = data?.choices?.[0]?.message?.content || '{}';
-    return parseAiJsonValue(rawText);
+    return {
+      data: parseAiJsonValue(rawText),
+      webSearchUsed: false,
+      thinkingUsed: false,
+      webSearchQueries: [],
+      webSources: []
+    };
+  }
+
+  async function callAiTextJson(prompt, opts) {
+    const detailed = await callAiTextJsonDetailed(prompt, opts);
+    return detailed.data;
   }
 
   async function callAiVisionProvider(blob, provider, apiKey, model) {
@@ -1258,6 +1374,8 @@
     enrichWord,
     enrichBatch,
     normalizePos,
-    callAiTextJson
+    callAiTextJson,
+    callAiTextJsonDetailed,
+    fetchWebWordEvidence
   };
 })(window);

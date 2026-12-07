@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=20261207c" />
 </head>
 <body>
   <div class="app-shell">
@@ -53,8 +53,11 @@
             <span class="auth-status-dot hidden" id="header-auth-dot"></span>
             <span id="header-auth-label">👤 Đăng nhập</span>
           </button>
-          <button type="button" class="btn btn-secondary btn-sm" id="btn-mobile-connect" title="Mở trên điện thoại &amp; Đồng bộ">
-            📱 Điện thoại
+          <button type="button" class="icon-btn" id="btn-mobile-connect" title="Mở trên điện thoại (QR)" aria-label="Mở trên điện thoại">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="14" height="20" x="5" y="2" rx="2" ry="2"/>
+              <path d="M12 18h.01"/>
+            </svg>
           </button>
           <button type="button" class="icon-btn" id="btn-theme-toggle" title="Đổi giao diện Sáng / Tối" aria-label="Đổi giao diện Sáng / Tối">
             <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -79,15 +82,15 @@
       <!-- ==================== VIEW 1: THÊM & QUẢN LÝ TỪ VỰNG ==================== -->
       <section id="view-vocab" class="view-section active">
         <!-- Deck Toolbar -->
-        <div class="deck-bar card">
+        <div class="deck-bar card compact-bar">
           <div class="deck-bar-left">
-            <label for="active-deck-select" class="field-inline-label">Bộ từ hiện tại:</label>
-            <select id="active-deck-select" class="select-control"></select>
+            <label for="active-deck-select" class="field-inline-label">Bộ từ:</label>
+            <select id="active-deck-select" class="select-control select-sm"></select>
           </div>
           <div class="deck-bar-actions">
-            <button type="button" class="btn btn-secondary btn-sm" id="btn-new-deck">+ Tạo bộ từ</button>
-            <button type="button" class="btn btn-ghost btn-sm" id="btn-rename-deck" title="Đổi tên bộ từ">Đổi tên</button>
-            <button type="button" class="btn btn-ghost btn-sm text-danger" id="btn-delete-deck" title="Xóa bộ từ">Xóa bộ</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-new-deck">+ Bộ mới</button>
+            <button type="button" class="icon-btn icon-btn-sm" id="btn-rename-deck" title="Đổi tên bộ từ" aria-label="Đổi tên bộ từ">✏️</button>
+            <button type="button" class="icon-btn icon-btn-sm text-danger" id="btn-delete-deck" title="Xóa bộ từ" aria-label="Xóa bộ từ">🗑️</button>
           </div>
         </div>
 
@@ -375,136 +378,145 @@ serendipity"></textarea>
       <section id="view-quiz" class="view-section">
         <!-- Quiz Lobby -->
         <div id="quiz-lobby">
-          <section class="card quiz-config-card">
-            <div class="card-header-row">
-              <div>
-                <h1 class="section-title">Thiết lập bài kiểm tra</h1>
-                <p class="section-desc">Chọn bộ từ, phạm vi ôn tập và một trong 7 cách kiểm tra bên dưới (kể cả AI tạo câu hỏi &amp; chấm bài).</p>
+          <section class="card quiz-config-card compact-quiz-bar">
+            <div class="quiz-config-top">
+              <div class="quiz-config-title-group">
+                <h1 class="section-title">Kiểm tra &amp; Luyện tập</h1>
+                <span class="quiz-ready-count" id="quiz-eligible-badge">0 từ sẵn sàng</span>
               </div>
-              <div class="quiz-ready-count" id="quiz-eligible-badge">0 từ sẵn sàng</div>
+              <div class="quiz-toggles-inline">
+                <label class="checkbox-inline">
+                  <input type="checkbox" id="chk-quiz-shuffle" checked />
+                  <span>Xáo trộn</span>
+                </label>
+                <label class="checkbox-inline">
+                  <input type="checkbox" id="chk-quiz-autospeak" checked />
+                  <span>Tự phát âm</span>
+                </label>
+              </div>
             </div>
 
             <div class="quiz-config-grid">
               <div class="form-group">
-                <label for="quiz-source-deck">Nguồn từ vựng</label>
-                <select id="quiz-source-deck" class="select-control"></select>
+                <label for="quiz-source-deck">Bộ từ</label>
+                <select id="quiz-source-deck" class="select-control select-sm"></select>
               </div>
               <div class="form-group">
-                <label for="quiz-filter-status">Lọc theo mức độ nhớ</label>
-                <select id="quiz-filter-status" class="select-control">
-                  <option value="all">Tất cả từ trong bộ</option>
-                  <option value="unmastered">Chỉ từ chưa thuộc (Mới + Đang ôn)</option>
-                  <option value="wrong">Ưu tiên từ hay làm sai</option>
+                <label for="quiz-filter-status">Lọc mức nhớ</label>
+                <select id="quiz-filter-status" class="select-control select-sm">
+                  <option value="all">Tất cả từ</option>
+                  <option value="unmastered">Chưa thuộc</option>
+                  <option value="wrong">Ưu tiên hay sai</option>
                 </select>
               </div>
               <div class="form-group">
-                <label for="quiz-direction">Chiều kiểm tra</label>
-                <select id="quiz-direction" class="select-control">
-                  <option value="en-vi">Tiếng Anh → Tiếng Việt</option>
-                  <option value="vi-en">Tiếng Việt → Tiếng Anh</option>
+                <label for="quiz-direction">Chiều hỏi</label>
+                <select id="quiz-direction" class="select-control select-sm">
+                  <option value="en-vi">Anh → Việt</option>
+                  <option value="vi-en">Việt → Anh</option>
                 </select>
               </div>
               <div class="form-group">
-                <label for="quiz-count">Số lượng câu hỏi</label>
-                <select id="quiz-count" class="select-control">
-                  <option value="5">5 từ</option>
-                  <option value="10" selected>10 từ</option>
-                  <option value="15">15 từ</option>
-                  <option value="20">20 từ</option>
-                  <option value="all">Tất cả từ đã lọc</option>
+                <label for="quiz-count">Số câu</label>
+                <select id="quiz-count" class="select-control select-sm">
+                  <option value="5">5 câu</option>
+                  <option value="10" selected>10 câu</option>
+                  <option value="15">15 câu</option>
+                  <option value="20">20 câu</option>
+                  <option value="all">Tất cả</option>
                 </select>
               </div>
-            </div>
-
-            <div class="quiz-toggles-row">
-              <label class="checkbox-inline">
-                <input type="checkbox" id="chk-quiz-shuffle" checked />
-                <span>Xáo trộn ngẫu nhiên thứ tự câu</span>
-              </label>
-              <label class="checkbox-inline">
-                <input type="checkbox" id="chk-quiz-autospeak" checked />
-                <span>Tự động phát âm từ tiếng Anh</span>
-              </label>
             </div>
           </section>
 
-          <!-- 6 Quiz Modes Grid -->
+          <!-- 8 Quiz Modes Grid (Symmetrical 4x2 on desktop) -->
           <div id="quiz-modes-grid" class="quiz-modes-grid">
-            <button type="button" class="mode-card" data-mode="mc">
-              <div class="mode-icon mode-indigo">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="m14 17 2 2 4-4"/></svg>
+            <button type="button" class="mode-card mode-card-ai" data-mode="ai_coach">
+              <div class="mode-icon mode-teal">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>
               </div>
               <div class="mode-body">
-                <h3>Trắc nghiệm</h3>
-                <p>Chọn 1 trong 4 đáp án đúng nhanh bằng chuột hoặc phím số 1–4.</p>
+                <h3>AI Hỏi đáp SVO</h3>
+                <p>AI tạo câu hỏi theo từ đang học để trả lời cấu trúc S–V–O, suy luận &amp; tra cứu Web chấm bài.</p>
+              </div>
+              <span class="mode-tag mode-tag-teal">🤖 AI + Web Search</span>
+            </button>
+
+            <button type="button" class="mode-card mode-card-grammar" data-mode="grammar">
+              <div class="mode-icon mode-orange">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              </div>
+              <div class="mode-body">
+                <h3>12 Thì &amp; Bất quy tắc</h3>
+                <p>Trắc nghiệm chọn đáp án A/B/C/D cho 12 thì tiếng Anh và động từ bất quy tắc V1–V2–V3.</p>
+              </div>
+              <span class="mode-tag mode-tag-orange">📚 Ngữ pháp + V1–V3</span>
+            </button>
+
+            <button type="button" class="mode-card" data-mode="mc">
+              <div class="mode-icon mode-indigo">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="m14 17 2 2 4-4"/></svg>
+              </div>
+              <div class="mode-body">
+                <h3>Trắc nghiệm từ</h3>
+                <p>Chọn 1 trong 4 đáp án đúng nhanh bằng chuột hoặc phím 1–4.</p>
               </div>
               <span class="mode-tag">Phản xạ nhanh</span>
             </button>
 
             <button type="button" class="mode-card" data-mode="typing">
               <div class="mode-icon mode-emerald">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/></svg>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/></svg>
               </div>
               <div class="mode-body">
                 <h3>Gõ từ vựng</h3>
-                <p>Xem nghĩa và gõ chính xác mặt chữ, có gợi ý chữ cái &amp; soi lỗi chính tả.</p>
+                <p>Xem nghĩa và gõ mặt chữ, có gợi ý &amp; soi lỗi chính tả.</p>
               </div>
               <span class="mode-tag">Nhớ mặt chữ</span>
             </button>
 
             <button type="button" class="mode-card" data-mode="listening">
               <div class="mode-icon mode-sky">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></svg>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></svg>
               </div>
               <div class="mode-body">
                 <h3>Nghe &amp; Kiểm tra</h3>
-                <p>Nghe phát âm (tốc độ chuẩn hoặc chậm) rồi gõ lại từ hoặc chọn nghĩa.</p>
+                <p>Nghe phát âm chuẩn/chậm rồi gõ lại từ hoặc chọn nghĩa.</p>
               </div>
               <span class="mode-tag">Luyện nghe</span>
             </button>
 
             <button type="button" class="mode-card" data-mode="flashcard">
               <div class="mode-icon mode-amber">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 2v2M16 2v2M9 12h6"/></svg>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 2v2M16 2v2M9 12h6"/></svg>
               </div>
               <div class="mode-body">
                 <h3>Flashcard lật thẻ</h3>
-                <p>Tự kiểm tra trí nhớ chủ động (Space để lật), đánh dấu Đã thuộc / Chưa nhớ.</p>
+                <p>Tự kiểm tra trí nhớ chủ động (Space để lật thẻ).</p>
               </div>
               <span class="mode-tag">Active Recall</span>
             </button>
 
             <button type="button" class="mode-card" data-mode="match">
               <div class="mode-icon mode-rose">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
               </div>
               <div class="mode-body">
                 <h3>Ghép cặp nhanh</h3>
-                <p>Nối các thẻ từ tiếng Anh với nghĩa tiếng Việt tương ứng và đua thời gian.</p>
+                <p>Nối thẻ Tiếng Anh với nghĩa tương ứng và đua thời gian.</p>
               </div>
               <span class="mode-tag">Trò chơi tốc độ</span>
             </button>
 
             <button type="button" class="mode-card" data-mode="exam">
               <div class="mode-icon mode-violet">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15l2 2 4-4"/></svg>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15l2 2 4-4"/></svg>
               </div>
               <div class="mode-body">
                 <h3>Bài thi tổng hợp</h3>
-                <p>Đề thi kiểu OpenQuiz kết hợp Trắc nghiệm + Đúng/Sai + Tự luận, chấm điểm 10.</p>
+                <p>Đề thi kết hợp Trắc nghiệm + Đúng/Sai + Tự luận, chấm điểm 10.</p>
               </div>
               <span class="mode-tag">OpenQuiz Test</span>
-            </button>
-
-            <button type="button" class="mode-card mode-card-featured" data-mode="ai_coach">
-              <div class="mode-icon mode-teal">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>
-              </div>
-              <div class="mode-body">
-                <h3>AI Kiểm tra &amp; Chấm bài</h3>
-                <p>Tự tạo câu hỏi ngẫu nhiên (đặt câu, dịch Việt–Anh, hỏi đáp, chia từ) và AI chuyên tiếng Anh chấm ngữ pháp, sửa câu chi tiết.</p>
-              </div>
-              <span class="mode-tag mode-tag-teal">🤖 AI Gia sư Tiếng Anh</span>
             </button>
           </div>
         </div>
@@ -879,12 +891,13 @@ create policy "own_profile" on public.openvocab_profiles
   <!-- Toast Container -->
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
-  <!-- Scripts (classic order, works under both file:// and http://) -->
-  <script src="storage.js"></script>
-  <script src="auth.js"></script>
-  <script src="dictionary_data.js"></script>
-  <script src="extractor.js"></script>
-  <script src="quiz.js"></script>
-  <script src="app.js"></script>
+  <!-- Scripts (versioned query string prevents stale GitHub Pages / browser cache) -->
+  <script src="storage.js?v=20261207c"></script>
+  <script src="auth.js?v=20261207c"></script>
+  <script src="dictionary_data.js?v=20261207c"></script>
+  <script src="grammar_data.js?v=20261207c"></script>
+  <script src="extractor.js?v=20261207c"></script>
+  <script src="quiz.js?v=20261207c"></script>
+  <script src="app.js?v=20261207c"></script>
 </body>
 </html>
