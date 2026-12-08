@@ -101,8 +101,9 @@
     } catch (_) {}
   }
 
-  function bindInlineTranslateBtn(btnEl, slotEl, textToTranslate) {
+  function bindInlineTranslateBtn(btnEl, slotEl, textToTranslate, preTranslatedVi) {
     if (!btnEl || !slotEl || !textToTranslate) return;
+    const presetVi = String(preTranslatedVi || '').trim();
     btnEl.addEventListener('click', async (e) => {
       e.stopPropagation();
       const isOpen = !slotEl.classList.contains('hidden');
@@ -114,6 +115,13 @@
       if (slotEl.dataset.loaded === '1') {
         slotEl.classList.remove('hidden');
         btnEl.classList.add('is-active');
+        return;
+      }
+      if (presetVi) {
+        btnEl.classList.add('is-active');
+        slotEl.classList.remove('hidden', 'is-loading');
+        slotEl.textContent = presetVi;
+        slotEl.dataset.loaded = '1';
         return;
       }
       if (btnEl.dataset.busy === '1') return;
@@ -1222,11 +1230,19 @@
       return 'function_phrase';
     }
 
+    if (/^(?:wake up|get up|hang out|work out|go out|eat out|grow up|calm down|show up|break down|stay up|sit down|stand up|come back|move on|slow down|hurry up|sleep in|check in|check out|drop by|settle down|give in)$/.test(w)) {
+      return 'verb_intrans';
+    }
+
+    if (/^(?:look after|take care of|wait for|rely on|depend on|listen to|deal with|focus on|belong to|agree with|care about|think about|talk about|look for|look forward to|get along with|run out of|come up with|put up with|apologize for|believe in|consist of|participate in)$/.test(w)) {
+      return 'verb_prep';
+    }
+
     if (
       pos === 'v' ||
-      /^(?:give|take|look|wake|get|hang|find|put|turn|run|carry|work|check|set|pick|make|come|keep|show|break|calm|go|eat|grow|bring|cut|fill|hand|hold|join|pass|pay|point|pull|push|save|send|sit|stand|stay|talk|think|try|use|wait|walk|watch|write)\s+(?:up|down|out|in|on|off|over|away|back|after|for|into|along|through|around|care|part|place)\b/.test(w)
+      /^(?:give|take|look|wake|get|hang|find|put|turn|run|carry|work|check|set|pick|make|come|keep|show|break|calm|go|eat|grow|bring|cut|fill|hand|hold|join|pass|pay|point|pull|push|save|send|sit|stand|stay|talk|think|try|use|wait|walk|watch|write|clean|throw)\s+(?:up|down|out|in|on|off|over|away|back|after|for|into|along|through|around|care|part|place)\b/.test(w)
     ) {
-      return 'verb';
+      return 'verb_trans';
     }
 
     if (pos === 'adj') return 'adj';
@@ -1236,6 +1252,7 @@
   function buildOfflineRandomQuestion(word, actualType) {
     const w = word.word;
     const m = word.meaning;
+    const shortM = String(m || '').split(/[,;]/)[0].trim() || w;
     const ex = word.example || '';
     const svoFrame = buildOfflineSvoFrame(word);
     const role = classifyWordRole(word);
@@ -1250,6 +1267,7 @@
           typeLabel: 'Điền từ',
           promptEn: blanked,
           promptVi: '',
+          translationVi: '',
           svoFrame,
           hint: 'Điền đúng dạng của "' + w + '" (' + m + ').',
           sampleAnswer: ex,
@@ -1262,52 +1280,60 @@
       let templates;
       if (role === 'quant_uncount') {
         templates = [
-          'What do you spend ' + w + ' time doing on weekends?',
-          'What do you have ' + w + ' at home?',
-          'What takes ' + w + ' effort in your daily life?'
+          { en: 'What do you spend ' + w + ' time doing on weekends?', vi: 'Cuối tuần bạn thường dành ' + shortM + ' thời gian làm gì?' },
+          { en: 'What do you have ' + w + ' at home?', vi: 'Ở nhà bạn có ' + shortM + ' thứ gì?' }
         ];
       } else if (role === 'quant_plural') {
         templates = [
-          'What are ' + w + ' things you use every day?',
-          'What are ' + w + ' places you want to visit?'
+          { en: 'What are ' + w + ' things you use every day?', vi: 'Kể ' + shortM + ' thứ bạn dùng mỗi ngày?' },
+          { en: 'What are ' + w + ' places you want to visit?', vi: 'Kể ' + shortM + ' nơi bạn muốn ghé thăm?' }
         ];
       } else if (role === 'quant_small') {
         templates = [
-          'What do you do when you have ' + w + ' free time?',
-          'What do you usually eat when you have ' + w + ' time for breakfast?'
+          { en: 'What do you do when you have ' + w + ' free time?', vi: 'Bạn làm gì khi có ' + shortM + ' thời gian rảnh?' },
+          { en: 'What do you usually eat when you have ' + w + ' time for breakfast?', vi: 'Bạn thường ăn gì khi có ' + shortM + ' thời gian ăn sáng?' }
         ];
       } else if (role === 'function_phrase') {
         templates = [
-          'What do you usually do on a free weekend?',
-          'What is a hobby you enjoy with friends or family?',
-          'Tell me about a typical day in your life.',
-          'What is something you changed recently in your routine?',
-          'What do you like most about your hometown or daily life?'
+          { en: 'What do you usually do on a free weekend?', vi: 'Bạn thường làm gì vào một ngày cuối tuần rảnh rỗi?' },
+          { en: 'What is a hobby you enjoy with friends or family?', vi: 'Bạn thích làm sở thích nào cùng bạn bè hoặc gia đình?' },
+          { en: 'Tell me about a typical day in your life.', vi: 'Hãy kể về một ngày bình thường trong cuộc sống của bạn.' },
+          { en: 'What is something you changed recently in your routine?', vi: 'Gần đây bạn có thay đổi điều gì trong thói quen hằng ngày không?' }
         ];
-      } else if (role === 'verb') {
+      } else if (role === 'verb_intrans') {
         templates = [
-          'When do you usually ' + w + '?',
-          'How often do you ' + w + ' during the week?',
-          'Do you like to ' + w + '? Why?'
+          { en: 'What time or when do you usually ' + w + '?', vi: 'Bạn thường ' + shortM + ' vào lúc nào?' },
+          { en: 'How often do you ' + w + ' during the week?', vi: 'Trong tuần bạn ' + shortM + ' thường xuyên như thế nào?' }
+        ];
+      } else if (role === 'verb_prep') {
+        templates = [
+          { en: 'Who or what do you usually ' + w + ' in daily life?', vi: 'Trong cuộc sống hằng ngày bạn thường ' + shortM + ' ai hoặc điều gì?' },
+          { en: 'Tell me about someone or something you ' + w + '.', vi: 'Hãy kể về một người hoặc một điều mà bạn ' + shortM + '.' }
+        ];
+      } else if (role === 'verb_trans') {
+        templates = [
+          { en: 'What is something you often ' + w + ' in your daily life?', vi: 'Có điều gì bạn thường ' + shortM + ' trong cuộc sống hằng ngày không?' },
+          { en: 'When was the last time you had to ' + w + ' something?', vi: 'Lần gần nhất bạn phải ' + shortM + ' một thứ gì đó là khi nào?' }
         ];
       } else if (role === 'adj') {
         templates = [
-          'When do you feel ' + w + '?',
-          'What is something or someone you find ' + w + '?',
-          'Do you like things that are ' + w + '? Why?'
+          { en: 'When do you feel ' + w + '?', vi: 'Khi nào bạn cảm thấy ' + shortM + '?' },
+          { en: 'What is something or someone you find ' + w + '?', vi: 'Điều gì hoặc ai khiến bạn thấy ' + shortM + '?' }
         ];
       } else {
         templates = [
-          'Tell me one thing about ' + w + ' in your life.',
-          'What do you like or dislike about ' + w + '?',
-          'Share a short experience with ' + w + '.'
+          { en: 'Tell me one thing about ' + w + ' in your life.', vi: 'Hãy kể một điều về ' + shortM + ' trong cuộc sống của bạn.' },
+          { en: 'What do you like or dislike about ' + w + '?', vi: 'Bạn thích hay không thích điều gì về ' + shortM + '?' },
+          { en: 'Share a short experience with ' + w + '.', vi: 'Hãy chia sẻ một trải nghiệm ngắn liên quan đến ' + shortM + '.' }
         ];
       }
+      const picked = templates[Math.floor(Math.random() * templates.length)];
       return {
         actualType: 'svo_qa',
         typeLabel: 'Hỏi đáp SVO',
-        promptEn: templates[Math.floor(Math.random() * templates.length)],
+        promptEn: picked.en,
         promptVi: '',
+        translationVi: picked.vi,
         svoFrame,
         hint: ex ? ('Ví dụ: ' + ex) : ('Khung SVO: ' + svoFrame),
         sampleAnswer: ex || ('I often use ' + w + ' in my daily life.'),
@@ -1320,7 +1346,8 @@
         actualType: 'translate',
         typeLabel: 'Dịch Việt → Anh',
         promptEn: '',
-        promptVi: 'Viết 1 câu tiếng Anh về "' + m + '" (dùng từ "' + w + '").',
+        promptVi: 'Viết 1 câu tiếng Anh về "' + shortM + '" (dùng từ "' + w + '").',
+        translationVi: '',
         svoFrame,
         hint: ex ? ('Ví dụ: ' + ex) : ('Khung SVO: ' + svoFrame),
         sampleAnswer: ex || '',
@@ -1328,13 +1355,19 @@
       };
     }
 
-    const topics = ['your weekend', 'your family or friends', 'school or work', 'your daily routine'];
+    const topics = [
+      { en: 'your weekend', vi: 'cuối tuần của bạn' },
+      { en: 'your family or friends', vi: 'gia đình hoặc bạn bè' },
+      { en: 'school or work', vi: 'học tập hoặc công việc' },
+      { en: 'your daily routine', vi: 'thói quen hằng ngày' }
+    ];
     const topic = topics[Math.floor(Math.random() * topics.length)];
     return {
       actualType: 'sentence',
       typeLabel: 'Đặt câu',
-      promptEn: 'Write a simple sentence about ' + topic + ' using "' + w + '".',
+      promptEn: 'Write a simple sentence about ' + topic.en + ' using "' + w + '".',
       promptVi: '',
+      translationVi: 'Viết một câu đơn giản về ' + topic.vi + ' có sử dụng "' + w + '" (' + shortM + ').',
       svoFrame,
       hint: ex ? ('Ví dụ: ' + ex) : ('Khung SVO: ' + svoFrame),
       sampleAnswer: ex || '',
@@ -1349,26 +1382,27 @@
 
     const typeInstruction = {
       svo_qa:
-        'Ask ONE short, simple, friendly everyday English question (6–13 words, like a casual chat or IELTS Speaking Part 1) where the learner naturally answers using the target word/phrase. ' +
-        'STRICT: NEVER ask robotic meta-questions like "How is \'X\' connected to your daily life?", "Why do people care about \'X\'?", or put quotes around grammar phrases like "a lot of" / "however". ' +
-        'Examples: target "a lot of" -> "What do you spend a lot of time doing on weekends?"; target "upbringing" -> "What is one good lesson from your upbringing?"; target "give up" -> "What bad habit would you like to give up?"; target "crowded" -> "Do you enjoy crowded places? Why?". ' +
-        'Put ONLY that question in "promptEn" and set "promptVi" to "".',
+        'Ask ONE short, complete, natural everyday English question (7–14 words, like IELTS Speaking Part 1) where the learner naturally uses the target word/phrase in their answer. ' +
+        'STRICT RULES: ' +
+        '(1) NEVER ask robotic meta-questions like "How is \'X\' connected to your daily life?" or put quotes around phrases. ' +
+        '(2) For transitive verbs/phrasal verbs (like "pick up", "give up", "look after"), ALWAYS include a clear, natural object (e.g. "What do you usually pick up on your way home?" or "Who do you pick up from school?") — NEVER leave a transitive verb hanging without an object like "When do you usually pick up?". ' +
+        '(3) Put the English question in "promptEn", its exact natural Vietnamese translation (matching the intended meaning of the word) in "translationVi", and set "promptVi" to "".',
       sentence:
-        'Write ONE short, clear everyday English prompt (6–12 words) asking to write a sentence using the target word about a concrete familiar topic (food, family, weekend, work, hobbies). Put it in "promptEn" and set "promptVi" to "".',
+        'Write ONE short, clear everyday English prompt (6–12 words) asking to write a sentence using the target word about a concrete familiar topic. Put it in "promptEn", its Vietnamese translation in "translationVi", and set "promptVi" to "".',
       translate:
-        'Write ONE short, natural everyday Vietnamese sentence (max 15 words) whose English translation naturally uses the target word. Put ONLY that Vietnamese sentence in "promptVi" and set "promptEn" to "".',
+        'Write ONE short, natural everyday Vietnamese sentence (max 15 words) whose English translation naturally uses the target word. Put ONLY that Vietnamese sentence in "promptVi", and set "promptEn" and "translationVi" to "".',
       context_fill:
-        'Write ONE simple, natural everyday English sentence with a single blank "_______" where the target word (or its inflected form) fits. Put ONLY that sentence in "promptEn" and set "promptVi" to "".'
+        'Write ONE simple, natural everyday English sentence with a single blank "_______" where the target word (or its inflected form) fits. Put it in "promptEn", its Vietnamese translation (with "___" for the blank) in "translationVi", and set "promptVi" to "".'
     }[actualType] || '';
 
     const prompt =
-      'Create ONE simple, natural everyday English practice question for a Vietnamese learner.\n' +
+      'Create ONE simple, complete, unambiguous everyday English practice question for a Vietnamese learner.\n' +
       'Target: "' + word.word + '" (' + (word.pos || 'word/phrase') + ') = "' + word.meaning + '"\n' +
       'Level: ' + level + ' (use plain, easy-to-understand everyday words)\n' +
       'Task (' + actualType + '): ' + typeInstruction + '\n' +
       'Seed: ' + Math.floor(Math.random() * 100000) + '\n' +
       'Return ONLY raw valid JSON (no markdown fences):\n' +
-      '{"promptEn":"","promptVi":"","hint":"1 short Vietnamese tip","sampleAnswer":"1 short natural English answer"}';
+      '{"promptEn":"","promptVi":"","translationVi":"Exact natural Vietnamese translation of promptEn","hint":"1 short Vietnamese tip","sampleAnswer":"1 short natural English answer"}';
 
     try {
       const data = await global.VocabExtractor.callAiTextJson(prompt, {
@@ -1379,7 +1413,8 @@
       const cleanVi = actualType === 'translate' ? String(data.promptVi || '').trim() : '';
       const looksRobotic =
         cleanEn &&
-        /(?:connected to your daily life|appear in your daily life|care about "|role does ")/i.test(cleanEn);
+        (/(?:connected to your daily life|appear in your daily life|care about "|role does ")/i.test(cleanEn) ||
+          /\b(?:pick|give|take|put|turn|bring|set|make|fill|hand|clean|throw|cut)\s+(?:up|down|off|on|out|in|away|over)\?$/i.test(cleanEn));
       if ((!cleanEn && !cleanVi) || looksRobotic) {
         return buildOfflineRandomQuestion(word, actualType);
       }
@@ -1388,6 +1423,7 @@
         typeLabel: actualType === 'translate' ? 'Dịch Việt → Anh' : actualType === 'context_fill' ? 'Điền từ' : 'Hỏi đáp SVO',
         promptEn: cleanEn,
         promptVi: cleanVi,
+        translationVi: actualType === 'translate' ? '' : String(data.translationVi || '').trim(),
         svoFrame: buildOfflineSvoFrame(word),
         hint: String(data.hint || ('Khung SVO: ' + buildOfflineSvoFrame(word))),
         sampleAnswer: String(data.sampleAnswer || word.example || ''),
@@ -1929,7 +1965,9 @@
       '  "aiReasoning": "Clear, direct Vietnamese reasoning explaining WHY the answer is right or wrong (mention specific grammar/meaning errors if any)",\n' +
       '  "grammarFeedback": "Short Vietnamese note on grammar/spelling errors ONLY if not already covered, else empty string",\n' +
       '  "correctedSentence": "The learner\'s answer corrected into clean accurate English",\n' +
-      '  "naturalUpgrade": "One more natural native-like alternative (empty string if correctedSentence is already natural)"\n' +
+      '  "correctedVi": "Natural Vietnamese translation of correctedSentence",\n' +
+      '  "naturalUpgrade": "One more natural native-like alternative (empty string if correctedSentence is already natural)",\n' +
+      '  "upgradeVi": "Natural Vietnamese translation of naturalUpgrade (empty string if naturalUpgrade is empty)"\n' +
       '}';
 
     try {
@@ -1966,7 +2004,9 @@
         grammarFeedback: String(res.grammarFeedback || ''),
         vocabularyFeedback: '',
         correctedSentence: String(res.correctedSentence || question.sampleAnswer || ''),
+        correctedVi: String(res.correctedVi || '').trim(),
         naturalUpgrade: String(res.naturalUpgrade || ''),
+        upgradeVi: String(res.upgradeVi || '').trim(),
         webSearchUsed: Boolean(detailed.webSearchUsed),
         thinkingUsed: Boolean(detailed.thinkingUsed),
         engineLabel: String(detailed.engineLabel || 'AI Suy luận'),
@@ -2129,7 +2169,8 @@
         bindInlineTranslateBtn(
           document.getElementById('btn-ai-trans-q'),
           document.getElementById('ai-trans-q-slot'),
-          question.promptEn
+          question.promptEn,
+          question.translationVi
         );
       }
 
@@ -2310,14 +2351,16 @@
           bindInlineTranslateBtn(
             document.getElementById('btn-ai-trans-corrected'),
             document.getElementById('ai-trans-corrected-slot'),
-            report.correctedSentence
+            report.correctedSentence,
+            report.correctedVi
           );
         }
         if (showUpgrade) {
           bindInlineTranslateBtn(
             document.getElementById('btn-ai-trans-upgrade'),
             document.getElementById('ai-trans-upgrade-slot'),
-            report.naturalUpgrade
+            report.naturalUpgrade,
+            report.upgradeVi
           );
         }
         const openSetBtn = document.getElementById('btn-ai-open-settings');
