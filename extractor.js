@@ -1516,6 +1516,67 @@
     await Promise.all(workers);
   }
 
+  const translationCache = new Map();
+
+  async function translateEnToVi(text) {
+    const raw = String(text || '').trim();
+    if (!raw) return '';
+    const cacheKey = raw.toLowerCase();
+    if (translationCache.has(cacheKey)) return translationCache.get(cacheKey);
+
+    const clean = raw.replace(/_{3,}/g, '___');
+
+    // Layer 1: Google Translate GTX (fast, natural Vietnamese sentences)
+    try {
+      const gUrl =
+        'https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=vi&dt=t&q=' +
+        encodeURIComponent(clean);
+      const resp = await fetchWithTimeout(gUrl, {}, 5500);
+      if (resp.ok) {
+        const data = await resp.json();
+        if (Array.isArray(data) && Array.isArray(data[0])) {
+          const joined = data[0]
+            .map((seg) => (Array.isArray(seg) && seg[0] ? seg[0] : ''))
+            .join('')
+            .trim();
+          if (joined && joined.toLowerCase() !== clean.toLowerCase()) {
+            translationCache.set(cacheKey, joined);
+            return joined;
+          }
+        }
+      }
+    } catch (_) {}
+
+    // Layer 2: MyMemory EN -> VI
+    try {
+      const mUrl = 'https://api.mymemory.translated.net/get?q=' + encodeURIComponent(clean) + '&langpair=en|vi';
+      const resp2 = await fetchWithTimeout(mUrl, {}, 6500);
+      if (resp2.ok) {
+        const tData = await resp2.json();
+        const translated = String(tData?.responseData?.translatedText || '').trim();
+        if (translated && translated.toLowerCase() !== clean.toLowerCase() && !/^MYMEMORY WARNING/i.test(translated)) {
+          translationCache.set(cacheKey, translated);
+          return translated;
+        }
+      }
+    } catch (_) {}
+
+    // Layer 3: AI fallback (personal key or built-in free AI)
+    try {
+      const aiRes = await callAiTextJson(
+        'Translate this English sentence into concise, natural Vietnamese. Return ONLY raw JSON {"vi":"..."}:\n' + clean,
+        { temperature: 0.1, timeoutMs: 9000 }
+      );
+      const vi = String((aiRes && (aiRes.vi || aiRes.translation || aiRes.meaning)) || '').trim();
+      if (vi) {
+        translationCache.set(cacheKey, vi);
+        return vi;
+      }
+    } catch (_) {}
+
+    throw new Error('Không dịch được câu lúc này.');
+  }
+
   global.VocabExtractor = {
     PROVIDER_CONFIG,
     parseVocabularyText,
@@ -1526,6 +1587,7 @@
     normalizePos,
     callAiTextJson,
     callAiTextJsonDetailed,
-    fetchWebWordEvidence
+    fetchWebWordEvidence,
+    translateEnToVi
   };
 })(window);

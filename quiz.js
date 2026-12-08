@@ -101,6 +101,45 @@
     } catch (_) {}
   }
 
+  function bindInlineTranslateBtn(btnEl, slotEl, textToTranslate) {
+    if (!btnEl || !slotEl || !textToTranslate) return;
+    btnEl.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      const isOpen = !slotEl.classList.contains('hidden');
+      if (isOpen && slotEl.dataset.loaded === '1') {
+        slotEl.classList.add('hidden');
+        btnEl.classList.remove('is-active');
+        return;
+      }
+      if (slotEl.dataset.loaded === '1') {
+        slotEl.classList.remove('hidden');
+        btnEl.classList.add('is-active');
+        return;
+      }
+      if (btnEl.dataset.busy === '1') return;
+      btnEl.dataset.busy = '1';
+      btnEl.classList.add('is-active');
+      slotEl.classList.remove('hidden');
+      slotEl.classList.add('is-loading');
+      slotEl.textContent = 'Đang dịch...';
+      try {
+        const vi = global.VocabExtractor && global.VocabExtractor.translateEnToVi
+          ? await global.VocabExtractor.translateEnToVi(textToTranslate)
+          : '';
+        if (!vi) throw new Error('Không có bản dịch');
+        slotEl.classList.remove('is-loading');
+        slotEl.textContent = vi;
+        slotEl.dataset.loaded = '1';
+      } catch (_) {
+        slotEl.classList.remove('is-loading');
+        slotEl.textContent = 'Không dịch được lúc này, bấm thử lại.';
+        btnEl.classList.remove('is-active');
+      } finally {
+        btnEl.dataset.busy = '0';
+      }
+    });
+  }
+
   function buildCharDiffHtml(typed, target) {
     const a = String(typed || '').trim();
     const b = String(target || '').trim();
@@ -716,7 +755,14 @@
       '    <div class="flashcard-face flashcard-back">' +
       '      <div class="flashcard-meaning">' + escapeHtml(backMain) + '</div>' +
       (dir === 'vi-en' && word.ipa ? '<div class="word-ipa">' + escapeHtml(word.ipa) + '</div>' : '') +
-      (word.example ? '<div class="word-example" style="max-width:520px">' + escapeHtml(word.example) + '</div>' : '') +
+      (word.example
+        ? '<div class="word-example-wrap" style="max-width:520px">' +
+          '  <div class="word-example">' + escapeHtml(word.example) +
+          '    <button type="button" class="mini-btn mini-trans-btn" id="btn-fc-trans-ex" title="Dịch câu ví dụ">Dịch</button>' +
+          '  </div>' +
+          '  <div id="fc-trans-ex-slot" class="inline-translation hidden"></div>' +
+          '</div>'
+        : '') +
       '      <button type="button" class="btn btn-secondary btn-sm mt-8" id="fc-speak-back">🔊 Phát âm (R)</button>' +
       '      <div class="flashcard-hint">1: Chưa nhớ • 2: Đã thuộc</div>' +
       '    </div>' +
@@ -748,6 +794,13 @@
     if (sf) sf.addEventListener('click', () => speakWord(word));
     const sb = document.getElementById('fc-speak-back');
     if (sb) sb.addEventListener('click', () => speakWord(word));
+    if (word.example) {
+      bindInlineTranslateBtn(
+        document.getElementById('btn-fc-trans-ex'),
+        document.getElementById('fc-trans-ex-slot'),
+        word.example
+      );
+    }
 
     if (dir !== 'vi-en' && s.config.autoSpeak) speakWord(word);
 
@@ -1938,9 +1991,13 @@
         keywordMiniHtml +
         '    <div class="ai-question-en">' + escapeHtml(mainQuestionText) +
         (canSpeakQuestion
-          ? ' <button type="button" class="mini-btn" id="btn-ai-speak-q" style="display:inline-grid;vertical-align:middle" title="Nghe câu hỏi">🔊</button>'
+          ? ' <span class="sentence-actions">' +
+            '   <button type="button" class="mini-btn" id="btn-ai-speak-q" title="Nghe câu hỏi">🔊</button>' +
+            '   <button type="button" class="mini-btn mini-trans-btn" id="btn-ai-trans-q" title="Dịch nghĩa câu hỏi">Dịch</button>' +
+            ' </span>'
           : '') +
         '    </div>' +
+        (canSpeakQuestion ? '    <div id="ai-trans-q-slot" class="inline-translation hidden"></div>' : '') +
         '  </div>' +
         '  <form id="ai-answer-form" class="mt-8">' +
         '    <textarea id="ai-answer-input" class="textarea-control" rows="3" placeholder="Nhập câu trả lời tiếng Anh của bạn... (Ctrl + Enter để chấm)"></textarea>' +
@@ -1965,6 +2022,13 @@
       const speakQBtn = document.getElementById('btn-ai-speak-q');
       if (speakQBtn && question.promptEn) {
         speakQBtn.addEventListener('click', () => speakWord(question.promptEn.replace(/_{2,}/g, 'blank')));
+      }
+      if (canSpeakQuestion) {
+        bindInlineTranslateBtn(
+          document.getElementById('btn-ai-trans-q'),
+          document.getElementById('ai-trans-q-slot'),
+          question.promptEn
+        );
       }
 
       document.getElementById('ai-qtype-select').addEventListener('change', (e) => {
@@ -2069,7 +2133,13 @@
               '</details>'
             : '';
 
+        const statusCore = report.isCorrect ? 'Đúng' : 'Chưa đúng';
         const statusPrefix = report.isCorrect ? '✅ Đúng' : '❌ Chưa đúng';
+        const cleanVerdict = String(report.verdict || '').trim();
+        const showExtraVerdict =
+          cleanVerdict &&
+          cleanVerdict.toLowerCase() !== statusCore.toLowerCase() &&
+          cleanVerdict.toLowerCase() !== (statusCore + '!').toLowerCase();
         const engineBadge = report.gradedByAi
           ? '🤖 ' + escapeHtml(report.engineLabel || 'AI Suy luận')
           : '⚡ ' + escapeHtml(report.engineLabel || 'Phân tích SVO');
@@ -2080,7 +2150,7 @@
           '  <div class="ai-grade-head">' +
           '    <div class="ai-grade-verdict-row">' +
           '      <span class="ai-score-badge">' + escapeHtml(String(report.score)) + ' / 10</span>' +
-          '      <strong>' + statusPrefix + (report.verdict ? ' · ' + escapeHtml(report.verdict) : '') + '</strong>' +
+          '      <strong>' + statusPrefix + (showExtraVerdict ? ' · ' + escapeHtml(cleanVerdict) : '') + '</strong>' +
           '    </div>' +
           '    <div style="display:flex;gap:6px;flex-wrap:wrap">' +
           '      <span class="hint-pill">' + engineBadge + '</span>' +
@@ -2098,15 +2168,27 @@
             ? '<div class="ai-grade-row"><strong>Ngữ pháp:</strong> ' + escapeHtml(report.grammarFeedback) + '</div>'
             : '') +
           (report.correctedSentence
-            ? '<div class="ai-grade-row ai-sample-line">' +
-              '  <div><strong>Câu chuẩn:</strong> <span class="text-emerald" style="font-weight:600">' + escapeHtml(report.correctedSentence) + '</span></div>' +
-              '  <button type="button" class="mini-btn" id="btn-ai-speak-corrected" title="Nghe câu chuẩn">🔊</button>' +
+            ? '<div class="ai-grade-row">' +
+              '  <div class="ai-sample-line">' +
+              '    <div><strong>Câu chuẩn:</strong> <span class="text-emerald" style="font-weight:600">' + escapeHtml(report.correctedSentence) + '</span></div>' +
+              '    <span class="sentence-actions">' +
+              '      <button type="button" class="mini-btn" id="btn-ai-speak-corrected" title="Nghe câu chuẩn">🔊</button>' +
+              '      <button type="button" class="mini-btn mini-trans-btn" id="btn-ai-trans-corrected" title="Dịch câu chuẩn">Dịch</button>' +
+              '    </span>' +
+              '  </div>' +
+              '  <div id="ai-trans-corrected-slot" class="inline-translation hidden"></div>' +
               '</div>'
             : '') +
           (showUpgrade
-            ? '<div class="ai-grade-row ai-sample-line">' +
-              '  <div><strong>Tự nhiên hơn:</strong> <span style="color:var(--primary);font-weight:600">' + escapeHtml(report.naturalUpgrade) + '</span></div>' +
-              '  <button type="button" class="mini-btn" id="btn-ai-speak-upgrade" title="Nghe câu nâng cao">🔊</button>' +
+            ? '<div class="ai-grade-row">' +
+              '  <div class="ai-sample-line">' +
+              '    <div><strong>Tự nhiên hơn:</strong> <span style="color:var(--primary);font-weight:600">' + escapeHtml(report.naturalUpgrade) + '</span></div>' +
+              '    <span class="sentence-actions">' +
+              '      <button type="button" class="mini-btn" id="btn-ai-speak-upgrade" title="Nghe câu nâng cao">🔊</button>' +
+              '      <button type="button" class="mini-btn mini-trans-btn" id="btn-ai-trans-upgrade" title="Dịch câu nâng cao">Dịch</button>' +
+              '    </span>' +
+              '  </div>' +
+              '  <div id="ai-trans-upgrade-slot" class="inline-translation hidden"></div>' +
               '</div>'
             : '') +
           sourcesHtml +
@@ -2122,6 +2204,20 @@
         if (scBtn) scBtn.addEventListener('click', () => speakWord(report.correctedSentence));
         const suBtn = document.getElementById('btn-ai-speak-upgrade');
         if (suBtn) suBtn.addEventListener('click', () => speakWord(report.naturalUpgrade));
+        if (report.correctedSentence) {
+          bindInlineTranslateBtn(
+            document.getElementById('btn-ai-trans-corrected'),
+            document.getElementById('ai-trans-corrected-slot'),
+            report.correctedSentence
+          );
+        }
+        if (showUpgrade) {
+          bindInlineTranslateBtn(
+            document.getElementById('btn-ai-trans-upgrade'),
+            document.getElementById('ai-trans-upgrade-slot'),
+            report.naturalUpgrade
+          );
+        }
         const openSetBtn = document.getElementById('btn-ai-open-settings');
         if (openSetBtn) {
           openSetBtn.addEventListener('click', () => {
@@ -2302,7 +2398,15 @@
       '    <span>' + escapeHtml(q.badge || (isIrregMode ? 'Động từ Bất quy tắc' : '12 Thì Tiếng Anh')) + '</span>' +
       '    <span>Chọn đáp án đúng (phím 1–4)</span>' +
       '  </div>' +
-      '  <div class="grammar-question-text">' + escapeHtml(q.prompt) + '</div>' +
+      '  <div class="grammar-question-text">' + escapeHtml(q.prompt) +
+      (isSentencePrompt
+        ? ' <span class="sentence-actions">' +
+          '   <button type="button" class="mini-btn" id="btn-gram-speak-q" title="Nghe câu hỏi">🔊</button>' +
+          '   <button type="button" class="mini-btn mini-trans-btn" id="btn-gram-trans-q" title="Dịch câu tiếng Anh">Dịch</button>' +
+          ' </span>'
+        : '') +
+      '  </div>' +
+      (isSentencePrompt ? '  <div id="gram-trans-q-slot" class="inline-translation hidden" style="margin:-8px 0 12px"></div>' : '') +
       '  <div class="mcq-options mt-8">' +
       q.options
         .map(
@@ -2408,6 +2512,15 @@
       });
     }
 
+    if (isSentencePrompt) {
+      const spQ = document.getElementById('btn-gram-speak-q');
+      if (spQ) spQ.addEventListener('click', () => speakWord(q.prompt.replace(/_{2,}/g, 'blank')));
+      bindInlineTranslateBtn(
+        document.getElementById('btn-gram-trans-q'),
+        document.getElementById('gram-trans-q-slot'),
+        q.prompt
+      );
+    }
     s.dom.bodyEl.querySelectorAll('[data-gram-idx]').forEach((btn) => {
       btn.addEventListener('click', () => {
         handleGrammarPick(parseInt(btn.getAttribute('data-gram-idx'), 10), isSentencePrompt);
@@ -2474,9 +2587,15 @@
         ? '<div class="ai-grade-row"><strong>Công thức ' + escapeHtml(tenseMeta.nameVi) + ':</strong> <code>' + escapeHtml(tenseMeta.formula) + '</code></div>'
         : '') +
       (fullSentence
-        ? '<div class="ai-grade-row ai-sample-line">' +
-          '  <div><strong>Câu hoàn chỉnh:</strong> <span class="text-emerald" style="font-weight:600">' + escapeHtml(fullSentence) + '</span></div>' +
-          '  <button type="button" class="mini-btn" id="btn-gram-speak" title="Nghe phát âm câu">🔊</button>' +
+        ? '<div class="ai-grade-row">' +
+          '  <div class="ai-sample-line">' +
+          '    <div><strong>Câu hoàn chỉnh:</strong> <span class="text-emerald" style="font-weight:600">' + escapeHtml(fullSentence) + '</span></div>' +
+          '    <span class="sentence-actions">' +
+          '      <button type="button" class="mini-btn" id="btn-gram-speak" title="Nghe phát âm câu">🔊</button>' +
+          '      <button type="button" class="mini-btn mini-trans-btn" id="btn-gram-trans-full" title="Dịch câu hoàn chỉnh">Dịch</button>' +
+          '    </span>' +
+          '  </div>' +
+          '  <div id="gram-trans-full-slot" class="inline-translation hidden"></div>' +
           '</div>'
         : '') +
       '  <div class="form-actions-row">' +
@@ -2488,6 +2607,11 @@
       if (s.config.autoSpeak) speakWord(fullSentence);
       const spBtn = document.getElementById('btn-gram-speak');
       if (spBtn) spBtn.addEventListener('click', () => speakWord(fullSentence));
+      bindInlineTranslateBtn(
+        document.getElementById('btn-gram-trans-full'),
+        document.getElementById('gram-trans-full-slot'),
+        fullSentence
+      );
     }
 
     document.getElementById('btn-quiz-next').addEventListener('click', () => {

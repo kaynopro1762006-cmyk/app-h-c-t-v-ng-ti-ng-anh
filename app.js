@@ -179,7 +179,14 @@
           '    </div>' +
           '  </div>' +
           '  <div class="word-vi">' + esc(w.meaning) + '</div>' +
-          (w.example ? '<div class="word-example">' + esc(w.example) + '</div>' : '') +
+          (w.example
+            ? '<div class="word-example-wrap">' +
+              '  <div class="word-example">' + esc(w.example) +
+              '    <button type="button" class="mini-btn mini-trans-btn btn-translate-example" title="Dịch câu ví dụ">Dịch</button>' +
+              '  </div>' +
+              '  <div class="inline-translation word-ex-trans hidden"></div>' +
+              '</div>'
+            : '') +
           '  <div class="word-card-footer">' +
           '    <button type="button" class="status-chip status-' + esc(w.status) + ' btn-cycle-status" title="Bấm để đổi trạng thái">' +
           statusLabel(w.status) +
@@ -1464,7 +1471,42 @@
       const wordObj = Storage.getWordById(wordId);
       if (!wordObj) return;
 
-      if (e.target.closest('.btn-speak-word')) {
+      if (e.target.closest('.btn-translate-example')) {
+        const transBtn = e.target.closest('.btn-translate-example');
+        const slot = card.querySelector('.word-ex-trans');
+        if (!slot || !wordObj.example) return;
+        const isOpen = !slot.classList.contains('hidden');
+        if (isOpen && slot.dataset.loaded === '1') {
+          slot.classList.add('hidden');
+          transBtn.classList.remove('is-active');
+          return;
+        }
+        if (slot.dataset.loaded === '1') {
+          slot.classList.remove('hidden');
+          transBtn.classList.add('is-active');
+          return;
+        }
+        if (transBtn.dataset.busy === '1') return;
+        transBtn.dataset.busy = '1';
+        transBtn.classList.add('is-active');
+        slot.classList.remove('hidden');
+        slot.classList.add('is-loading');
+        slot.textContent = 'Đang dịch...';
+        Extractor.translateEnToVi(wordObj.example)
+          .then((vi) => {
+            slot.classList.remove('is-loading');
+            slot.textContent = vi || 'Không có bản dịch.';
+            if (vi) slot.dataset.loaded = '1';
+          })
+          .catch(() => {
+            slot.classList.remove('is-loading');
+            slot.textContent = 'Không dịch được lúc này, bấm thử lại.';
+            transBtn.classList.remove('is-active');
+          })
+          .finally(() => {
+            transBtn.dataset.busy = '0';
+          });
+      } else if (e.target.closest('.btn-speak-word')) {
         Quiz.speakWord(wordObj);
       } else if (e.target.closest('.btn-cycle-status')) {
         Storage.updateWord(wordId, { status: nextStatus(wordObj.status) });

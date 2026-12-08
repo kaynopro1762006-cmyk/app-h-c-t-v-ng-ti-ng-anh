@@ -2234,6 +2234,68 @@ button, input, select, textarea {
   user-select: none;
 }
 
+.sentence-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.mini-trans-btn {
+  width: auto !important;
+  height: 24px;
+  padding: 0 7px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.mini-trans-btn:hover,
+.mini-trans-btn.is-active {
+  border-color: color-mix(in srgb, var(--primary) 60%, var(--border));
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.inline-translation {
+  margin-top: 4px;
+  padding: 2px 0 2px 8px;
+  border-left: 2px solid color-mix(in srgb, var(--primary) 65%, transparent);
+  font-size: 0.83rem;
+  line-height: 1.42;
+  color: var(--text-muted);
+  font-style: normal;
+  font-weight: 400;
+  text-align: left;
+}
+
+.inline-translation.is-loading {
+  font-style: italic;
+  opacity: 0.78;
+}
+
+.word-example-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.word-example .mini-trans-btn {
+  margin-left: 6px;
+  vertical-align: middle;
+  font-style: normal;
+}
+
 /* ==================== 12 TENSES & IRREGULAR VERBS MODE ==================== */
 .grammar-question-text {
   font-family: 'Plus Jakarta Sans', sans-serif;
