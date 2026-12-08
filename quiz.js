@@ -190,7 +190,7 @@
       if (customWords && customWords.length && customWords[0] && customWords[0]._grammarQ) {
         grammarQuestions = customWords.map((w) => w._grammarQ);
       } else {
-        const gCount = config && config.count && config.count !== 'all' ? (parseInt(config.count, 10) || 15) : 15;
+        const gCount = config && config.count === 'all' ? 100 : (parseInt(config && config.count, 10) || 10);
         grammarQuestions = global.VocabGrammar.buildGrammarQuizPool({ topic: 'all', count: gCount });
       }
       pool = grammarQuestions.map((q) => ({
@@ -235,7 +235,7 @@
       currentAiQuestion: null,
       aiBusy: false,
       grammarTopic: 'all',
-      grammarCount: grammarQuestions ? grammarQuestions.length : 15,
+      grammarCount: grammarQuestions ? grammarQuestions.length : 10,
       grammarQuestions: grammarQuestions,
       grammarCheatOpen: false,
       dom: { bodyEl, modeBadge, progressLabel, scoreLabel, progressFill }
@@ -1780,7 +1780,7 @@
     updateHeaderProgress(s.index + 1, s.grammarQuestions.length, 'Đúng: ' + s.correctCount);
 
     const topic = s.grammarTopic || 'all';
-    const gCount = s.grammarCount || 15;
+    const gCount = s.grammarCount || 10;
     const isSentencePrompt = q.prompt.includes('_______');
 
     s.dom.bodyEl.innerHTML =
@@ -1794,11 +1794,11 @@
       '      <option value="future"' + (topic === 'future' ? ' selected' : '') + '>🔵 4 thì Tương lai (Future)</option>' +
       '      <option value="irregular_forms"' + (topic === 'irregular_forms' ? ' selected' : '') + '>⚡ Động từ Bất quy tắc (V1–V2–V3)</option>' +
       '    </select>' +
-      '    <select id="grammar-count-select" class="select-control select-sm" style="max-width:110px">' +
+      '    <select id="grammar-count-select" class="select-control select-sm" style="max-width:115px">' +
       '      <option value="10"' + (gCount === 10 ? ' selected' : '') + '>10 câu</option>' +
-      '      <option value="15"' + (gCount === 15 ? ' selected' : '') + '>15 câu</option>' +
-      '      <option value="20"' + (gCount === 20 ? ' selected' : '') + '>20 câu</option>' +
       '      <option value="30"' + (gCount === 30 ? ' selected' : '') + '>30 câu</option>' +
+      '      <option value="50"' + (gCount === 50 ? ' selected' : '') + '>50 câu</option>' +
+      '      <option value="100"' + (gCount === 100 ? ' selected' : '') + '>100 câu</option>' +
       '    </select>' +
       '    <button type="button" class="btn btn-secondary btn-sm" id="btn-grammar-cheat">📖 Tra 12 thì &amp; V1–V3</button>' +
       (hasAiKeyConfigured()
@@ -1827,7 +1827,7 @@
 
     const restartGrammarDeck = () => {
       const newTopic = document.getElementById('grammar-topic-select').value;
-      const newCount = parseInt(document.getElementById('grammar-count-select').value, 10) || 15;
+      const newCount = parseInt(document.getElementById('grammar-count-select').value, 10) || 10;
       s.grammarTopic = newTopic;
       s.grammarCount = newCount;
       s.grammarQuestions = global.VocabGrammar.buildGrammarQuizPool({ topic: newTopic, count: newCount });
