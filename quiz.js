@@ -1122,7 +1122,7 @@
     finishSession();
   }
 
-  // ==================== 7. AI ENGLISH COACH (SVO QUESTIONS + AI REASONING + WEB VERIFICATION) ====================
+  // ==================== 7. AI ENGLISH COACH (MINIMALIST QUESTIONS + AI REASONING) ====================
   const AI_QUESTION_TYPES = ['svo_qa', 'sentence', 'translate', 'context_fill'];
 
   function pickAiQuestionType(requested, lastActual) {
@@ -1136,18 +1136,27 @@
     return Boolean((s.aiApiKey || s.geminiApiKey || '').trim());
   }
 
+  function stripVerbosePromptSuffix(text) {
+    let s = String(text || '').trim();
+    if (!s) return '';
+    // Remove verbose instruction sentences appended after the actual question
+    s = s.replace(/\s+(?:Give your answer|Answer in|Answer using|Write your answer|Please answer|Use S[\-–]V[\-–]O|Use SVO|Try to use)[\s\S]*$/i, '').trim();
+    return s;
+  }
+
   function buildOfflineSvoFrame(word) {
     const w = word.word;
     const pos = word.pos || '';
-    if (pos === 'v') return 'S (I / We / People) + V (' + w + ') + O (tân ngữ phù hợp)';
-    if (pos === 'adj') return 'S (My friend / This thing) + V (is / feels / becomes) + O/C (' + w + ' ...)';
-    if (pos === 'adv') return 'S (She / They) + Adv (' + w + ') + V (động từ) + O (tân ngữ)';
+    if (pos === 'v') return 'S (I / We / People) + V (' + w + ') + O (tân ngữ)';
+    if (pos === 'adj') return 'S (My friend / This) + V (is / feels) + C (' + w + ')';
+    if (pos === 'adv') return 'S (She / They) + Adv (' + w + ') + V + O';
     return 'S (I / My family / People) + V (động từ) + O (... ' + w + ' ...)';
   }
 
   function buildOfflineRandomQuestion(word, actualType) {
     const w = word.word;
     const m = word.meaning;
+    const pos = word.pos || '';
     const ex = word.example || '';
     const svoFrame = buildOfflineSvoFrame(word);
 
@@ -1158,11 +1167,11 @@
         const blanked = ex.replace(regex, '_______');
         return {
           actualType,
-          typeLabel: 'Điền từ vào ngữ cảnh SVO',
+          typeLabel: 'Điền từ',
           promptEn: blanked,
-          promptVi: 'Điền đúng dạng của từ "' + w + '" (' + m + ') hoặc viết lại cả câu hoàn chỉnh theo cấu trúc S – V – O.',
+          promptVi: '',
           svoFrame,
-          hint: 'Gợi ý: Từ gốc là "' + w + '" (' + (word.pos || 'từ vựng') + '). Chú ý chia thì & số ít/nhiều.',
+          hint: 'Điền đúng dạng của "' + w + '" (' + m + ').',
           sampleAnswer: ex,
           generatedByAi: false
         };
@@ -1170,19 +1179,34 @@
     }
 
     if (actualType === 'svo_qa') {
-      const templates = [
-        'How does "' + w + '" appear in your daily life or studies? Answer in a full S–V–O sentence.',
-        'What can you or your family do related to "' + w + '"? Answer using Subject + Verb + Object.',
-        'Why do people care about "' + w + '" today? Give your answer in 1–2 complete S–V–O sentences.'
-      ];
+      let templates;
+      if (pos === 'v') {
+        templates = [
+          'When do you usually ' + w + ' in your daily life?',
+          'Why do people ' + w + ' today?',
+          'How does "' + w + '" help you or your family?'
+        ];
+      } else if (pos === 'adj') {
+        templates = [
+          'What makes a person or place "' + w + '"?',
+          'When do you feel "' + w + '"?',
+          'Why is being "' + w + '" important in life?'
+        ];
+      } else {
+        templates = [
+          'Why do people care about "' + w + '" today?',
+          'How is "' + w + '" connected to your daily life?',
+          'What role does "' + w + '" play in your family or community?'
+        ];
+      }
       return {
         actualType: 'svo_qa',
-        typeLabel: 'Hỏi đáp vận dụng cấu trúc SVO',
+        typeLabel: 'Hỏi đáp SVO',
         promptEn: templates[Math.floor(Math.random() * templates.length)],
-        promptVi: 'Trả lời câu hỏi trên bằng 1–2 câu tiếng Anh đầy đủ cấu trúc Chủ ngữ (S) + Động từ (V) + Tân ngữ (O) và có sử dụng từ "' + w + '" (' + m + ').',
+        promptVi: '',
         svoFrame,
-        hint: ex ? ('Tham khảo cấu trúc: ' + ex) : ('Khung gợi ý: ' + svoFrame),
-        sampleAnswer: ex || ('I often practice using "' + w + '" in my daily English sentences.'),
+        hint: ex ? ('Ví dụ: ' + ex) : ('Khung SVO: ' + svoFrame),
+        sampleAnswer: ex || ('I often value ' + w + ' in my daily life.'),
         generatedByAi: false
       };
     }
@@ -1190,132 +1214,577 @@
     if (actualType === 'translate') {
       return {
         actualType: 'translate',
-        typeLabel: 'Dịch Việt → Anh theo cấu trúc SVO',
+        typeLabel: 'Dịch Việt → Anh',
         promptEn: '',
-        promptVi: 'Viết 1 câu tiếng Anh đầy đủ S + V + O diễn đạt ý liên quan đến "' + m + '" (bắt buộc dùng từ "' + w + '").',
+        promptVi: 'Viết 1 câu tiếng Anh về "' + m + '" (dùng từ "' + w + '").',
         svoFrame,
-        hint: ex ? ('Ví dụ tham khảo: ' + ex) : ('Khung SVO: ' + svoFrame),
-        sampleAnswer: ex || ('People value "' + w + '" in everyday life.'),
+        hint: ex ? ('Ví dụ: ' + ex) : ('Khung SVO: ' + svoFrame),
+        sampleAnswer: ex || ('People value ' + w + ' in everyday life.'),
         generatedByAi: false
       };
     }
 
-    const topics = ['cuộc sống hằng ngày', 'gia đình hoặc bạn bè', 'học tập hoặc công việc', 'trải nghiệm cá nhân của bạn'];
+    const topics = ['daily life', 'your family or friends', 'school or work', 'your own experience'];
     const topic = topics[Math.floor(Math.random() * topics.length)];
     return {
       actualType: 'sentence',
-      typeLabel: 'Đặt câu SVO với từ vựng',
-      promptEn: 'Write a complete S–V–O English sentence using "' + w + '" about: ' + topic + '.',
-      promptVi: 'Đặt 1 câu tiếng Anh đúng cấu trúc S + V + O về chủ đề "' + topic + '" có dùng từ "' + w + '" (' + m + ').',
+      typeLabel: 'Đặt câu',
+      promptEn: 'Make a sentence about ' + topic + ' using "' + w + '".',
+      promptVi: '',
       svoFrame,
-      hint: ex ? ('Ví dụ tham khảo: ' + ex) : ('Khung SVO: ' + svoFrame),
+      hint: ex ? ('Ví dụ: ' + ex) : ('Khung SVO: ' + svoFrame),
       sampleAnswer: ex || '',
       generatedByAi: false
     };
   }
 
   async function generateAiCoachQuestion(word, actualType, level, relatedWords) {
-    if (!hasAiKeyConfigured() || !global.VocabExtractor || !global.VocabExtractor.callAiTextJson) {
+    if (!global.VocabExtractor || !global.VocabExtractor.callAiTextJson) {
       return buildOfflineRandomQuestion(word, actualType);
     }
 
     const extraVocab = (relatedWords || [])
       .filter((x) => x.id !== word.id)
-      .slice(0, 4)
-      .map((x) => x.word + ' (' + x.meaning + ')')
+      .slice(0, 3)
+      .map((x) => x.word)
       .join(', ');
 
     const typeInstruction = {
       svo_qa:
-        'Ask ONE practical, natural real-life English question directly related to the target vocabulary so the learner must answer in 1–2 complete English sentences using clear SVO (Subject + Verb + Object) structure and incorporating the target word.',
+        'Write ONLY ONE short, natural, conversational English question (max 15 words) directly related to the target word. Do NOT add instructions like "Give your answer in 1-2 sentences" or "Use SVO". Put ONLY that question in "promptEn" and set "promptVi" to "".',
       sentence:
-        'Give a lively everyday scenario asking the learner to write 1–2 complete SVO (Subject + Verb + Object) English sentences using the target word.',
+        'Write ONLY ONE short English prompt (max 14 words) asking to write a sentence with the target word in a concrete everyday topic. Put it in "promptEn" and set "promptVi" to "".',
       translate:
-        'Write ONE natural Vietnamese sentence (following clear S–V–O meaning) whose English translation naturally requires the target word. Put it in "promptVi" prefixed with "Dịch sang tiếng Anh (dùng S–V–O): " and leave "promptEn" empty.',
+        'Write ONLY ONE short, natural Vietnamese sentence (max 18 words) whose English translation naturally uses the target word. Put ONLY that Vietnamese sentence in "promptVi" and set "promptEn" to "".',
       context_fill:
-        'Write ONE natural SVO English sentence with a blank "_______" where the target word (possibly conjugated/inflected) fits. Put that sentence in "promptEn" and instruct in "promptVi" to fill the blank or rewrite the complete SVO sentence.'
+        'Write ONLY ONE natural English sentence with one blank "_______" where the target word (or its inflected form) fits. Put ONLY that sentence in "promptEn" and set "promptVi" to "".'
     }[actualType] || '';
 
     const prompt =
-      'You are an expert English tutor designing a randomized SVO (Subject–Verb–Object) practice question for a Vietnamese learner.\n' +
-      'Target vocabulary being studied: "' + word.word + '" (' + (word.pos || 'word') + ') — Vietnamese meaning: "' + word.meaning + '"\n' +
-      (extraVocab ? 'Other words in their active study deck (optional thematic context): ' + extraVocab + '\n' : '') +
-      'Difficulty level: ' + level + '\n' +
-      'Question format (' + actualType + '): ' + typeInstruction + '\n' +
-      'Random seed: ' + Math.floor(Math.random() * 100000) + '\n' +
-      'Return ONLY a valid JSON object (no markdown fences) with exact keys:\n' +
+      'You are an English tutor creating ONE ultra-concise practice question for a Vietnamese learner.\n' +
+      'Target vocabulary: "' + word.word + '" (' + (word.pos || 'word') + ') — meaning: "' + word.meaning + '"\n' +
+      (extraVocab ? 'Deck context words: ' + extraVocab + '\n' : '') +
+      'Level: ' + level + '\n' +
+      'Task (' + actualType + '): ' + typeInstruction + '\n' +
+      'Seed: ' + Math.floor(Math.random() * 100000) + '\n' +
+      'Return ONLY a valid raw JSON object (no markdown fences) with exact keys:\n' +
       '{\n' +
-      '  "typeLabel": "Short Vietnamese title for this question type",\n' +
-      '  "promptEn": "Natural English question or fill-in-the-blank sentence (empty string if translate)",\n' +
-      '  "promptVi": "Clear Vietnamese guidance telling the learner how to answer using SVO structure and the target word",\n' +
-      '  "svoFrame": "Short SVO scaffold hint like: S (I / My family) + V (...) + O (...)",\n' +
-      '  "hint": "Helpful Vietnamese grammar/collocation tip without revealing the entire answer",\n' +
-      '  "sampleAnswer": "One natural, accurate model SVO English answer"\n' +
+      '  "promptEn": "Short clean English question ONLY (empty string if translate)",\n' +
+      '  "promptVi": "Short Vietnamese sentence ONLY if translate, otherwise empty string",\n' +
+      '  "svoFrame": "Short SVO scaffold hint for optional Hint button",\n' +
+      '  "hint": "1 short Vietnamese tip for the optional Hint button",\n' +
+      '  "sampleAnswer": "One clean natural English model answer"\n' +
       '}';
 
     try {
-      const data = await global.VocabExtractor.callAiTextJson(prompt, { temperature: 0.8 });
+      const data = await global.VocabExtractor.callAiTextJson(prompt, {
+        temperature: 0.8,
+        timeoutMs: hasAiKeyConfigured() ? 15000 : 8500
+      });
+      const cleanEn = actualType === 'translate' ? '' : stripVerbosePromptSuffix(data.promptEn || '');
+      const cleanVi = actualType === 'translate' ? String(data.promptVi || '').trim() : '';
+      if (!cleanEn && !cleanVi) {
+        return buildOfflineRandomQuestion(word, actualType);
+      }
       return {
         actualType,
-        typeLabel: String(data.typeLabel || 'Hỏi đáp SVO cùng AI'),
-        promptEn: String(data.promptEn || ''),
-        promptVi: String(data.promptVi || ('Trả lời câu hỏi bằng cấu trúc S + V + O có dùng từ "' + word.word + '".')),
+        typeLabel: actualType === 'translate' ? 'Dịch Việt → Anh' : actualType === 'context_fill' ? 'Điền từ' : 'Hỏi đáp SVO',
+        promptEn: cleanEn,
+        promptVi: cleanVi,
         svoFrame: String(data.svoFrame || buildOfflineSvoFrame(word)),
-        hint: String(data.hint || ''),
+        hint: String(data.hint || ('Khung SVO: ' + buildOfflineSvoFrame(word))),
         sampleAnswer: String(data.sampleAnswer || word.example || ''),
         generatedByAi: true
       };
-    } catch (err) {
-      const fallback = buildOfflineRandomQuestion(word, actualType);
-      fallback.aiNotice = 'Không gọi được AI tạo câu hỏi (' + err.message + '), đang dùng câu hỏi SVO mẫu tự động.';
-      return fallback;
+    } catch (_) {
+      return buildOfflineRandomQuestion(word, actualType);
     }
+  }
+
+  // ---- Local English Linguistic & SVO Reasoning Engine (fallback when cloud AI is offline/throttled) ----
+  let cachedLocalGrammarTables = null;
+  function getLocalGrammarTables() {
+    if (cachedLocalGrammarTables) return cachedLocalGrammarTables;
+    const verbSet = new Set([
+      'am', 'is', 'are', 'was', 'were', 'be', 'been', 'being',
+      'do', 'does', 'did', 'done', 'doing',
+      'have', 'has', 'had', 'having',
+      'will', 'would', 'can', 'could', 'should', 'shall', 'may', 'might', 'must',
+      'don\'t', 'doesn\'t', 'didn\'t', 'won\'t', 'can\'t', 'cannot', 'couldn\'t', 'shouldn\'t', 'wouldn\'t',
+      'haven\'t', 'hasn\'t', 'hadn\'t', 'isn\'t', 'aren\'t', 'wasn\'t', 'weren\'t'
+    ]);
+    const v2ToV1 = {};
+    const v2NeqV3 = {};
+
+    const commonRegular = [
+      'like', 'love', 'hate', 'want', 'need', 'help', 'care', 'live', 'work', 'study', 'play', 'use',
+      'visit', 'enjoy', 'share', 'support', 'gather', 'celebrate', 'talk', 'learn', 'practice', 'believe',
+      'seem', 'look', 'stay', 'try', 'start', 'finish', 'watch', 'listen', 'travel', 'cook', 'clean',
+      'call', 'ask', 'answer', 'explain', 'remember', 'happen', 'exist', 'include', 'create', 'protect',
+      'respect', 'connect', 'matter', 'prefer', 'hope', 'plan', 'decide', 'agree', 'disagree', 'depend',
+      'improve', 'develop', 'affect', 'cause', 'solve', 'allow', 'encourage', 'provide', 'offer', 'value',
+      'trust', 'miss', 'open', 'close', 'change', 'move', 'walk', 'wait', 'follow', 'join', 'prepare',
+      'check', 'save', 'waste', 'reduce', 'increase', 'avoid', 'accept', 'refuse', 'expect', 'imagine',
+      'consider', 'compare', 'suggest', 'recommend', 'require', 'contain', 'produce', 'continue', 'remain',
+      'appear', 'disappear', 'belong', 'consist', 'focus', 'rely', 'contribute', 'participate', 'communicate',
+      'express', 'achieve', 'reach', 'return', 'arrive', 'visit', 'invite', 'thank', 'wish', 'appreciate',
+      'admire', 'blame', 'carry', 'clean', 'climb', 'collect', 'complete', 'control', 'copy', 'count',
+      'cover', 'cry', 'dance', 'deliver', 'describe', 'design', 'destroy', 'discover', 'discuss', 'divide',
+      'drop', 'earn', 'enter', 'exercise', 'experience', 'face', 'fail', 'fill', 'fix', 'form', 'gain',
+      'guess', 'handle', 'hurry', 'identify', 'influence', 'inform', 'introduce', 'invest', 'laugh', 'lift',
+      'limit', 'manage', 'mark', 'match', 'measure', 'mention', 'notice', 'observe', 'obtain', 'occur',
+      'order', 'organize', 'own', 'pack', 'paint', 'pass', 'perform', 'pick', 'point', 'pour', 'praise',
+      'predict', 'present', 'press', 'prevent', 'print', 'promise', 'prove', 'pull', 'push', 'raise',
+      'realize', 'receive', 'recognize', 'record', 'reflect', 'refuse', 'regret', 'relax', 'release', 'remove',
+      'rent', 'repair', 'repeat', 'replace', 'reply', 'report', 'represent', 'request', 'research', 'respond',
+      'rest', 'result', 'review', 'risk', 'roll', 'rush', 'satisfy', 'search', 'select', 'separate', 'serve',
+      'settle', 'shout', 'sign', 'smile', 'smoke', 'sound', 'stare', 'step', 'stop', 'store', 'stretch',
+      'succeed', 'suffer', 'suit', 'supply', 'suppose', 'surprise', 'survive', 'switch', 'taste', 'tend',
+      'test', 'tie', 'touch', 'train', 'transfer', 'translate', 'treat', 'turn', 'type', 'unite', 'update',
+      'view', 'vote', 'warn', 'wash', 'wonder', 'worry'
+    ];
+
+    commonRegular.forEach((v) => {
+      verbSet.add(v);
+      verbSet.add(v.endsWith('y') && !/[aeiou]y$/.test(v) ? v.slice(0, -1) + 'ies' : /(?:s|sh|ch|x|z|o)$/.test(v) ? v + 'es' : v + 's');
+      verbSet.add(v.endsWith('e') ? v + 'd' : v.endsWith('y') && !/[aeiou]y$/.test(v) ? v.slice(0, -1) + 'ied' : v + 'ed');
+      verbSet.add(v.endsWith('e') && !v.endsWith('ee') ? v.slice(0, -1) + 'ing' : v + 'ing');
+    });
+
+    if (global.VocabGrammar && Array.isArray(global.VocabGrammar.IRREGULAR_VERBS)) {
+      global.VocabGrammar.IRREGULAR_VERBS.forEach((row) => {
+        const v1 = String(row[0] || '').toLowerCase();
+        const v2List = String(row[1] || '').toLowerCase().split('/');
+        const v3List = String(row[2] || '').toLowerCase().split('/');
+        if (v1) {
+          verbSet.add(v1);
+          verbSet.add(v1.endsWith('y') && !/[aeiou]y$/.test(v1) ? v1.slice(0, -1) + 'ies' : /(?:s|sh|ch|x|z|o)$/.test(v1) ? v1 + 'es' : v1 + 's');
+          verbSet.add(v1.endsWith('e') && !v1.endsWith('ee') ? v1.slice(0, -1) + 'ing' : v1 + 'ing');
+        }
+        v2List.forEach((v2) => {
+          if (!v2) return;
+          verbSet.add(v2);
+          if (v2 !== v1 && !v3List.includes(v2)) {
+            v2NeqV3[v2] = { v1, v3: v3List[0] };
+          }
+          if (v2 !== v1) {
+            v2ToV1[v2] = v1;
+          }
+        });
+        v3List.forEach((v3) => {
+          if (v3) verbSet.add(v3);
+        });
+      });
+    }
+
+    const participialAdjs = new Set([
+      'extended', 'married', 'excited', 'interested', 'tired', 'bored', 'worried', 'crowded', 'polluted',
+      'educated', 'experienced', 'talented', 'advanced', 'detailed', 'balanced', 'related', 'united',
+      'limited', 'fixed', 'closed', 'broken', 'frozen', 'written', 'spoken', 'known', 'interesting',
+      'amazing', 'exciting', 'boring', 'tiring', 'surprising', 'growing', 'living', 'developing', 'modern'
+    ]);
+
+    const strictTransitive = new Set([
+      'like', 'likes', 'liked', 'love', 'loves', 'loved', 'want', 'wants', 'wanted',
+      'need', 'needs', 'needed', 'have', 'has', 'had', 'make', 'makes', 'made',
+      'take', 'takes', 'took', 'give', 'gives', 'gave', 'use', 'uses', 'used',
+      'enjoy', 'enjoys', 'enjoyed', 'support', 'supports', 'supported', 'visit', 'visits', 'visited',
+      'respect', 'respects', 'respected', 'value', 'values', 'valued', 'bring', 'brings', 'brought',
+      'buy', 'buys', 'bought', 'find', 'finds', 'found', 'create', 'creates', 'created'
+    ]);
+
+    cachedLocalGrammarTables = { verbSet, v2ToV1, v2NeqV3, participialAdjs, strictTransitive };
+    return cachedLocalGrammarTables;
+  }
+
+  function matchTargetWordInAnswer(normAns, rawWord) {
+    const cleanW = normalizeAnswer(rawWord);
+    if (!cleanW) return false;
+    const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const variants = new Set([cleanW]);
+
+    const parts = cleanW.split(/\s+/).filter(Boolean);
+    if (parts.length > 1) {
+      const last = parts[parts.length - 1];
+      const prefix = parts.slice(0, -1).join(' ') + ' ';
+      const first = parts[0];
+      const suffix = ' ' + parts.slice(1).join(' ');
+      // Pluralize last noun (e.g. extended family -> extended families)
+      variants.add(prefix + last + 's');
+      variants.add(prefix + last + 'es');
+      if (last.endsWith('y') && last.length > 2) variants.add(prefix + last.slice(0, -1) + 'ies');
+      // Inflect first verb in phrasal verb (e.g. take care -> takes/took/taking care)
+      variants.add(first + 's' + suffix);
+      variants.add(first + 'ed' + suffix);
+      variants.add(first + 'ing' + suffix);
+      if (first.endsWith('e')) variants.add(first.slice(0, -1) + 'ing' + suffix);
+      if (global.VocabGrammar && Array.isArray(global.VocabGrammar.IRREGULAR_VERBS)) {
+        global.VocabGrammar.IRREGULAR_VERBS.forEach((row) => {
+          if (String(row[0] || '').toLowerCase() === first) {
+            String(row[1] || '').toLowerCase().split('/').forEach((v2) => variants.add(v2 + suffix));
+            String(row[2] || '').toLowerCase().split('/').forEach((v3) => variants.add(v3 + suffix));
+          }
+        });
+      }
+    } else {
+      variants.add(cleanW + 's');
+      variants.add(cleanW + 'es');
+      variants.add(cleanW + 'ed');
+      variants.add(cleanW + 'd');
+      variants.add(cleanW + 'ing');
+      if (cleanW.endsWith('e') && cleanW.length > 2) variants.add(cleanW.slice(0, -1) + 'ing');
+      if (cleanW.endsWith('y') && cleanW.length > 2) {
+        variants.add(cleanW.slice(0, -1) + 'ies');
+        variants.add(cleanW.slice(0, -1) + 'ied');
+      }
+      if (global.VocabGrammar && Array.isArray(global.VocabGrammar.IRREGULAR_VERBS)) {
+        global.VocabGrammar.IRREGULAR_VERBS.forEach((row) => {
+          const allForms = [row[0], ...String(row[1] || '').split('/'), ...String(row[2] || '').split('/')]
+            .map((x) => String(x || '').toLowerCase());
+          if (allForms.includes(cleanW)) {
+            allForms.forEach((f) => { if (f) variants.add(f); });
+          }
+        });
+      }
+    }
+
+    for (const v of variants) {
+      if (new RegExp('(?:^|\\s)' + esc(v) + '(?:$|\\s)', 'i').test(normAns)) return true;
+    }
+    return false;
   }
 
   function evaluateAnswerOffline(question, word, userAnswer, webEvidence) {
     const cleanAns = String(userAnswer || '').trim();
     const normAns = normalizeAnswer(cleanAns);
-    const normWord = normalizeAnswer(word.word);
-    const stem = normWord.length > 4 ? normWord.slice(0, normWord.length - 1) : normWord;
+    const usedTarget = matchTargetWordInAnswer(normAns, word.word);
+    const alphaTokens = cleanAns.match(/[A-Za-z]+(?:'[A-Za-z]+)?/g) || [];
+    const lowerTokens = alphaTokens.map((t) => t.toLowerCase());
 
-    const usedTarget = normAns.includes(normWord) || (stem.length >= 4 && normAns.includes(stem));
-    const tokens = cleanAns.split(/\s+/).filter(Boolean);
-    const looksSvo = tokens.length >= 3;
-
-    let isCorrect = false;
-    let score = 0;
-    if (question.actualType === 'context_fill') {
-      isCorrect = usedTarget;
-      score = isCorrect ? 8 : 2;
-    } else {
-      isCorrect = usedTarget && looksSvo;
-      score = isCorrect ? 7.5 : (usedTarget ? 5 : 2);
-    }
-
-    return {
-      isCorrect,
-      score,
-      verdict: isCorrect ? 'Đạt kiểm tra cơ bản (Chưa bật AI suy luận)' : 'Chưa đạt yêu cầu cơ bản',
+    const makeResult = (opts) => ({
+      isCorrect: Boolean(opts.isCorrect),
+      score: Math.round(Math.max(0, Math.min(10, opts.score)) * 10) / 10,
+      verdict: opts.verdict,
       usedTargetWord: usedTarget,
-      svoValid: looksSvo,
-      svoBreakdown: looksSvo
-        ? 'Câu có đủ độ dài cơ bản (' + tokens.length + ' từ). Hãy bật API Key AI trong Cài đặt để AI phân tích chính xác từng thành phần S – V – O.'
-        : 'Câu quá ngắn (' + tokens.length + ' từ), chưa đủ thành phần Chủ ngữ (S) + Động từ (V) + Tân ngữ (O).',
-      aiReasoning: hasAiKeyConfigured()
-        ? 'Không kết nối được AI để phân tích sâu lúc này.'
-        : 'Bạn chưa nhập API Key AI nên hệ thống mới kiểm tra cơ bản. Vào ⚙️ Cài đặt dán Gemini API Key miễn phí để AI vừa suy luận SVO vừa tra cứu Web kiểm chứng!',
-      grammarFeedback: webEvidence && webEvidence.summary ? ('Định nghĩa từ điển web tham khảo: ' + webEvidence.summary) : '',
-      vocabularyFeedback: usedTarget
-        ? 'Bạn đã sử dụng từ mục tiêu "' + word.word + '" trong câu trả lời.'
-        : 'Câu trả lời của bạn chưa có từ mục tiêu "' + word.word + '".',
-      correctedSentence: question.sampleAnswer || word.example || '',
+      svoValid: Boolean(opts.svoValid),
+      svoBreakdown: opts.svoBreakdown || '',
+      aiReasoning: opts.aiReasoning || '',
+      grammarFeedback: opts.grammarFeedback || '',
+      vocabularyFeedback: opts.vocabularyFeedback || '',
+      correctedSentence: opts.correctedSentence || question.sampleAnswer || word.example || '',
       naturalUpgrade: '',
       webSearchUsed: false,
       thinkingUsed: false,
+      engineLabel: 'Phân tích SVO cục bộ',
       webSearchQueries: [],
       webSources: (webEvidence && webEvidence.sources) || [],
       gradedByAi: false
+    });
+
+    // 1. Reject Vietnamese diacritics
+    if (/[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i.test(cleanAns)) {
+      return makeResult({
+        isCorrect: false,
+        score: 0,
+        verdict: 'Chưa đúng (Nhập tiếng Việt)',
+        svoValid: false,
+        aiReasoning: 'Bạn đang nhập câu trả lời có dấu tiếng Việt. Hãy viết câu trả lời bằng tiếng Anh.'
+      });
+    }
+
+    // 2. Reject empty / gibberish
+    if (!alphaTokens.length) {
+      return makeResult({
+        isCorrect: false,
+        score: 0,
+        verdict: 'Chưa đúng',
+        svoValid: false,
+        aiReasoning: 'Câu trả lời không chứa từ tiếng Anh hợp lệ.'
+      });
+    }
+
+    const gibberishTokens = lowerTokens.filter((t) => {
+      const bare = t.replace(/'/g, '');
+      if (/(.)\1{3,}/.test(bare)) return true;
+      if (bare.length >= 4 && !/[aeiouy]/.test(bare)) return true;
+      return false;
+    });
+    if (gibberishTokens.length / lowerTokens.length > 0.3) {
+      return makeResult({
+        isCorrect: false,
+        score: 1,
+        verdict: 'Chưa đúng (Từ vô nghĩa)',
+        svoValid: false,
+        aiReasoning: 'Phát hiện chuỗi ký tự không phải từ tiếng Anh hợp lệ (' + gibberishTokens.slice(0, 3).join(', ') + ').'
+      });
+    }
+
+    // 3. Reject verbatim copy of the prompt
+    if (question.promptEn && question.actualType !== 'context_fill') {
+      const qTokens = (question.promptEn.match(/[A-Za-z]+/g) || []).map((t) => t.toLowerCase());
+      if (qTokens.length >= 5 && lowerTokens.length >= 4) {
+        const qSet = new Set(qTokens);
+        const overlap = lowerTokens.filter((t) => qSet.has(t)).length / lowerTokens.length;
+        const lenRatio = Math.min(lowerTokens.length, qTokens.length) / Math.max(lowerTokens.length, qTokens.length);
+        if (overlap >= 0.85 && lenRatio >= 0.8) {
+          return makeResult({
+            isCorrect: false,
+            score: 1.5,
+            verdict: 'Chưa đúng (Chép lại câu hỏi)',
+            svoValid: false,
+            aiReasoning: 'Bạn đang chép lại gần như nguyên văn câu hỏi thay vì tự diễn đạt câu trả lời.'
+          });
+        }
+      }
+    }
+
+    // 4. Short fill-in-the-blank answer for context_fill
+    if (question.actualType === 'context_fill' && lowerTokens.length <= 3) {
+      return makeResult({
+        isCorrect: usedTarget,
+        score: usedTarget ? 9 : 2,
+        verdict: usedTarget ? 'Đúng!' : 'Chưa đúng từ cần điền',
+        svoValid: usedTarget,
+        aiReasoning: usedTarget
+          ? 'Bạn đã điền đúng dạng của từ "' + word.word + '" vào chỗ trống.'
+          : 'Từ bạn điền chưa khớp với "' + word.word + '" (' + word.meaning + ').'
+      });
+    }
+
+    // 5. Real Clause SVO Parsing
+    const tables = getLocalGrammarTables();
+    const firstClauseRaw = cleanAns.split(/[.!?;]/)[0] || cleanAns;
+    const rawClauseTokens = firstClauseRaw.match(/[A-Za-z]+(?:'[A-Za-z]+)?/g) || alphaTokens;
+
+    // Expand common leading Subject+Verb contractions (I'm -> I am, They're -> They are...)
+    const contractionMap = {
+      "i'm": ['I', 'am'], "you're": ['You', 'are'], "we're": ['We', 'are'], "they're": ['They', 'are'],
+      "he's": ['He', 'is'], "she's": ['She', 'is'], "it's": ['It', 'is'], "that's": ['That', 'is'],
+      "there's": ['There', 'is'], "i've": ['I', 'have'], "you've": ['You', 'have'], "we've": ['We', 'have'],
+      "they've": ['They', 'have'], "i'll": ['I', 'will'], "you'll": ['You', 'will'], "we'll": ['We', 'will'],
+      "they'll": ['They', 'will'], "he'll": ['He', 'will'], "she'll": ['She', 'will'], "it'll": ['It', 'will'],
+      "i'd": ['I', 'would'], "we'd": ['We', 'would'], "they'd": ['They', 'would']
     };
+    const clauseTokens = [];
+    rawClauseTokens.forEach((tok) => {
+      const exp = contractionMap[tok.toLowerCase()];
+      if (exp) {
+        clauseTokens.push(exp[0], exp[1]);
+      } else {
+        clauseTokens.push(tok);
+      }
+    });
+    const clauseLower = clauseTokens.map((t) => t.toLowerCase());
+
+    // Identify indices belonging to non-verb target phrase (e.g. "extended" in "extended family" is NOT main verb)
+    const protectedTargetIdx = new Set();
+    if (word.pos !== 'v') {
+      const targetParts = normalizeAnswer(word.word).split(/\s+/).filter(Boolean);
+      if (targetParts.length > 1) {
+        for (let i = 0; i <= clauseLower.length - targetParts.length; i++) {
+          if (clauseLower[i] === targetParts[0]) {
+            for (let k = 0; k < targetParts.length; k++) protectedTargetIdx.add(i + k);
+          }
+        }
+      }
+    }
+
+    const extraVerbSet = new Set(tables.verbSet);
+    if (word.pos === 'v') {
+      const baseV = normalizeAnswer(word.word).split(/\s+/)[0];
+      if (baseV) {
+        extraVerbSet.add(baseV);
+        extraVerbSet.add(baseV + 's');
+        extraVerbSet.add(baseV + 'es');
+        extraVerbSet.add(baseV + 'ed');
+        extraVerbSet.add(baseV + 'ing');
+      }
+    }
+
+    const auxModals = new Set([
+      'am', 'is', 'are', 'was', 'were', 'do', 'does', 'did', 'have', 'has', 'had',
+      'will', 'would', 'can', 'could', 'should', 'shall', 'may', 'might', 'must',
+      "don't", "doesn't", "didn't", "won't", "can't", 'cannot', "couldn't", "shouldn't", "wouldn't",
+      "haven't", "hasn't", "hadn't", "isn't", "aren't", "wasn't", "weren't"
+    ]);
+    const freqAdverbs = new Set(['not', 'always', 'often', 'usually', 'sometimes', 'never', 'really', 'also', 'still', 'just', 'already', 'ever']);
+
+    let verbStart = -1;
+    let verbEnd = -1;
+    for (let i = 0; i < clauseLower.length; i++) {
+      if (protectedTargetIdx.has(i)) continue;
+      const tok = clauseLower[i];
+      if (auxModals.has(tok) || extraVerbSet.has(tok)) {
+        verbStart = i;
+        verbEnd = i;
+        break;
+      }
+      // Heuristic for regular verbs not in dictionary (only after a subject token)
+      if (i > 0 && !tables.participialAdjs.has(tok) && /^[a-z]{3,}(?:ed|ize|ise|ify)$/.test(tok)) {
+        verbStart = i;
+        verbEnd = i;
+        break;
+      }
+    }
+
+    // Expand verb phrase if auxiliary + adverb + main verb (e.g. "often gather", "can really help")
+    if (verbStart >= 0) {
+      let cur = verbEnd + 1;
+      while (cur < clauseLower.length && freqAdverbs.has(clauseLower[cur])) {
+        cur++;
+      }
+      if (cur < clauseLower.length && auxModals.has(clauseLower[verbStart]) && !protectedTargetIdx.has(cur)) {
+        const nextTok = clauseLower[cur];
+        if (extraVerbSet.has(nextTok) || (!tables.participialAdjs.has(nextTok) && /^[a-z]{3,}(?:ed|ing)$/.test(nextTok))) {
+          verbEnd = cur;
+        }
+      }
+    }
+
+    const subjTokens = verbStart > 0 ? clauseTokens.slice(0, verbStart) : [];
+    const verbTokens = verbStart >= 0 ? clauseTokens.slice(verbStart, verbEnd + 1) : [];
+    const objTokens = verbStart >= 0 ? clauseTokens.slice(verbEnd + 1) : [];
+
+    const hasSubject = subjTokens.length > 0;
+    const hasVerb = verbTokens.length > 0;
+    const mainVerbLower = verbTokens.length ? verbTokens[verbTokens.length - 1].toLowerCase() : '';
+    const missingObject = hasVerb && objTokens.length === 0 && tables.strictTransitive.has(mainVerbLower);
+    const svoValid = hasSubject && hasVerb && !missingObject;
+
+    // 6. Real Grammar Error Checks
+    const grammarErrors = [];
+    const minorNotes = [];
+    const fullLower = ' ' + cleanAns.toLowerCase() + ' ';
+
+    // Subject-verb agreement
+    if (/\bi\s+(is|are|has|does|doesn't)\b/.test(fullLower)) {
+      grammarErrors.push('Chia động từ sai với "I" (dùng I am / I have / I do / I don\'t).');
+    }
+    if (/\b(he|she|it)\s+(are|were|have|don't)\b/.test(fullLower)) {
+      grammarErrors.push('Chia động từ sai với ngôi thứ 3 số ít He/She/It (dùng is / was / has / doesn\'t).');
+    }
+    if (/\b(they|we|you|people)\s+(is|was|has|doesn't)\b/.test(fullLower)) {
+      grammarErrors.push('Chia động từ sai với chủ ngữ số nhiều They/We/You/People (dùng are / were / have / don\'t).');
+    }
+
+    // Modal / Aux + V2 or V-ed
+    const auxVerbRe = /\b(did|didn't|does|doesn't|don't|will|won't|can|can't|cannot|should|shouldn't|must|would|could|might|may)\s+([a-z]+)\b/gi;
+    let mAux;
+    while ((mAux = auxVerbRe.exec(cleanAns)) !== null) {
+      const auxW = mAux[1];
+      const nextW = mAux[2].toLowerCase();
+      if (tables.v2ToV1[nextW]) {
+        grammarErrors.push('Sau "' + auxW + '" phải dùng động từ nguyên mẫu V1: sửa "' + auxW + ' ' + mAux[2] + '" → "' + auxW + ' ' + tables.v2ToV1[nextW] + '".');
+      } else if (nextW.endsWith('ed') && nextW.length > 4 && !tables.participialAdjs.has(nextW)) {
+        grammarErrors.push('Sau "' + auxW + '" không chia quá khứ "-ed" ở "' + mAux[2] + '", hãy đưa về nguyên mẫu V1.');
+      }
+    }
+
+    // Modal + "to"
+    const modalToMatch = cleanAns.match(/\b(can|could|will|would|should|must|might|may)\s+to\s+([a-z]+)\b/i);
+    if (modalToMatch) {
+      grammarErrors.push('Sau động từ khuyết thiếu "' + modalToMatch[1] + '" không dùng "to" (sửa thành "' + modalToMatch[1] + ' ' + modalToMatch[2] + '").');
+    }
+
+    // Perfect have/has/had + V2 (when V2 != V3)
+    const perfRe = /\b(have|has|had)\s+([a-z]+)\b/gi;
+    let mPerf;
+    while ((mPerf = perfRe.exec(cleanAns)) !== null) {
+      const pNext = mPerf[2].toLowerCase();
+      if (tables.v2NeqV3[pNext]) {
+        grammarErrors.push('Sau "' + mPerf[1] + '" phải dùng V3: sửa "' + mPerf[1] + ' ' + mPerf[2] + '" → "' + mPerf[1] + ' ' + tables.v2NeqV3[pNext].v3 + '".');
+      }
+    }
+
+    // Missing linking verb "be" before very/so/really + adj (when no verb detected)
+    if (!hasVerb && /\b(i|he|she|it|we|they|you)\s+(very|so|really|too|quite)\s+[a-z]+\b/i.test(cleanAns)) {
+      grammarErrors.push('Thiếu động từ to-be (am / is / are) đứng trước tính từ.');
+    }
+
+    // a / an article check
+    const aVowel = cleanAns.match(/\ba\s+([aeiou][a-z]+)\b/i);
+    if (aVowel && !/^(?:uni|use|usa|user|unit|eu|one|once)/i.test(aVowel[1])) {
+      grammarErrors.push('Dùng mạo từ "an" trước nguyên âm: sửa "a ' + aVowel[1] + '" → "an ' + aVowel[1] + '".');
+    }
+    const anCons = cleanAns.match(/\ban\s+([bcdfgjklmnpqrstvwxyz][a-z]+)\b/i);
+    if (anCons && !/^(?:hour|honest|honor|honour|heir)/i.test(anCons[1])) {
+      grammarErrors.push('Dùng mạo từ "a" trước phụ âm: sửa "an ' + anCons[1] + '" → "a ' + anCons[1] + '".');
+    }
+
+    // There is/are mismatch
+    if (/\bthere\s+is\s+(many|two|three|four|five|several)\b/i.test(cleanAns)) {
+      grammarErrors.push('Với danh từ số nhiều hãy dùng "There are" thay vì "There is".');
+    }
+    if (/\bthere\s+are\s+(?:a|an)\s+/i.test(cleanAns)) {
+      grammarErrors.push('Với danh từ số ít "a/an" hãy dùng "There is" thay vì "There are".');
+    }
+
+    // Duplicate word
+    const dupWord = cleanAns.match(/\b([a-z]{2,})\s+\1\b/i);
+    if (dupWord) {
+      grammarErrors.push('Bị lặp từ "' + dupWord[1] + ' ' + dupWord[1] + '".');
+    }
+
+    // Lowercase standalone "i"
+    if (/(?:^|\s)i(?:\s|$|[.,!?])/.test(cleanAns)) {
+      minorNotes.push('Đại từ "I" trong tiếng Anh luôn viết hoa.');
+    }
+
+    // 7. Honest Scoring
+    let score = 10;
+    const reasons = [];
+
+    if (!usedTarget) {
+      score -= 3.5;
+      reasons.push('Chưa sử dụng từ khóa "' + word.word + '".');
+    }
+    if (!hasVerb) {
+      score -= 4;
+      reasons.push('Thiếu Động từ (V) chính trong câu.');
+    } else if (!hasSubject) {
+      score -= 3;
+      reasons.push('Thiếu Chủ ngữ (S) đứng trước động từ "' + verbTokens.join(' ') + '".');
+    } else if (missingObject) {
+      score -= 2;
+      reasons.push('Động từ "' + verbTokens.join(' ') + '" cần có Tân ngữ (O) đi kèm phía sau.');
+    }
+    if (clauseTokens.length < 3) {
+      score -= 2.5;
+      reasons.push('Câu còn quá ngắn (' + clauseTokens.length + ' từ), chưa thành câu hoàn chỉnh.');
+    }
+    if (grammarErrors.length) {
+      score -= Math.min(4.5, grammarErrors.length * 2);
+    }
+    if (minorNotes.length) {
+      score -= 0.5;
+    }
+
+    // Snap to 0.5 increments
+    score = Math.max(0, Math.min(10, Math.round(score * 2) / 2));
+    const isCorrect = score >= 6 && usedTarget && svoValid && grammarErrors.length === 0;
+
+    const svoBreakdown = hasVerb
+      ? 'S = "' + (subjTokens.join(' ') || '(thiếu)') + '" · V = "' + verbTokens.join(' ') + '"' +
+        (objTokens.length ? ' · O/C = "' + objTokens.join(' ') + '"' : ' · O/C = (trống)')
+      : 'Chưa nhận diện được Động từ (V) chính trong câu.';
+
+    const allIssues = reasons.concat(grammarErrors).concat(minorNotes);
+    const aiReasoning = isCorrect
+      ? 'Câu đúng ngữ pháp cơ bản, đủ cấu trúc SVO và dùng đúng từ "' + word.word + '".' +
+        (minorNotes.length ? ' Lưu ý nhỏ: ' + minorNotes.join(' ') : '')
+      : allIssues.join(' ');
+
+    return makeResult({
+      isCorrect,
+      score,
+      verdict: isCorrect ? (score >= 9 ? 'Tốt!' : 'Đạt') : 'Chưa chính xác',
+      svoValid,
+      svoBreakdown,
+      aiReasoning,
+      grammarFeedback: grammarErrors.length ? grammarErrors.join(' ') : '',
+      vocabularyFeedback: '',
+      correctedSentence: isCorrect ? '' : (question.sampleAnswer || word.example || '')
+    });
   }
 
   async function evaluateAnswerWithAI(question, word, userAnswer, level, useWebSearch) {
@@ -1324,46 +1793,48 @@
         ? await global.VocabExtractor.fetchWebWordEvidence(word.word)
         : { summary: '', sources: [] };
 
-    if (!hasAiKeyConfigured() || !global.VocabExtractor || !global.VocabExtractor.callAiTextJsonDetailed) {
+    if (!global.VocabExtractor || !global.VocabExtractor.callAiTextJsonDetailed) {
       return evaluateAnswerOffline(question, word, userAnswer, webEvidence);
     }
 
+    const questionText = question.promptEn || question.promptVi || '';
     const prompt =
-      'You are an expert English teacher, linguistics examiner, and web-verified fact/usage checker grading a Vietnamese learner\'s English answer.\n' +
-      'Target vocabulary: "' + word.word + '" (' + (word.pos || 'word') + ') — Vietnamese meaning: "' + word.meaning + '"\n' +
-      (webEvidence.summary ? 'Web dictionary usage evidence: ' + webEvidence.summary + '\n' : '') +
-      'Question type: ' + question.actualType + ' (Level: ' + level + ')\n' +
-      'Question (EN): ' + (question.promptEn || '(none)') + '\n' +
-      'Instruction (VI): ' + (question.promptVi || '') + '\n' +
-      'Reference sample: ' + (question.sampleAnswer || word.example || '(none)') + '\n' +
-      'Learner\'s answer: "' + userAnswer + '"\n\n' +
-      'Carefully reason step-by-step (and verify real-world collocations, idioms, or factual claims via Google Search if helpful):\n' +
-      '1. SVO Structure Check: Identify Subject (S), Verb (V), and Object/Complement (O/C) in the learner\'s sentence. Explain clearly if S, V, or O is missing, misplaced, or wrong.\n' +
-      '2. Target Vocabulary Check: Did the learner use "' + word.word + '" accurately (valid inflections like plural, past tense, -ing, comparative are fully acceptable) with natural collocations?\n' +
-      '3. Grammar & Meaning Check: Check verb tense, irregular verb form, subject-verb agreement, prepositions, articles, spelling, and whether the answer truly answers the question.\n' +
-      '4. Mark "isCorrect": true if the answer makes sense, uses the target word appropriately, follows valid sentence/SVO structure, and scores >= 6 out of 10; false otherwise.\n' +
-      'Return ONLY a single raw valid JSON object (no extra text outside JSON) with exact keys:\n' +
+      'You are a strict, accurate English teacher grading a Vietnamese learner\'s answer.\n' +
+      'Target keyword: "' + word.word + '" (' + (word.pos || 'word') + ') — meaning: "' + word.meaning + '"\n' +
+      (webEvidence.summary ? 'Dictionary usage: ' + webEvidence.summary + '\n' : '') +
+      'Question (' + question.actualType + ', level ' + level + '): ' + questionText + '\n' +
+      'Learner answer: "' + userAnswer + '"\n\n' +
+      'Reason carefully and honestly to decide if the learner\'s answer is RIGHT or WRONG:\n' +
+      '1. Relevance & Meaning: Does it genuinely answer the question in English (not gibberish, not Vietnamese, not copying the question)?\n' +
+      '2. SVO & Grammar: Identify S, V, O/C. Check tense, irregular verbs, subject-verb agreement, articles, prepositions, word order, and spelling.\n' +
+      '3. Keyword: Did they use "' + word.word + '" (valid inflections accepted) accurately and naturally?\n' +
+      '4. Be honest: mark "isCorrect": true ONLY if the sentence makes sense, answers the prompt, uses the keyword properly, has valid grammar/SVO, and scores >= 6/10; otherwise false.\n' +
+      'Keep every Vietnamese feedback field concise (1–2 crisp sentences, no filler).\n' +
+      'Return ONLY a raw valid JSON object (no markdown fences) with exact keys:\n' +
       '{\n' +
       '  "isCorrect": true or false,\n' +
-      '  "score": number from 0 to 10 (e.g. 8.5),\n' +
-      '  "verdict": "Short Vietnamese verdict like Xuất sắc / Đúng (có lỗi nhỏ) / Chưa chính xác",\n' +
+      '  "score": number from 0 to 10,\n' +
+      '  "verdict": "Short Vietnamese verdict e.g. Xuất sắc / Đúng / Có lỗi ngữ pháp / Chưa đúng",\n' +
       '  "usedTargetWord": true or false,\n' +
       '  "svoValid": true or false,\n' +
-      '  "svoBreakdown": "Vietnamese breakdown explicitly showing S = ..., V = ..., O = ... and SVO feedback",\n' +
-      '  "aiReasoning": "Thoughtful Vietnamese analysis of logic, naturalness, and web-verified usage/facts",\n' +
-      '  "grammarFeedback": "Clear Vietnamese explanation of tense/grammar/spelling errors (or praise if error-free)",\n' +
-      '  "vocabularyFeedback": "Clear Vietnamese feedback on vocabulary accuracy and collocations",\n' +
-      '  "correctedSentence": "The learner\'s sentence corrected into clean, accurate SVO English",\n' +
-      '  "naturalUpgrade": "One even more natural native-like SVO English version"\n' +
+      '  "svoBreakdown": "Concise S = ... · V = ... · O = ... analysis in Vietnamese",\n' +
+      '  "aiReasoning": "Clear, direct Vietnamese reasoning explaining WHY the answer is right or wrong (mention specific grammar/meaning errors if any)",\n' +
+      '  "grammarFeedback": "Short Vietnamese note on grammar/spelling errors ONLY if not already covered, else empty string",\n' +
+      '  "correctedSentence": "The learner\'s answer corrected into clean accurate English",\n' +
+      '  "naturalUpgrade": "One more natural native-like alternative (empty string if correctedSentence is already natural)"\n' +
       '}';
 
     try {
       const detailed = await global.VocabExtractor.callAiTextJsonDetailed(prompt, {
         temperature: 0.15,
         useWebSearch: Boolean(useWebSearch),
-        useThinking: true
+        useThinking: true,
+        timeoutMs: hasAiKeyConfigured() ? 22000 : 10000
       });
       const res = detailed.data || {};
+      if (typeof res !== 'object' || Array.isArray(res) || (typeof res.score === 'undefined' && typeof res.isCorrect !== 'boolean' && !res.aiReasoning)) {
+        throw new Error('AI response missing grading fields');
+      }
       const scoreNum = Math.max(0, Math.min(10, Number(res.score) || 0));
 
       const combinedSources = [];
@@ -1378,25 +1849,24 @@
       return {
         isCorrect: typeof res.isCorrect === 'boolean' ? res.isCorrect : scoreNum >= 6,
         score: Math.round(scoreNum * 10) / 10,
-        verdict: String(res.verdict || (scoreNum >= 8 ? 'Xuất sắc!' : scoreNum >= 6 ? 'Đạt' : 'Cần cải thiện')),
+        verdict: String(res.verdict || (scoreNum >= 8 ? 'Xuất sắc!' : scoreNum >= 6 ? 'Đúng' : 'Chưa đúng')),
         usedTargetWord: Boolean(res.usedTargetWord),
         svoValid: typeof res.svoValid === 'boolean' ? res.svoValid : scoreNum >= 6,
         svoBreakdown: String(res.svoBreakdown || ''),
         aiReasoning: String(res.aiReasoning || ''),
         grammarFeedback: String(res.grammarFeedback || ''),
-        vocabularyFeedback: String(res.vocabularyFeedback || ''),
+        vocabularyFeedback: '',
         correctedSentence: String(res.correctedSentence || question.sampleAnswer || ''),
         naturalUpgrade: String(res.naturalUpgrade || ''),
         webSearchUsed: Boolean(detailed.webSearchUsed),
         thinkingUsed: Boolean(detailed.thinkingUsed),
+        engineLabel: String(detailed.engineLabel || 'AI Suy luận'),
         webSearchQueries: detailed.webSearchQueries || [],
-        webSources: combinedSources.slice(0, 6),
+        webSources: combinedSources.slice(0, 5),
         gradedByAi: true
       };
-    } catch (err) {
-      const fallback = evaluateAnswerOffline(question, word, userAnswer, webEvidence);
-      fallback.aiReasoning = 'Lỗi gọi AI chấm bài (' + err.message + '). Đã chuyển sang kiểm tra cơ bản.';
-      return fallback;
+    } catch (_) {
+      return evaluateAnswerOffline(question, word, userAnswer, webEvidence);
     }
   }
 
@@ -1416,41 +1886,39 @@
 
       updateHeaderProgress(s.index + 1, s.words.length, 'Đạt: ' + s.correctCount);
 
-      const hasKey = hasAiKeyConfigured();
       const renderToolbarHtml = (disabled) =>
         '  <div class="ai-coach-toolbar">' +
         '    <select id="ai-qtype-select" class="select-control select-sm"' + (disabled ? ' disabled' : '') + '>' +
-        '      <option value="svo_qa"' + (reqType === 'svo_qa' ? ' selected' : '') + '>🎯 Hỏi đáp cấu trúc SVO</option>' +
-        '      <option value="random"' + (reqType === 'random' ? ' selected' : '') + '>🎲 Ngẫu nhiên mọi dạng</option>' +
-        '      <option value="sentence"' + (reqType === 'sentence' ? ' selected' : '') + '>✍️ Đặt câu SVO với từ</option>' +
-        '      <option value="translate"' + (reqType === 'translate' ? ' selected' : '') + '>🔄 Dịch Việt → Anh (SVO)</option>' +
-        '      <option value="context_fill"' + (reqType === 'context_fill' ? ' selected' : '') + '>🧩 Điền &amp; chia từ</option>' +
+        '      <option value="svo_qa"' + (reqType === 'svo_qa' ? ' selected' : '') + '>🎯 Hỏi đáp</option>' +
+        '      <option value="random"' + (reqType === 'random' ? ' selected' : '') + '>🎲 Ngẫu nhiên</option>' +
+        '      <option value="sentence"' + (reqType === 'sentence' ? ' selected' : '') + '>✍️ Đặt câu</option>' +
+        '      <option value="translate"' + (reqType === 'translate' ? ' selected' : '') + '>🔄 Dịch Việt–Anh</option>' +
+        '      <option value="context_fill"' + (reqType === 'context_fill' ? ' selected' : '') + '>🧩 Điền từ</option>' +
         '    </select>' +
         '    <select id="ai-level-select" class="select-control select-sm"' + (disabled ? ' disabled' : '') + '>' +
-        '      <option value="A2-B1"' + (level === 'A2-B1' ? ' selected' : '') + '>Cơ bản (A2–B1)</option>' +
-        '      <option value="B1-B2"' + (level === 'B1-B2' ? ' selected' : '') + '>Trung cấp (B1–B2)</option>' +
-        '      <option value="C1"' + (level === 'C1' ? ' selected' : '') + '>Nâng cao (IELTS C1)</option>' +
+        '      <option value="A2-B1"' + (level === 'A2-B1' ? ' selected' : '') + '>A2–B1</option>' +
+        '      <option value="B1-B2"' + (level === 'B1-B2' ? ' selected' : '') + '>B1–B2</option>' +
+        '      <option value="C1"' + (level === 'C1' ? ' selected' : '') + '>IELTS C1</option>' +
         '    </select>' +
-        '    <label class="checkbox-inline ai-web-toggle" title="Cho phép Gemini AI vừa suy luận vừa tìm kiếm Google Web để kiểm chứng ngữ pháp &amp; cách dùng từ">' +
-        '      <input type="checkbox" id="chk-ai-web-search"' + (s.aiUseWebSearch ? ' checked' : '') + (disabled ? ' disabled' : '') + ' />' +
-        '      <span>🌐 Tìm kiếm Web</span>' +
-        '    </label>' +
         '    <button type="button" class="btn btn-secondary btn-sm" id="btn-ai-regen"' + (disabled ? ' disabled' : '') + '>🎲 Đổi câu</button>' +
+        '  </div>';
+
+      const keywordMiniHtml =
+        '  <div class="ai-keyword-mini">' +
+        '    <span>Từ khóa: <strong>' + escapeHtml(word.word) + '</strong>' +
+        (word.meaning ? ' · ' + escapeHtml(word.meaning) : '') + '</span>' +
+        '    <button type="button" class="mini-btn" id="btn-ai-speak-word" title="Nghe phát âm từ khóa">🔊</button>' +
         '  </div>';
 
       s.dom.bodyEl.innerHTML =
         '<div class="quiz-prompt-card">' +
         renderToolbarHtml(true) +
-        '  <div class="ai-target-pill">' +
-        '    <span>Từ đang học: <strong>' + escapeHtml(word.word) + '</strong>' +
-        (word.ipa ? ' <span class="word-ipa">' + escapeHtml(word.ipa) + '</span>' : '') +
-        (word.pos ? ' <span class="pos-tag">' + escapeHtml(word.pos) + '</span>' : '') +
-        ' — ' + escapeHtml(word.meaning) + '</span>' +
-        '    <button type="button" class="btn btn-ghost btn-sm" id="btn-ai-speak-word">🔊 Nghe từ</button>' +
-        '  </div>' +
-        '  <div class="ai-loading-box">' +
-        '    <div class="ai-spinner"></div>' +
-        '    <span>' + (hasKey ? 'AI chuyên tiếng Anh đang tạo câu hỏi SVO liên quan đến từ bạn học...' : 'Đang tạo câu hỏi luyện tập SVO...') + '</span>' +
+        '  <div class="ai-question-box ai-question-minimal">' +
+        keywordMiniHtml +
+        '    <div class="ai-loading-box" style="padding:14px 0">' +
+        '      <div class="ai-spinner"></div>' +
+        '      <span>Đang tạo câu hỏi...</span>' +
+        '    </div>' +
         '  </div>' +
         '</div>';
 
@@ -1460,50 +1928,29 @@
       s.currentAiQuestion = question;
       s.aiBusy = false;
 
+      const mainQuestionText = question.promptEn || question.promptVi || ('Write a sentence using "' + word.word + '".');
+      const canSpeakQuestion = Boolean(question.promptEn);
+
       s.dom.bodyEl.innerHTML =
         '<div class="quiz-prompt-card">' +
         renderToolbarHtml(false) +
-        (!hasKey
-          ? '<div class="alert-banner" style="margin-top:0;margin-bottom:10px">' +
-            '  <strong>Mẹo bật AI suy luận &amp; tra cứu Web:</strong> Bạn chưa nhập API Key AI trên thiết bị này. Vào <strong>⚙️ Cài đặt</strong> dán Gemini API Key miễn phí để AI tự tạo câu hỏi SVO thông minh, suy luận chấm bài và tìm kiếm Web kiểm chứng!' +
-            '</div>'
+        '  <div class="ai-question-box ai-question-minimal">' +
+        keywordMiniHtml +
+        '    <div class="ai-question-en">' + escapeHtml(mainQuestionText) +
+        (canSpeakQuestion
+          ? ' <button type="button" class="mini-btn" id="btn-ai-speak-q" style="display:inline-grid;vertical-align:middle" title="Nghe câu hỏi">🔊</button>'
           : '') +
-        (question.aiNotice
-          ? '<div class="alert-banner" style="margin-top:0;margin-bottom:10px">' + escapeHtml(question.aiNotice) + '</div>'
-          : '') +
-        '  <div class="ai-target-pill">' +
-        '    <span>Từ đang học: <strong>' + escapeHtml(word.word) + '</strong>' +
-        (word.ipa ? ' <span class="word-ipa">' + escapeHtml(word.ipa) + '</span>' : '') +
-        (word.pos ? ' <span class="pos-tag">' + escapeHtml(word.pos) + '</span>' : '') +
-        ' — ' + escapeHtml(word.meaning) + '</span>' +
-        '    <button type="button" class="btn btn-ghost btn-sm" id="btn-ai-speak-word">🔊 Nghe từ</button>' +
-        '  </div>' +
-        '  <div class="ai-question-box">' +
-        '    <div class="prompt-overline" style="margin-bottom:6px">' +
-        '      <span>' + escapeHtml(question.typeLabel) + ' • ' + escapeHtml(level) + '</span>' +
-        '      <span>' + (question.generatedByAi ? '🤖 AI Tạo theo bộ từ của bạn' : '⚡ Câu hỏi SVO mẫu') + '</span>' +
-        '    </div>' +
-        (question.promptEn
-          ? '<div class="ai-question-en">' + escapeHtml(question.promptEn) +
-            ' <button type="button" class="mini-btn" id="btn-ai-speak-q" style="display:inline-grid;vertical-align:middle" title="Nghe câu hỏi">🔊</button></div>'
-          : '') +
-        '    <div class="ai-question-vi">' + escapeHtml(question.promptVi) + '</div>' +
-        '    <div class="svo-guide-strip">' +
-        '      <span class="svo-chip"><strong>S</strong> Chủ ngữ</span>' +
-        '      <span>+</span>' +
-        '      <span class="svo-chip"><strong>V</strong> Động từ</span>' +
-        '      <span>+</span>' +
-        '      <span class="svo-chip"><strong>O</strong> Tân ngữ</span>' +
-        (question.svoFrame ? '<span class="svo-frame-hint">• ' + escapeHtml(question.svoFrame) + '</span>' : '') +
         '    </div>' +
         '  </div>' +
         '  <form id="ai-answer-form" class="mt-8">' +
-        '    <textarea id="ai-answer-input" class="textarea-control" rows="3" placeholder="Trả lời bằng 1–2 câu tiếng Anh đầy đủ cấu trúc S + V + O... (Ctrl + Enter để AI chấm)"></textarea>' +
-        '    <div id="ai-hint-slot" class="alert-banner hidden" style="margin-top:8px">' + escapeHtml(question.hint || 'Hãy viết rõ Chủ ngữ (S) + Động từ chia đúng thì (V) + Tân ngữ (O).') + '</div>' +
+        '    <textarea id="ai-answer-input" class="textarea-control" rows="3" placeholder="Nhập câu trả lời tiếng Anh của bạn... (Ctrl + Enter để chấm)"></textarea>' +
+        '    <div id="ai-hint-slot" class="alert-banner hidden" style="margin-top:8px">' +
+        escapeHtml(question.hint || ('Khung SVO: ' + buildOfflineSvoFrame(word))) +
+        '    </div>' +
         '    <div class="form-actions-row">' +
         '      <button type="button" class="btn btn-ghost btn-sm" id="btn-ai-skip">Bỏ qua</button>' +
         '      <button type="button" class="btn btn-secondary btn-sm" id="btn-ai-hint">💡 Gợi ý</button>' +
-        '      <button type="submit" class="btn btn-primary" id="btn-ai-grade">🤖 AI Suy luận &amp; Chấm bài</button>' +
+        '      <button type="submit" class="btn btn-primary" id="btn-ai-grade">🤖 AI Chấm bài</button>' +
         '    </div>' +
         '  </form>' +
         '  <div id="quiz-feedback-slot"></div>' +
@@ -1527,9 +1974,6 @@
       document.getElementById('ai-level-select').addEventListener('change', (e) => {
         s.aiLevel = e.target.value;
         renderAiCoachQuestion(true);
-      });
-      document.getElementById('chk-ai-web-search').addEventListener('change', (e) => {
-        s.aiUseWebSearch = e.target.checked;
       });
       document.getElementById('btn-ai-regen').addEventListener('click', () => {
         if (!s.aiBusy) renderAiCoachQuestion(true);
@@ -1578,11 +2022,9 @@
         s.aiBusy = true;
         const gradeBtn = document.getElementById('btn-ai-grade');
         gradeBtn.disabled = true;
-        gradeBtn.textContent = s.aiUseWebSearch
-          ? '🌐 AI đang suy luận & tìm kiếm Web chấm bài...'
-          : '🧠 AI đang suy luận chấm bài...';
+        gradeBtn.textContent = '🧠 AI đang suy luận chấm bài...';
 
-        const report = await evaluateAnswerWithAI(question, word, answer, level, s.aiUseWebSearch);
+        const report = await evaluateAnswerWithAI(question, word, answer, level, true);
         if (!activeSession || activeSession !== s) return;
 
         s.aiBusy = false;
@@ -1603,10 +2045,17 @@
 
         s.dom.scoreLabel.textContent = 'Đạt: ' + s.correctCount;
 
+        const showUpgrade =
+          report.naturalUpgrade &&
+          normalizeAnswer(report.naturalUpgrade) !== normalizeAnswer(report.correctedSentence || '');
+        const showGrammarExtra =
+          report.grammarFeedback &&
+          report.grammarFeedback.trim() !== report.aiReasoning.trim();
+
         const sourcesHtml =
           report.webSources && report.webSources.length
-            ? '<div class="ai-grade-row">' +
-              '  <strong>🌐 Nguồn Web đối chiếu &amp; tham khảo:</strong>' +
+            ? '<details class="ai-sources-details">' +
+              '  <summary>🌐 Nguồn tham khảo (' + report.webSources.length + ')</summary>' +
               '  <div class="ai-sources-list">' +
               report.webSources
                 .map(
@@ -1617,50 +2066,54 @@
                 )
                 .join('') +
               '  </div>' +
-              '</div>'
+              '</details>'
             : '';
+
+        const statusPrefix = report.isCorrect ? '✅ Đúng' : '❌ Chưa đúng';
+        const engineBadge = report.gradedByAi
+          ? '🤖 ' + escapeHtml(report.engineLabel || 'AI Suy luận')
+          : '⚡ ' + escapeHtml(report.engineLabel || 'Phân tích SVO');
 
         const slot = document.getElementById('quiz-feedback-slot');
         slot.innerHTML =
           '<div class="ai-grade-card ' + (report.isCorrect ? 'feedback-ok' : 'feedback-err') + '">' +
           '  <div class="ai-grade-head">' +
-          '    <div>' +
+          '    <div class="ai-grade-verdict-row">' +
           '      <span class="ai-score-badge">' + escapeHtml(String(report.score)) + ' / 10</span>' +
-          '      <strong style="margin-left:8px">' + escapeHtml(report.verdict) + '</strong>' +
+          '      <strong>' + statusPrefix + (report.verdict ? ' · ' + escapeHtml(report.verdict) : '') + '</strong>' +
           '    </div>' +
           '    <div style="display:flex;gap:6px;flex-wrap:wrap">' +
-          '      <span class="hint-pill">' + (report.svoValid ? '✓ Chuẩn SVO' : '✕ Lỗi cấu trúc SVO') + '</span>' +
-          '      <span class="hint-pill">' + (report.usedTargetWord ? '✓ Đúng từ mục tiêu' : '✕ Thiếu từ mục tiêu') + '</span>' +
-          (report.webSearchUsed ? '<span class="hint-pill">🌐 Đã tra Google Web</span>' : '') +
-          (report.thinkingUsed ? '<span class="hint-pill">🧠 AI Suy luận</span>' : '') +
+          '      <span class="hint-pill">' + engineBadge + '</span>' +
+          '      <span class="hint-pill">' + (report.svoValid ? '✓ SVO' : '✕ SVO') + '</span>' +
+          '      <span class="hint-pill">' + (report.usedTargetWord ? '✓ Từ khóa' : '✕ Từ khóa') + '</span>' +
           '    </div>' +
           '  </div>' +
-          (report.svoBreakdown
-            ? '<div class="ai-grade-row"><strong>Phân tích cấu trúc SVO:</strong> ' + escapeHtml(report.svoBreakdown) + '</div>'
-            : '') +
           (report.aiReasoning
-            ? '<div class="ai-grade-row"><strong>Nhận xét &amp; Suy luận AI:</strong> ' + escapeHtml(report.aiReasoning) + '</div>'
+            ? '<div class="ai-grade-row"><strong>Suy luận:</strong> ' + escapeHtml(report.aiReasoning) + '</div>'
             : '') +
-          (report.grammarFeedback
-            ? '<div class="ai-grade-row"><strong>Ngữ pháp &amp; Chính tả:</strong> ' + escapeHtml(report.grammarFeedback) + '</div>'
+          (report.svoBreakdown
+            ? '<div class="ai-grade-row"><strong>SVO:</strong> ' + escapeHtml(report.svoBreakdown) + '</div>'
             : '') +
-          (report.vocabularyFeedback
-            ? '<div class="ai-grade-row"><strong>Cách dùng từ:</strong> ' + escapeHtml(report.vocabularyFeedback) + '</div>'
+          (showGrammarExtra
+            ? '<div class="ai-grade-row"><strong>Ngữ pháp:</strong> ' + escapeHtml(report.grammarFeedback) + '</div>'
             : '') +
           (report.correctedSentence
             ? '<div class="ai-grade-row ai-sample-line">' +
-              '  <div><strong>Câu chuẩn SVO:</strong> <span class="text-emerald" style="font-weight:600">' + escapeHtml(report.correctedSentence) + '</span></div>' +
+              '  <div><strong>Câu chuẩn:</strong> <span class="text-emerald" style="font-weight:600">' + escapeHtml(report.correctedSentence) + '</span></div>' +
               '  <button type="button" class="mini-btn" id="btn-ai-speak-corrected" title="Nghe câu chuẩn">🔊</button>' +
               '</div>'
             : '') +
-          (report.naturalUpgrade
+          (showUpgrade
             ? '<div class="ai-grade-row ai-sample-line">' +
-              '  <div><strong>Diễn đạt tự nhiên hơn:</strong> <span style="color:var(--primary);font-weight:600">' + escapeHtml(report.naturalUpgrade) + '</span></div>' +
+              '  <div><strong>Tự nhiên hơn:</strong> <span style="color:var(--primary);font-weight:600">' + escapeHtml(report.naturalUpgrade) + '</span></div>' +
               '  <button type="button" class="mini-btn" id="btn-ai-speak-upgrade" title="Nghe câu nâng cao">🔊</button>' +
               '</div>'
             : '') +
           sourcesHtml +
           '  <div class="form-actions-row">' +
+          (!report.gradedByAi
+            ? '<button type="button" class="btn btn-ghost btn-sm" id="btn-ai-open-settings">⚙️ Nhập Gemini Key (chấm sâu hơn)</button>'
+            : '') +
           '    <button type="button" class="btn btn-primary btn-sm" id="btn-quiz-next">Câu tiếp theo →</button>' +
           '  </div>' +
           '</div>';
@@ -1669,6 +2122,13 @@
         if (scBtn) scBtn.addEventListener('click', () => speakWord(report.correctedSentence));
         const suBtn = document.getElementById('btn-ai-speak-upgrade');
         if (suBtn) suBtn.addEventListener('click', () => speakWord(report.naturalUpgrade));
+        const openSetBtn = document.getElementById('btn-ai-open-settings');
+        if (openSetBtn) {
+          openSetBtn.addEventListener('click', () => {
+            const topSetBtn = document.getElementById('btn-settings');
+            if (topSetBtn) topSetBtn.click();
+          });
+        }
 
         document.getElementById('btn-quiz-next').addEventListener('click', () => {
           s.index++;
@@ -1732,8 +2192,8 @@
   }
 
   async function generateAiGrammarExtras(topic) {
-    if (!hasAiKeyConfigured() || !global.VocabExtractor || !global.VocabExtractor.callAiTextJson) {
-      throw new Error('Hãy nhập API Key AI trong ⚙️ Cài đặt để AI tạo thêm câu hỏi mới!');
+    if (!global.VocabExtractor || !global.VocabExtractor.callAiTextJson) {
+      throw new Error('Không tìm thấy bộ AI tạo câu hỏi.');
     }
     const singleTense = global.VocabGrammar && global.VocabGrammar.getTenseById(topic);
     const topicLabel =
@@ -1835,9 +2295,7 @@
       '    <button type="button" class="btn btn-secondary btn-sm" id="btn-grammar-cheat">' +
       (isIrregMode ? '📖 Tra bảng V1–V2–V3' : '📖 Tra công thức 12 thì') +
       '    </button>' +
-      (hasAiKeyConfigured()
-        ? '<button type="button" class="btn btn-secondary btn-sm" id="btn-grammar-ai-more">✨ AI +5 câu mới</button>'
-        : '') +
+      '    <button type="button" class="btn btn-secondary btn-sm" id="btn-grammar-ai-more">✨ AI +5 câu mới</button>' +
       '  </div>' +
       buildGrammarCheatSheetHtml() +
       '  <div class="prompt-overline" style="margin-top:4px">' +

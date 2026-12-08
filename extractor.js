@@ -773,7 +773,7 @@
     ];
     let summary = '';
     try {
-      const resp = await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/' + encoded);
+      const resp = await fetchWithTimeout('https://api.dictionaryapi.dev/api/v2/entries/en/' + encoded, {}, 5000);
       if (resp.ok) {
         const arr = await resp.json();
         const entry = Array.isArray(arr) ? arr[0] : null;
@@ -792,6 +792,131 @@
     return { summary, sources };
   }
 
+  async function fetchWithTimeout(url, options, timeoutMs) {
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), timeoutMs || 18000) : null;
+    try {
+      const opts = Object.assign({}, options || {});
+      if (controller) opts.signal = controller.signal;
+      return await fetch(url, opts);
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
+  async function callFreePublicAiJson(prompt, temperature, preferSearch, timeoutMs) {
+    const perTryTimeout = Number(timeoutMs) || 10000;
+    const attempts = [
+      { url: 'https://text.pollinations.ai/openai', model: 'openai', label: 'AI Miễn phí' },
+      { url: 'https://gen.pollinations.ai/v1/chat/completions', model: 'openai', label: 'AI Miễn phí' },
+      { url: 'https://text.pollinations.ai/openai', model: 'mistral', label: 'AI Miễn phí' }
+    ];
+    let lastErr = null;
+
+    for (let i = 0; i < attempts.length; i++) {
+      const att = attempts[i];
+      try {
+        const resp = await fetchWithTimeout(
+          att.url,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              model: att.model,
+              temperature: typeof temperature === 'number' ? temperature : 0.3,
+              seed: Math.floor(Math.random() * 100000),
+              private: true,
+              messages: [
+                {
+                  role: 'system',
+                  content: 'You are an expert English language teacher and examiner. Reply ONLY with raw valid JSON (no markdown fences, no extra prose).'
+                },
+                { role: 'user', content: prompt }
+              ]
+            })
+          },
+          perTryTimeout
+        );
+        if (!resp.ok) {
+          lastErr = new Error('Free AI HTTP ' + resp.status);
+          continue;
+        }
+        const rawBody = await resp.text();
+        let content = rawBody;
+        try {
+          const parsedWrap = JSON.parse(rawBody);
+          if (parsedWrap && parsedWrap.error) {
+            lastErr = new Error(typeof parsedWrap.error === 'string' ? parsedWrap.error : (parsedWrap.error.message || 'Free AI error'));
+            continue;
+          }
+          if (parsedWrap && parsedWrap.choices && parsedWrap.choices[0] && parsedWrap.choices[0].message) {
+            content = parsedWrap.choices[0].message.content || '';
+          } else if (parsedWrap && typeof parsedWrap === 'object') {
+            return {
+              data: parsedWrap,
+              webSearchUsed: false,
+              thinkingUsed: true,
+              engineLabel: att.label,
+              webSearchQueries: [],
+              webSources: []
+            };
+          }
+        } catch (_) {}
+
+        const jsonVal = parseAiJsonValue(content);
+        if (!jsonVal || (typeof jsonVal === 'object' && !Array.isArray(jsonVal) && jsonVal.error)) {
+          lastErr = new Error('Free AI returned invalid payload');
+          continue;
+        }
+        return {
+          data: jsonVal,
+          webSearchUsed: false,
+          thinkingUsed: true,
+          engineLabel: att.label,
+          webSearchQueries: [],
+          webSources: []
+        };
+      } catch (err) {
+        lastErr = err;
+      }
+    }
+
+    // Secondary lightweight POST endpoint on Pollinations
+    try {
+      const resp2 = await fetchWithTimeout(
+        'https://text.pollinations.ai/',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            model: 'openai',
+            private: true,
+            messages: [
+              { role: 'system', content: 'Return ONLY valid raw JSON.' },
+              { role: 'user', content: prompt }
+            ]
+          })
+        },
+        perTryTimeout
+      );
+      if (resp2.ok) {
+        const txt = await resp2.text();
+        return {
+          data: parseAiJsonValue(txt),
+          webSearchUsed: false,
+          thinkingUsed: true,
+          engineLabel: 'AI Miễn phí',
+          webSearchQueries: [],
+          webSources: []
+        };
+      }
+    } catch (err2) {
+      lastErr = err2;
+    }
+
+    throw lastErr || new Error('Không kết nối được AI miễn phí lúc này.');
+  }
+
   async function callAiTextJsonDetailed(prompt, opts) {
     const settings = global.VocabStorage.getSettings();
     const provider = (opts && opts.provider) || settings.aiProvider || 'gemini';
@@ -800,113 +925,138 @@
     const temperature = (opts && typeof opts.temperature === 'number') ? opts.temperature : 0.4;
     const useWebSearch = Boolean(opts && opts.useWebSearch);
     const useThinking = Boolean(opts && opts.useThinking);
+    const allowFreeFallback = !opts || opts.allowFreeFallback !== false;
+    const timeoutMs = (opts && Number(opts.timeoutMs)) || 0;
 
+    // If no personal API key is configured, automatically use Free Zero-Key AI!
     if (!apiKey) {
+      if (allowFreeFallback) {
+        return callFreePublicAiJson(prompt, temperature, useWebSearch, timeoutMs);
+      }
       throw new Error('Chưa nhập API Key AI. Hãy vào Cài đặt để dán Gemini / Groq API Key.');
     }
 
-    if (provider === 'gemini') {
-      const endpoint = getGeminiEndpoint(model, apiKey);
+    try {
+      if (provider === 'gemini') {
+        const endpoint = getGeminiEndpoint(model, apiKey);
 
-      const doGeminiFetch = async (withSearch, withThinking) => {
-        const genConfig = { temperature };
-        if (!withSearch) {
-          genConfig.responseMimeType = 'application/json';
-        }
-        if (withThinking) {
-          genConfig.thinkingConfig = { thinkingBudget: 1024 };
-        }
-        const payload = {
-          contents: [{ role: 'user', parts: [{ text: prompt }] }],
-          generationConfig: genConfig
+        const doGeminiFetch = async (withSearch, withThinking) => {
+          const genConfig = { temperature };
+          if (!withSearch) {
+            genConfig.responseMimeType = 'application/json';
+          }
+          if (withThinking) {
+            genConfig.thinkingConfig = { thinkingBudget: 1024 };
+          }
+          const payload = {
+            contents: [{ role: 'user', parts: [{ text: prompt }] }],
+            generationConfig: genConfig
+          };
+          if (withSearch) {
+            payload.tools = [{ googleSearch: {} }];
+          }
+          return fetchWithTimeout(
+            endpoint,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            },
+            22000
+          );
         };
-        if (withSearch) {
-          payload.tools = [{ googleSearch: {} }];
+
+        let usedWebSearch = useWebSearch;
+        let usedThinking = useThinking;
+        let resp = await doGeminiFetch(usedWebSearch, usedThinking);
+
+        if (!resp.ok && (resp.status === 400 || resp.status === 403) && (usedWebSearch || usedThinking)) {
+          usedWebSearch = false;
+          usedThinking = false;
+          resp = await doGeminiFetch(false, false);
         }
-        return fetch(endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-      };
 
-      let usedWebSearch = useWebSearch;
-      let usedThinking = useThinking;
-      let resp = await doGeminiFetch(usedWebSearch, usedThinking);
-
-      // Graceful fallback if model/endpoint rejects googleSearch or thinkingConfig
-      if (!resp.ok && (resp.status === 400 || resp.status === 403) && (usedWebSearch || usedThinking)) {
-        usedWebSearch = false;
-        usedThinking = false;
-        resp = await doGeminiFetch(false, false);
+        if (!resp.ok) {
+          const errBody = await resp.text();
+          throw new Error('Lỗi Gemini API (' + resp.status + '): ' + errBody.slice(0, 220));
+        }
+        const data = await resp.json();
+        const rawText = extractGeminiAnswerText(data);
+        const grounding = extractGeminiGrounding(data);
+        try {
+          return {
+            data: parseAiJsonValue(rawText),
+            webSearchUsed: usedWebSearch && (grounding.webSearchQueries.length > 0 || grounding.webSources.length > 0),
+            thinkingUsed: usedThinking,
+            engineLabel: usedWebSearch ? 'Gemini AI + Web' : 'Gemini AI',
+            webSearchQueries: grounding.webSearchQueries,
+            webSources: grounding.webSources
+          };
+        } catch (parseErr) {
+          if (usedWebSearch || usedThinking) {
+            const retryResp = await doGeminiFetch(false, false);
+            if (retryResp.ok) {
+              const retryData = await retryResp.json();
+              return {
+                data: parseAiJsonValue(extractGeminiAnswerText(retryData)),
+                webSearchUsed: false,
+                thinkingUsed: false,
+                engineLabel: 'Gemini AI',
+                webSearchQueries: grounding.webSearchQueries,
+                webSources: grounding.webSources
+              };
+            }
+          }
+          throw parseErr;
+        }
       }
 
+      const cfg = PROVIDER_CONFIG[provider] || PROVIDER_CONFIG.openai;
+      const useModel = model || cfg.defaultModel;
+      const headers = {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + apiKey
+      };
+      if (provider === 'openrouter') {
+        headers['HTTP-Referer'] = global.location ? global.location.origin : 'http://localhost';
+        headers['X-Title'] = 'OpenVocab';
+      }
+
+      const resp = await fetchWithTimeout(
+        cfg.endpoint,
+        {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({
+            model: useModel,
+            temperature,
+            messages: [{ role: 'user', content: prompt }]
+          })
+        },
+        22000
+      );
       if (!resp.ok) {
         const errBody = await resp.text();
-        throw new Error('Lỗi Gemini API (' + resp.status + '): ' + errBody.slice(0, 220));
+        throw new Error('Lỗi ' + cfg.label + ' (' + resp.status + '): ' + errBody.slice(0, 220));
       }
       const data = await resp.json();
-      const rawText = extractGeminiAnswerText(data);
-      const grounding = extractGeminiGrounding(data);
-      try {
-        return {
-          data: parseAiJsonValue(rawText),
-          webSearchUsed: usedWebSearch && (grounding.webSearchQueries.length > 0 || grounding.webSources.length > 0),
-          thinkingUsed: usedThinking,
-          webSearchQueries: grounding.webSearchQueries,
-          webSources: grounding.webSources
-        };
-      } catch (parseErr) {
-        if (usedWebSearch || usedThinking) {
-          const retryResp = await doGeminiFetch(false, false);
-          if (retryResp.ok) {
-            const retryData = await retryResp.json();
-            return {
-              data: parseAiJsonValue(extractGeminiAnswerText(retryData)),
-              webSearchUsed: false,
-              thinkingUsed: false,
-              webSearchQueries: grounding.webSearchQueries,
-              webSources: grounding.webSources
-            };
-          }
-        }
-        throw parseErr;
+      const rawText = data?.choices?.[0]?.message?.content || '{}';
+      return {
+        data: parseAiJsonValue(rawText),
+        webSearchUsed: false,
+        thinkingUsed: true,
+        engineLabel: cfg.label,
+        webSearchQueries: [],
+        webSources: []
+      };
+    } catch (primaryErr) {
+      if (allowFreeFallback) {
+        try {
+          return await callFreePublicAiJson(prompt, temperature, useWebSearch);
+        } catch (_) {}
       }
+      throw primaryErr;
     }
-
-    const cfg = PROVIDER_CONFIG[provider] || PROVIDER_CONFIG.openai;
-    const useModel = model || cfg.defaultModel;
-    const headers = {
-      'Content-Type': 'application/json',
-      'Authorization': 'Bearer ' + apiKey
-    };
-    if (provider === 'openrouter') {
-      headers['HTTP-Referer'] = global.location ? global.location.origin : 'http://localhost';
-      headers['X-Title'] = 'OpenVocab';
-    }
-
-    const resp = await fetch(cfg.endpoint, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify({
-        model: useModel,
-        temperature,
-        messages: [{ role: 'user', content: prompt }]
-      })
-    });
-    if (!resp.ok) {
-      const errBody = await resp.text();
-      throw new Error('Lỗi ' + cfg.label + ' (' + resp.status + '): ' + errBody.slice(0, 220));
-    }
-    const data = await resp.json();
-    const rawText = data?.choices?.[0]?.message?.content || '{}';
-    return {
-      data: parseAiJsonValue(rawText),
-      webSearchUsed: false,
-      thinkingUsed: false,
-      webSearchQueries: [],
-      webSources: []
-    };
   }
 
   async function callAiTextJson(prompt, opts) {

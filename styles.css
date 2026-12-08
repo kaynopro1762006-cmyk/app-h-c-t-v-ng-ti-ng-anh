@@ -2189,6 +2189,51 @@ button, input, select, textarea {
   background: var(--primary-soft);
 }
 
+.ai-question-minimal {
+  padding: 16px 18px;
+}
+
+.ai-keyword-mini {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.ai-keyword-mini strong {
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.ai-question-minimal .ai-question-en {
+  font-size: 1.24rem;
+  margin-bottom: 0;
+  line-height: 1.5;
+}
+
+.ai-grade-verdict-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ai-sources-details {
+  padding-top: 8px;
+  border-top: 1px dashed color-mix(in srgb, var(--border-strong) 70%, transparent);
+  font-size: 0.84rem;
+}
+
+.ai-sources-details summary {
+  cursor: pointer;
+  color: var(--text-muted);
+  font-weight: 600;
+  user-select: none;
+}
+
 /* ==================== 12 TENSES & IRREGULAR VERBS MODE ==================== */
 .grammar-question-text {
   font-family: 'Plus Jakarta Sans', sans-serif;
