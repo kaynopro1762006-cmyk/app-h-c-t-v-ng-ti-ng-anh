@@ -804,13 +804,16 @@
     }
   }
 
-  async function callFreePublicAiJson(prompt, temperature, preferSearch, timeoutMs) {
-    const raceTimeout = Number(timeoutMs) || 8500;
+  let freeAiQueue = Promise.resolve();
+  let lastFreeAiFinishedAt = 0;
+
+  async function callFreePublicAiJsonSingle(prompt, temperature, timeoutMs) {
+    const reqTimeout = Number(timeoutMs) || 13000;
     const tempVal = typeof temperature === 'number' ? temperature : 0.3;
     const seedVal = Math.floor(Math.random() * 100000);
     const sysMsg = 'You are an expert English language teacher. Reply ONLY with raw valid JSON (no markdown fences, no extra prose).';
 
-    const endpoints = [
+    const attempts = [
       {
         url: 'https://text.pollinations.ai/openai',
         label: 'AI Miễn phí',
@@ -818,6 +821,20 @@
           model: 'openai',
           temperature: tempVal,
           seed: seedVal,
+          private: true,
+          messages: [
+            { role: 'system', content: sysMsg },
+            { role: 'user', content: prompt }
+          ]
+        }
+      },
+      {
+        url: 'https://text.pollinations.ai/openai',
+        label: 'AI Miễn phí',
+        body: {
+          model: 'mistral',
+          temperature: tempVal,
+          seed: seedVal + 13,
           private: true,
           messages: [
             { role: 'system', content: sysMsg },
@@ -836,113 +853,92 @@
             { role: 'user', content: prompt }
           ]
         }
-      },
-      {
-        url: 'https://text.pollinations.ai/openai',
-        label: 'AI Miễn phí',
-        body: {
-          model: 'mistral',
-          temperature: tempVal,
-          seed: seedVal + 7,
-          private: true,
-          messages: [
-            { role: 'system', content: sysMsg },
-            { role: 'user', content: prompt }
-          ]
-        }
       }
     ];
 
-    const controllers = endpoints.map(() => (typeof AbortController !== 'undefined' ? new AbortController() : null));
-    const abortOthers = (winnerIdx) => {
-      controllers.forEach((ctrl, idx) => {
-        if (idx !== winnerIdx && ctrl) {
-          try { ctrl.abort(); } catch (_) {}
-        }
-      });
-    };
-
-    const runAttempt = async (ep, idx) => {
-      const ctrl = controllers[idx];
-      const timer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (_) {} }, raceTimeout) : null;
+    let lastErr = null;
+    for (let i = 0; i < attempts.length; i++) {
+      const att = attempts[i];
       try {
-        const opts = {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(ep.body)
-        };
-        if (ctrl) opts.signal = ctrl.signal;
-        const resp = await fetch(ep.url, opts);
-        if (!resp.ok) throw new Error('Free AI HTTP ' + resp.status);
+        const resp = await fetchWithTimeout(
+          att.url,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(att.body)
+          },
+          i === 0 ? reqTimeout : Math.min(11000, reqTimeout)
+        );
+        if (!resp.ok) {
+          lastErr = new Error('Free AI HTTP ' + resp.status);
+          if ((resp.status === 429 || resp.status === 503) && i < attempts.length - 1) {
+            await new Promise((r) => setTimeout(r, 2200));
+          }
+          continue;
+        }
         const rawBody = await resp.text();
         let content = rawBody;
         try {
           const parsedWrap = JSON.parse(rawBody);
           if (parsedWrap && parsedWrap.error) {
-            throw new Error(typeof parsedWrap.error === 'string' ? parsedWrap.error : (parsedWrap.error.message || 'Free AI error'));
+            lastErr = new Error(typeof parsedWrap.error === 'string' ? parsedWrap.error : (parsedWrap.error.message || 'Free AI error'));
+            continue;
           }
           if (parsedWrap && parsedWrap.choices && parsedWrap.choices[0] && parsedWrap.choices[0].message) {
             content = parsedWrap.choices[0].message.content || '';
           } else if (parsedWrap && typeof parsedWrap === 'object') {
             return {
-              idx,
-              result: {
-                data: parsedWrap,
-                webSearchUsed: false,
-                thinkingUsed: true,
-                engineLabel: ep.label,
-                webSearchQueries: [],
-                webSources: []
-              }
+              data: parsedWrap,
+              webSearchUsed: false,
+              thinkingUsed: true,
+              engineLabel: att.label,
+              webSearchQueries: [],
+              webSources: []
             };
           }
-        } catch (wrapErr) {
-          if (wrapErr && /Free AI error/.test(wrapErr.message || '')) throw wrapErr;
-        }
+        } catch (_) {}
 
         const jsonVal = parseAiJsonValue(content);
         if (!jsonVal || (typeof jsonVal === 'object' && !Array.isArray(jsonVal) && jsonVal.error)) {
-          throw new Error('Free AI returned invalid payload');
+          lastErr = new Error('Free AI returned invalid payload');
+          continue;
         }
         return {
-          idx,
-          result: {
-            data: jsonVal,
-            webSearchUsed: false,
-            thinkingUsed: true,
-            engineLabel: ep.label,
-            webSearchQueries: [],
-            webSources: []
-          }
+          data: jsonVal,
+          webSearchUsed: false,
+          thinkingUsed: true,
+          engineLabel: att.label,
+          webSearchQueries: [],
+          webSources: []
         };
+      } catch (err) {
+        lastErr = err;
+        // Stop retrying if aborted by short timeout on question generation
+        if (err && err.name === 'AbortError' && reqTimeout <= 7500) {
+          break;
+        }
+      }
+    }
+
+    throw lastErr || new Error('Không kết nối được AI miễn phí lúc này.');
+  }
+
+  function callFreePublicAiJson(prompt, temperature, preferSearch, timeoutMs) {
+    // Pollinations anonymous tier enforces strict concurrency = 1; serialize requests cleanly to avoid HTTP 429
+    const task = async () => {
+      const gap = Date.now() - lastFreeAiFinishedAt;
+      if (lastFreeAiFinishedAt && gap < 1200) {
+        await new Promise((r) => setTimeout(r, 1200 - gap));
+      }
+      try {
+        return await callFreePublicAiJsonSingle(prompt, temperature, timeoutMs);
       } finally {
-        if (timer) clearTimeout(timer);
+        lastFreeAiFinishedAt = Date.now();
       }
     };
-
-    // Race all fast endpoints in parallel: first valid JSON response wins immediately!
-    return new Promise((resolve, reject) => {
-      let settled = false;
-      let remaining = endpoints.length;
-      let lastErr = null;
-
-      endpoints.forEach((ep, idx) => {
-        runAttempt(ep, idx)
-          .then((win) => {
-            if (settled) return;
-            settled = true;
-            abortOthers(win.idx);
-            resolve(win.result);
-          })
-          .catch((err) => {
-            lastErr = err;
-            remaining -= 1;
-            if (!settled && remaining <= 0) {
-              reject(lastErr || new Error('Không kết nối được AI miễn phí lúc này.'));
-            }
-          });
-      });
-    });
+    const next = freeAiQueue.then(task, task);
+    freeAiQueue = next.catch(() => {});
+    return next;
   }
 
   async function callAiTextJsonDetailed(prompt, opts) {

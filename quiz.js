@@ -1596,19 +1596,20 @@
 
     const makeResult = (opts) => ({
       isCorrect: Boolean(opts.isCorrect),
-      score: Math.round(Math.max(0, Math.min(10, opts.score)) * 10) / 10,
-      verdict: opts.verdict,
+      unverified: Boolean(opts.unverified),
+      score: opts.score === null || typeof opts.score === 'undefined' ? null : Math.round(Math.max(0, Math.min(10, opts.score)) * 10) / 10,
+      verdict: opts.verdict || '',
       usedTargetWord: usedTarget,
       svoValid: Boolean(opts.svoValid),
       svoBreakdown: opts.svoBreakdown || '',
       aiReasoning: opts.aiReasoning || '',
       grammarFeedback: opts.grammarFeedback || '',
       vocabularyFeedback: opts.vocabularyFeedback || '',
-      correctedSentence: opts.correctedSentence || question.sampleAnswer || word.example || '',
+      correctedSentence: opts.correctedSentence || '',
       naturalUpgrade: '',
       webSearchUsed: false,
       thinkingUsed: false,
-      engineLabel: 'Phân tích SVO cục bộ',
+      engineLabel: 'Kiểm tra cục bộ',
       webSearchQueries: [],
       webSources: (webEvidence && webEvidence.sources) || [],
       gradedByAi: false
@@ -1858,12 +1859,31 @@
       grammarErrors.push('Bị lặp từ "' + dupWord[1] + ' ' + dupWord[1] + '".');
     }
 
+    // Past-time question tense check
+    if (question.promptEn && /\b(?:when was|when did|last time|yesterday)\b/i.test(question.promptEn)) {
+      const hasPastMarker = lowerTokens.some(
+        (t) =>
+          t === 'was' || t === 'were' || t === 'did' || t === "didn't" || t === 'had' || t === "hadn't" ||
+          t === 'used' || t === 'spelt' || t === 'learnt' || t === 'dreamt' ||
+          Boolean(tables.v2ToV1[t]) ||
+          (/^[a-z]{3,}ed$/.test(t) && !tables.participialAdjs.has(t))
+      );
+      if (!hasPastMarker) {
+        grammarErrors.push('Câu hỏi đang hỏi về quá khứ, bạn cần chia động từ ở thì Quá khứ đơn (V2/V-ed).');
+      }
+    }
+
+    // Common unnatural Vietnamese-to-English time expressions
+    if (/\b(?:in before|before time|in yesterday|in last\s+\w+)\b/i.test(cleanAns)) {
+      grammarErrors.push('Cụm chỉ thời gian chưa tự nhiên trong tiếng Anh (không dùng "in before / before time / in yesterday", hãy dùng "before", "earlier", "yesterday", "last week"...).');
+    }
+
     // Lowercase standalone "i"
     if (/(?:^|\s)i(?:\s|$|[.,!?])/.test(cleanAns)) {
       minorNotes.push('Đại từ "I" trong tiếng Anh luôn viết hoa.');
     }
 
-    // 7. Honest Scoring
+    // 7. Honest Local Check (NEVER falsely claim "9.5/10 Đúng!" without real AI semantic verification)
     let score = 10;
     const reasons = [];
 
@@ -1886,37 +1906,51 @@
       reasons.push('Câu còn quá ngắn (' + clauseTokens.length + ' từ), chưa thành câu hoàn chỉnh.');
     }
     if (grammarErrors.length) {
-      score -= Math.min(4.5, grammarErrors.length * 2);
+      score -= Math.min(5, grammarErrors.length * 2.5);
     }
     if (minorNotes.length) {
       score -= 0.5;
     }
 
-    // Snap to 0.5 increments
     score = Math.max(0, Math.min(10, Math.round(score * 2) / 2));
-    const isCorrect = score >= 6 && usedTarget && svoValid && grammarErrors.length === 0;
+    const hasHardError = !usedTarget || !svoValid || grammarErrors.length > 0 || clauseTokens.length < 3;
 
     const svoBreakdown = hasVerb
       ? 'S = "' + (subjTokens.join(' ') || '(thiếu)') + '" · V = "' + verbTokens.join(' ') + '"' +
         (objTokens.length ? ' · O/C = "' + objTokens.join(' ') + '"' : ' · O/C = (trống)')
       : 'Chưa nhận diện được Động từ (V) chính trong câu.';
 
-    const allIssues = reasons.concat(grammarErrors).concat(minorNotes);
-    const aiReasoning = isCorrect
-      ? 'Câu đúng ngữ pháp cơ bản, đủ cấu trúc SVO và dùng đúng từ "' + word.word + '".' +
-        (minorNotes.length ? ' Lưu ý nhỏ: ' + minorNotes.join(' ') : '')
-      : allIssues.join(' ');
+    if (hasHardError) {
+      const allIssues = reasons.concat(grammarErrors).concat(minorNotes);
+      return makeResult({
+        isCorrect: false,
+        unverified: false,
+        score: Math.min(5.5, score),
+        verdict: 'Phát hiện lỗi cơ bản',
+        svoValid,
+        svoBreakdown,
+        aiReasoning: allIssues.join(' ') + ' (AI miễn phí đang tạm bận — bấm "Thử chấm lại bằng AI" để AI sửa câu chuẩn đầy đủ.)',
+        grammarFeedback: '',
+        vocabularyFeedback: '',
+        correctedSentence: ''
+      });
+    }
 
+    // Do NOT falsely mark as "Đúng" without real AI semantic checking!
     return makeResult({
-      isCorrect,
-      score,
-      verdict: isCorrect ? (score >= 9 ? 'Tốt!' : 'Đạt') : 'Chưa chính xác',
+      isCorrect: false,
+      unverified: true,
+      score: null,
+      verdict: 'AI tạm bận · Chưa chấm được ngữ nghĩa',
       svoValid,
       svoBreakdown,
-      aiReasoning,
-      grammarFeedback: grammarErrors.length ? grammarErrors.join(' ') : '',
+      aiReasoning:
+        'Máy chủ AI miễn phí đang tạm quá tải nên chưa thể suy luận ngữ nghĩa & độ tự nhiên của câu trả lời.' +
+        (minorNotes.length ? ' Lưu ý nhanh: ' + minorNotes.join(' ') : '') +
+        ' Hãy bấm "Thử chấm lại bằng AI" sau vài giây, hoặc dán Gemini API Key miễn phí trong ⚙️ Cài đặt để chấm cực chuẩn không giới hạn.',
+      grammarFeedback: '',
       vocabularyFeedback: '',
-      correctedSentence: isCorrect ? '' : (question.sampleAnswer || word.example || '')
+      correctedSentence: ''
     });
   }
 
@@ -1975,7 +2009,7 @@
         temperature: 0.15,
         useWebSearch: Boolean(useWebSearch),
         useThinking: true,
-        timeoutMs: hasAiKeyConfigured() ? 16000 : 9500
+        timeoutMs: hasAiKeyConfigured() ? 16000 : 14000
       });
       const res = detailed.data || {};
       if (typeof res !== 'object' || Array.isArray(res) || (typeof res.score === 'undefined' && typeof res.isCorrect !== 'boolean' && !res.aiReasoning)) {
@@ -2003,7 +2037,7 @@
         aiReasoning: String(res.aiReasoning || ''),
         grammarFeedback: String(res.grammarFeedback || ''),
         vocabularyFeedback: '',
-        correctedSentence: String(res.correctedSentence || question.sampleAnswer || ''),
+        correctedSentence: String(res.correctedSentence || '').trim(),
         correctedVi: String(res.correctedVi || '').trim(),
         naturalUpgrade: String(res.naturalUpgrade || ''),
         upgradeVi: String(res.upgradeVi || '').trim(),
@@ -2020,6 +2054,8 @@
   }
 
   function prefetchNextAiQuestion(session, nextIdx) {
+    // Only prefetch in background when user has a personal API key (saves anonymous free AI quota for grading!)
+    if (!hasAiKeyConfigured()) return;
     if (!session || session.mode !== 'ai_coach' || nextIdx >= session.words.length) return;
     if (!session.aiQuestionCache) session.aiQuestionCache = new Map();
     const nextWord = session.words[nextIdx];
@@ -2211,15 +2247,9 @@
         }
       });
 
-      document.getElementById('ai-answer-form').addEventListener('submit', async (e) => {
-        e.preventDefault();
+      let committedLocalResult = false;
+      const runGradeFlow = async () => {
         if (s.aiBusy) return;
-        if (s.answeredCurrent) {
-          s.index++;
-          renderAiCoachQuestion();
-          return;
-        }
-
         const answer = inputEl.value.trim();
         if (!answer) {
           inputEl.focus();
@@ -2228,29 +2258,48 @@
 
         s.aiBusy = true;
         const gradeBtn = document.getElementById('btn-ai-grade');
-        gradeBtn.disabled = true;
-        gradeBtn.textContent = '🧠 AI đang suy luận chấm bài...';
+        const retryBtnPrev = document.getElementById('btn-ai-retry-grade');
+        if (gradeBtn) {
+          gradeBtn.disabled = true;
+          gradeBtn.textContent = '🧠 AI đang suy luận chấm bài...';
+        }
+        if (retryBtnPrev) {
+          retryBtnPrev.disabled = true;
+          retryBtnPrev.textContent = '🧠 Đang gọi lại AI...';
+        }
 
         const report = await evaluateAnswerWithAI(question, word, answer, level, true);
         if (!activeSession || activeSession !== s) return;
 
         s.aiBusy = false;
-        s.answeredCurrent = true;
-        inputEl.readOnly = true;
-        gradeBtn.classList.add('hidden');
+        if (gradeBtn) gradeBtn.classList.add('hidden');
 
-        if (report.isCorrect) s.correctCount++;
-        else s.wrongCount++;
+        if (!report.unverified) {
+          // If retrying over an earlier local-only result, replace that tentative entry cleanly
+          if (committedLocalResult && s.results.length && s.results[s.results.length - 1].wordObj === word) {
+            const prev = s.results.pop();
+            if (prev.isCorrect) s.correctCount = Math.max(0, s.correctCount - 1);
+            else s.wrongCount = Math.max(0, s.wrongCount - 1);
+          }
+          s.answeredCurrent = true;
+          committedLocalResult = !report.gradedByAi;
+          inputEl.readOnly = report.gradedByAi;
 
-        global.VocabStorage.recordQuizResult(word.id, report.isCorrect);
-        s.results.push({
-          wordObj: word,
-          isCorrect: report.isCorrect,
-          userAnswer: answer + ' (' + report.score + '/10)',
-          correctAnswer: report.correctedSentence || question.sampleAnswer || word.word
-        });
+          if (report.isCorrect) s.correctCount++;
+          else s.wrongCount++;
 
-        s.dom.scoreLabel.textContent = 'Đạt: ' + s.correctCount;
+          global.VocabStorage.recordQuizResult(word.id, report.isCorrect);
+          s.results.push({
+            wordObj: word,
+            isCorrect: report.isCorrect,
+            userAnswer: answer + (report.score !== null ? ' (' + report.score + '/10)' : ''),
+            correctAnswer: report.correctedSentence || question.sampleAnswer || word.word
+          });
+
+          s.dom.scoreLabel.textContent = 'Đạt: ' + s.correctCount;
+        } else {
+          inputEl.readOnly = false;
+        }
 
         const showUpgrade =
           report.naturalUpgrade &&
@@ -2276,35 +2325,37 @@
               '</details>'
             : '';
 
-        const statusCore = report.isCorrect ? 'Đúng' : 'Chưa đúng';
-        const statusPrefix = report.isCorrect ? '✅ Đúng' : '❌ Chưa đúng';
+        const statusCore = report.unverified ? '' : (report.isCorrect ? 'Đúng' : 'Chưa đúng');
+        const statusPrefix = report.unverified ? '⏳ Chưa chấm được bằng AI' : (report.isCorrect ? '✅ Đúng' : '❌ Chưa đúng');
         const cleanVerdict = String(report.verdict || '').trim();
         const showExtraVerdict =
+          !report.unverified &&
           cleanVerdict &&
           cleanVerdict.toLowerCase() !== statusCore.toLowerCase() &&
           cleanVerdict.toLowerCase() !== (statusCore + '!').toLowerCase();
         const engineBadge = report.gradedByAi
           ? '🤖 ' + escapeHtml(report.engineLabel || 'AI Suy luận')
-          : '⚡ ' + escapeHtml(report.engineLabel || 'Phân tích SVO');
+          : '⚡ ' + escapeHtml(report.engineLabel || 'Kiểm tra cục bộ');
+        const cardToneClass = report.unverified ? 'feedback-warn' : (report.isCorrect ? 'feedback-ok' : 'feedback-err');
 
         const slot = document.getElementById('quiz-feedback-slot');
         slot.innerHTML =
-          '<div class="ai-grade-card ' + (report.isCorrect ? 'feedback-ok' : 'feedback-err') + '">' +
+          '<div class="ai-grade-card ' + cardToneClass + '">' +
           '  <div class="ai-grade-head">' +
           '    <div class="ai-grade-verdict-row">' +
-          '      <span class="ai-score-badge">' + escapeHtml(String(report.score)) + ' / 10</span>' +
+          (report.score !== null ? '      <span class="ai-score-badge">' + escapeHtml(String(report.score)) + ' / 10</span>' : '') +
           '      <strong>' + statusPrefix + (showExtraVerdict ? ' · ' + escapeHtml(cleanVerdict) : '') + '</strong>' +
           '    </div>' +
           '    <div style="display:flex;gap:6px;flex-wrap:wrap">' +
           '      <span class="hint-pill">' + engineBadge + '</span>' +
-          '      <span class="hint-pill">' + (report.svoValid ? '✓ SVO' : '✕ SVO') + '</span>' +
+          (!report.unverified ? '      <span class="hint-pill">' + (report.svoValid ? '✓ SVO' : '✕ SVO') + '</span>' : '') +
           '      <span class="hint-pill">' + (report.usedTargetWord ? '✓ Từ khóa' : '✕ Từ khóa') + '</span>' +
           '    </div>' +
           '  </div>' +
           (report.aiReasoning
-            ? '<div class="ai-grade-row"><strong>Suy luận:</strong> ' + escapeHtml(report.aiReasoning) + '</div>'
+            ? '<div class="ai-grade-row"><strong>' + (report.gradedByAi ? 'Suy luận:' : 'Thông báo:') + '</strong> ' + escapeHtml(report.aiReasoning) + '</div>'
             : '') +
-          (report.svoBreakdown
+          (report.svoBreakdown && !report.unverified
             ? '<div class="ai-grade-row"><strong>SVO:</strong> ' + escapeHtml(report.svoBreakdown) + '</div>'
             : '') +
           (showGrammarExtra
@@ -2337,9 +2388,10 @@
           sourcesHtml +
           '  <div class="form-actions-row">' +
           (!report.gradedByAi
-            ? '<button type="button" class="btn btn-ghost btn-sm" id="btn-ai-open-settings">⚙️ Nhập Gemini Key (chấm sâu hơn)</button>'
+            ? '<button type="button" class="btn btn-ghost btn-sm" id="btn-ai-open-settings">⚙️ Nhập Gemini Key</button>' +
+              '<button type="button" class="btn ' + (report.unverified ? 'btn-primary' : 'btn-secondary') + ' btn-sm" id="btn-ai-retry-grade">🔄 Thử chấm lại bằng AI</button>'
             : '') +
-          '    <button type="button" class="btn btn-primary btn-sm" id="btn-quiz-next">Câu tiếp theo →</button>' +
+          '    <button type="button" class="btn ' + (report.unverified ? 'btn-secondary' : 'btn-primary') + ' btn-sm" id="btn-quiz-next">Câu tiếp theo →</button>' +
           '  </div>' +
           '</div>';
 
@@ -2363,6 +2415,8 @@
             report.upgradeVi
           );
         }
+        const retryAiBtn = document.getElementById('btn-ai-retry-grade');
+        if (retryAiBtn) retryAiBtn.addEventListener('click', runGradeFlow);
         const openSetBtn = document.getElementById('btn-ai-open-settings');
         if (openSetBtn) {
           openSetBtn.addEventListener('click', () => {
@@ -2375,6 +2429,17 @@
           s.index++;
           renderAiCoachQuestion();
         });
+      };
+
+      document.getElementById('ai-answer-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (s.aiBusy) return;
+        if (s.answeredCurrent && !committedLocalResult) {
+          s.index++;
+          renderAiCoachQuestion();
+          return;
+        }
+        await runGradeFlow();
       });
     } catch (fatalErr) {
       s.aiBusy = false;

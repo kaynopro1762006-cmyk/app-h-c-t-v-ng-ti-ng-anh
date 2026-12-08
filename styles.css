@@ -2296,6 +2296,11 @@ button, input, select, textarea {
   font-style: normal;
 }
 
+.feedback-warn {
+  background: color-mix(in srgb, var(--amber-soft) 55%, var(--surface-2));
+  border: 1px solid color-mix(in srgb, var(--amber) 45%, var(--border));
+}
+
 /* ==================== 12 TENSES & IRREGULAR VERBS MODE ==================== */
 .grammar-question-text {
   font-family: 'Plus Jakarta Sans', sans-serif;
