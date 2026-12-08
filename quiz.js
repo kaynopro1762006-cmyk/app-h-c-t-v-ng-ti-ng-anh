@@ -1206,12 +1206,39 @@
     return 'S (I / My family / People) + V (động từ) + O (... ' + w + ' ...)';
   }
 
+  function classifyWordRole(word) {
+    const w = String(word.word || '').trim().toLowerCase();
+    const pos = String(word.pos || '').trim().toLowerCase();
+
+    if (/^(?:a lot of|lots of|plenty of|a great deal of|much)$/.test(w)) return 'quant_uncount';
+    if (/^(?:a few|many|several|a number of|dozens of|hundreds of)$/.test(w)) return 'quant_plural';
+    if (/^(?:a little|some|enough|any|most of)$/.test(w)) return 'quant_small';
+
+    if (pos === 'prep' || pos === 'conj' || pos === 'adv') return 'function_phrase';
+    if (
+      /^(?:because of|instead of|in spite of|despite|in front of|next to|due to|thanks to|such as|as well as|even though|as soon as|in order to|however|although|though|therefore|moreover|furthermore|nevertheless|otherwise|meanwhile|actually|usually|often|always|never|sometimes|rarely|already|yet|still|used to|no longer|on time|in time|at least|at first|at last|by chance|for example|for instance|in fact|in general|of course|all of a sudden|no matter|even if|so that)$/.test(w) ||
+      /^(?:in|on|at|by|for|of|to|with|without|from|about|after|before|during|until|since|because|instead|as|even|too|very|so|more|most|less|not|no)\s+/.test(w)
+    ) {
+      return 'function_phrase';
+    }
+
+    if (
+      pos === 'v' ||
+      /^(?:give|take|look|wake|get|hang|find|put|turn|run|carry|work|check|set|pick|make|come|keep|show|break|calm|go|eat|grow|bring|cut|fill|hand|hold|join|pass|pay|point|pull|push|save|send|sit|stand|stay|talk|think|try|use|wait|walk|watch|write)\s+(?:up|down|out|in|on|off|over|away|back|after|for|into|along|through|around|care|part|place)\b/.test(w)
+    ) {
+      return 'verb';
+    }
+
+    if (pos === 'adj') return 'adj';
+    return 'noun';
+  }
+
   function buildOfflineRandomQuestion(word, actualType) {
     const w = word.word;
     const m = word.meaning;
-    const pos = word.pos || '';
     const ex = word.example || '';
     const svoFrame = buildOfflineSvoFrame(word);
+    const role = classifyWordRole(word);
 
     if (actualType === 'context_fill' && ex) {
       const escaped = w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -1233,23 +1260,47 @@
 
     if (actualType === 'svo_qa') {
       let templates;
-      if (pos === 'v') {
+      if (role === 'quant_uncount') {
         templates = [
-          'When do you usually ' + w + ' in your daily life?',
-          'Why do people ' + w + ' today?',
-          'How does "' + w + '" help you or your family?'
+          'What do you spend ' + w + ' time doing on weekends?',
+          'What do you have ' + w + ' at home?',
+          'What takes ' + w + ' effort in your daily life?'
         ];
-      } else if (pos === 'adj') {
+      } else if (role === 'quant_plural') {
         templates = [
-          'What makes a person or place "' + w + '"?',
-          'When do you feel "' + w + '"?',
-          'Why is being "' + w + '" important in life?'
+          'What are ' + w + ' things you use every day?',
+          'What are ' + w + ' places you want to visit?'
+        ];
+      } else if (role === 'quant_small') {
+        templates = [
+          'What do you do when you have ' + w + ' free time?',
+          'What do you usually eat when you have ' + w + ' time for breakfast?'
+        ];
+      } else if (role === 'function_phrase') {
+        templates = [
+          'What do you usually do on a free weekend?',
+          'What is a hobby you enjoy with friends or family?',
+          'Tell me about a typical day in your life.',
+          'What is something you changed recently in your routine?',
+          'What do you like most about your hometown or daily life?'
+        ];
+      } else if (role === 'verb') {
+        templates = [
+          'When do you usually ' + w + '?',
+          'How often do you ' + w + ' during the week?',
+          'Do you like to ' + w + '? Why?'
+        ];
+      } else if (role === 'adj') {
+        templates = [
+          'When do you feel ' + w + '?',
+          'What is something or someone you find ' + w + '?',
+          'Do you like things that are ' + w + '? Why?'
         ];
       } else {
         templates = [
-          'Why do people care about "' + w + '" today?',
-          'How is "' + w + '" connected to your daily life?',
-          'What role does "' + w + '" play in your family or community?'
+          'Tell me one thing about ' + w + ' in your life.',
+          'What do you like or dislike about ' + w + '?',
+          'Share a short experience with ' + w + '.'
         ];
       }
       return {
@@ -1259,7 +1310,7 @@
         promptVi: '',
         svoFrame,
         hint: ex ? ('Ví dụ: ' + ex) : ('Khung SVO: ' + svoFrame),
-        sampleAnswer: ex || ('I often value ' + w + ' in my daily life.'),
+        sampleAnswer: ex || ('I often use ' + w + ' in my daily life.'),
         generatedByAi: false
       };
     }
@@ -1272,17 +1323,17 @@
         promptVi: 'Viết 1 câu tiếng Anh về "' + m + '" (dùng từ "' + w + '").',
         svoFrame,
         hint: ex ? ('Ví dụ: ' + ex) : ('Khung SVO: ' + svoFrame),
-        sampleAnswer: ex || ('People value ' + w + ' in everyday life.'),
+        sampleAnswer: ex || '',
         generatedByAi: false
       };
     }
 
-    const topics = ['daily life', 'your family or friends', 'school or work', 'your own experience'];
+    const topics = ['your weekend', 'your family or friends', 'school or work', 'your daily routine'];
     const topic = topics[Math.floor(Math.random() * topics.length)];
     return {
       actualType: 'sentence',
       typeLabel: 'Đặt câu',
-      promptEn: 'Make a sentence about ' + topic + ' using "' + w + '".',
+      promptEn: 'Write a simple sentence about ' + topic + ' using "' + w + '".',
       promptVi: '',
       svoFrame,
       hint: ex ? ('Ví dụ: ' + ex) : ('Khung SVO: ' + svoFrame),
@@ -1296,47 +1347,40 @@
       return buildOfflineRandomQuestion(word, actualType);
     }
 
-    const extraVocab = (relatedWords || [])
-      .filter((x) => x.id !== word.id)
-      .slice(0, 3)
-      .map((x) => x.word)
-      .join(', ');
-
     const typeInstruction = {
       svo_qa:
-        'Write ONLY ONE short, natural, conversational English question (max 15 words) directly related to the target word. Do NOT add instructions like "Give your answer in 1-2 sentences" or "Use SVO". Put ONLY that question in "promptEn" and set "promptVi" to "".',
+        'Ask ONE short, simple, friendly everyday English question (6–13 words, like a casual chat or IELTS Speaking Part 1) where the learner naturally answers using the target word/phrase. ' +
+        'STRICT: NEVER ask robotic meta-questions like "How is \'X\' connected to your daily life?", "Why do people care about \'X\'?", or put quotes around grammar phrases like "a lot of" / "however". ' +
+        'Examples: target "a lot of" -> "What do you spend a lot of time doing on weekends?"; target "upbringing" -> "What is one good lesson from your upbringing?"; target "give up" -> "What bad habit would you like to give up?"; target "crowded" -> "Do you enjoy crowded places? Why?". ' +
+        'Put ONLY that question in "promptEn" and set "promptVi" to "".',
       sentence:
-        'Write ONLY ONE short English prompt (max 14 words) asking to write a sentence with the target word in a concrete everyday topic. Put it in "promptEn" and set "promptVi" to "".',
+        'Write ONE short, clear everyday English prompt (6–12 words) asking to write a sentence using the target word about a concrete familiar topic (food, family, weekend, work, hobbies). Put it in "promptEn" and set "promptVi" to "".',
       translate:
-        'Write ONLY ONE short, natural Vietnamese sentence (max 18 words) whose English translation naturally uses the target word. Put ONLY that Vietnamese sentence in "promptVi" and set "promptEn" to "".',
+        'Write ONE short, natural everyday Vietnamese sentence (max 15 words) whose English translation naturally uses the target word. Put ONLY that Vietnamese sentence in "promptVi" and set "promptEn" to "".',
       context_fill:
-        'Write ONLY ONE natural English sentence with one blank "_______" where the target word (or its inflected form) fits. Put ONLY that sentence in "promptEn" and set "promptVi" to "".'
+        'Write ONE simple, natural everyday English sentence with a single blank "_______" where the target word (or its inflected form) fits. Put ONLY that sentence in "promptEn" and set "promptVi" to "".'
     }[actualType] || '';
 
     const prompt =
-      'You are an English tutor creating ONE ultra-concise practice question for a Vietnamese learner.\n' +
-      'Target vocabulary: "' + word.word + '" (' + (word.pos || 'word') + ') — meaning: "' + word.meaning + '"\n' +
-      (extraVocab ? 'Deck context words: ' + extraVocab + '\n' : '') +
-      'Level: ' + level + '\n' +
+      'Create ONE simple, natural everyday English practice question for a Vietnamese learner.\n' +
+      'Target: "' + word.word + '" (' + (word.pos || 'word/phrase') + ') = "' + word.meaning + '"\n' +
+      'Level: ' + level + ' (use plain, easy-to-understand everyday words)\n' +
       'Task (' + actualType + '): ' + typeInstruction + '\n' +
       'Seed: ' + Math.floor(Math.random() * 100000) + '\n' +
-      'Return ONLY a valid raw JSON object (no markdown fences) with exact keys:\n' +
-      '{\n' +
-      '  "promptEn": "Short clean English question ONLY (empty string if translate)",\n' +
-      '  "promptVi": "Short Vietnamese sentence ONLY if translate, otherwise empty string",\n' +
-      '  "svoFrame": "Short SVO scaffold hint for optional Hint button",\n' +
-      '  "hint": "1 short Vietnamese tip for the optional Hint button",\n' +
-      '  "sampleAnswer": "One clean natural English model answer"\n' +
-      '}';
+      'Return ONLY raw valid JSON (no markdown fences):\n' +
+      '{"promptEn":"","promptVi":"","hint":"1 short Vietnamese tip","sampleAnswer":"1 short natural English answer"}';
 
     try {
       const data = await global.VocabExtractor.callAiTextJson(prompt, {
-        temperature: 0.8,
-        timeoutMs: hasAiKeyConfigured() ? 15000 : 8500
+        temperature: 0.75,
+        timeoutMs: hasAiKeyConfigured() ? 10000 : 5000
       });
       const cleanEn = actualType === 'translate' ? '' : stripVerbosePromptSuffix(data.promptEn || '');
       const cleanVi = actualType === 'translate' ? String(data.promptVi || '').trim() : '';
-      if (!cleanEn && !cleanVi) {
+      const looksRobotic =
+        cleanEn &&
+        /(?:connected to your daily life|appear in your daily life|care about "|role does ")/i.test(cleanEn);
+      if ((!cleanEn && !cleanVi) || looksRobotic) {
         return buildOfflineRandomQuestion(word, actualType);
       }
       return {
@@ -1344,7 +1388,7 @@
         typeLabel: actualType === 'translate' ? 'Dịch Việt → Anh' : actualType === 'context_fill' ? 'Điền từ' : 'Hỏi đáp SVO',
         promptEn: cleanEn,
         promptVi: cleanVi,
-        svoFrame: String(data.svoFrame || buildOfflineSvoFrame(word)),
+        svoFrame: buildOfflineSvoFrame(word),
         hint: String(data.hint || ('Khung SVO: ' + buildOfflineSvoFrame(word))),
         sampleAnswer: String(data.sampleAnswer || word.example || ''),
         generatedByAi: true
@@ -1841,20 +1885,31 @@
   }
 
   async function evaluateAnswerWithAI(question, word, userAnswer, level, useWebSearch) {
-    const webEvidence =
+    // Run web dictionary lookup in parallel so it NEVER delays AI grading
+    const evidencePromise =
       global.VocabExtractor && global.VocabExtractor.fetchWebWordEvidence
-        ? await global.VocabExtractor.fetchWebWordEvidence(word.word)
-        : { summary: '', sources: [] };
+        ? global.VocabExtractor.fetchWebWordEvidence(word.word).catch(() => ({ summary: '', sources: [] }))
+        : Promise.resolve({ summary: '', sources: [] });
+
+    const getEvidenceQuick = async () => {
+      try {
+        return await Promise.race([
+          evidencePromise,
+          new Promise((resolve) => setTimeout(() => resolve({ summary: '', sources: [] }), 450))
+        ]);
+      } catch (_) {
+        return { summary: '', sources: [] };
+      }
+    };
 
     if (!global.VocabExtractor || !global.VocabExtractor.callAiTextJsonDetailed) {
-      return evaluateAnswerOffline(question, word, userAnswer, webEvidence);
+      return evaluateAnswerOffline(question, word, userAnswer, await getEvidenceQuick());
     }
 
     const questionText = question.promptEn || question.promptVi || '';
     const prompt =
       'You are a strict, accurate English teacher grading a Vietnamese learner\'s answer.\n' +
       'Target keyword: "' + word.word + '" (' + (word.pos || 'word') + ') — meaning: "' + word.meaning + '"\n' +
-      (webEvidence.summary ? 'Dictionary usage: ' + webEvidence.summary + '\n' : '') +
       'Question (' + question.actualType + ', level ' + level + '): ' + questionText + '\n' +
       'Learner answer: "' + userAnswer + '"\n\n' +
       'Reason carefully and honestly to decide if the learner\'s answer is RIGHT or WRONG:\n' +
@@ -1882,13 +1937,14 @@
         temperature: 0.15,
         useWebSearch: Boolean(useWebSearch),
         useThinking: true,
-        timeoutMs: hasAiKeyConfigured() ? 22000 : 10000
+        timeoutMs: hasAiKeyConfigured() ? 16000 : 9500
       });
       const res = detailed.data || {};
       if (typeof res !== 'object' || Array.isArray(res) || (typeof res.score === 'undefined' && typeof res.isCorrect !== 'boolean' && !res.aiReasoning)) {
         throw new Error('AI response missing grading fields');
       }
       const scoreNum = Math.max(0, Math.min(10, Number(res.score) || 0));
+      const webEvidence = await getEvidenceQuick();
 
       const combinedSources = [];
       const seenUri = new Set();
@@ -1919,8 +1975,34 @@
         gradedByAi: true
       };
     } catch (_) {
-      return evaluateAnswerOffline(question, word, userAnswer, webEvidence);
+      return evaluateAnswerOffline(question, word, userAnswer, await getEvidenceQuick());
     }
+  }
+
+  function prefetchNextAiQuestion(session, nextIdx) {
+    if (!session || session.mode !== 'ai_coach' || nextIdx >= session.words.length) return;
+    if (!session.aiQuestionCache) session.aiQuestionCache = new Map();
+    const nextWord = session.words[nextIdx];
+    const reqType = session.aiQuestionType || 'svo_qa';
+    const level = session.aiLevel || 'B1-B2';
+    const key = nextWord.id + '|' + reqType + '|' + level;
+    if (session.aiQuestionCache.has(key)) return;
+
+    const actualType = pickAiQuestionType(reqType, session.lastAiActualType);
+    const entry = { done: false, value: null, promise: null };
+    entry.promise = generateAiCoachQuestion(nextWord, actualType, level, session.words)
+      .then((q) => {
+        entry.done = true;
+        entry.value = q;
+        return q;
+      })
+      .catch(() => {
+        const fb = buildOfflineRandomQuestion(nextWord, actualType);
+        entry.done = true;
+        entry.value = fb;
+        return fb;
+      });
+    session.aiQuestionCache.set(key, entry);
   }
 
   async function renderAiCoachQuestion(forceRegenerate) {
@@ -1932,7 +2014,14 @@
       const word = s.words[s.index];
       const reqType = s.aiQuestionType || 'svo_qa';
       const level = s.aiLevel || 'B1-B2';
-      const actualType = pickAiQuestionType(reqType, forceRegenerate ? '' : s.lastAiActualType);
+      if (!s.aiQuestionCache) s.aiQuestionCache = new Map();
+      const cacheKey = word.id + '|' + reqType + '|' + level;
+      if (forceRegenerate) s.aiQuestionCache.delete(cacheKey);
+      const cached = !forceRegenerate ? s.aiQuestionCache.get(cacheKey) : null;
+
+      const actualType = cached && cached.value
+        ? cached.value.actualType
+        : pickAiQuestionType(reqType, forceRegenerate ? '' : s.lastAiActualType);
       s.lastAiActualType = actualType;
       s.answeredCurrent = false;
       s.aiBusy = true;
@@ -1963,23 +2052,36 @@
         '    <button type="button" class="mini-btn" id="btn-ai-speak-word" title="Nghe phát âm từ khóa">🔊</button>' +
         '  </div>';
 
-      s.dom.bodyEl.innerHTML =
-        '<div class="quiz-prompt-card">' +
-        renderToolbarHtml(true) +
-        '  <div class="ai-question-box ai-question-minimal">' +
-        keywordMiniHtml +
-        '    <div class="ai-loading-box" style="padding:14px 0">' +
-        '      <div class="ai-spinner"></div>' +
-        '      <span>Đang tạo câu hỏi...</span>' +
-        '    </div>' +
-        '  </div>' +
-        '</div>';
+      let question;
+      if (cached && cached.done && cached.value) {
+        // Instant 0ms load from background prefetch!
+        question = cached.value;
+      } else {
+        s.dom.bodyEl.innerHTML =
+          '<div class="quiz-prompt-card">' +
+          renderToolbarHtml(true) +
+          '  <div class="ai-question-box ai-question-minimal">' +
+          keywordMiniHtml +
+          '    <div class="ai-loading-box" style="padding:14px 0">' +
+          '      <div class="ai-spinner"></div>' +
+          '      <span>Đang tạo câu hỏi...</span>' +
+          '    </div>' +
+          '  </div>' +
+          '</div>';
 
-      const question = await generateAiCoachQuestion(word, actualType, level, s.words);
+        question = cached && cached.promise
+          ? await cached.promise
+          : await generateAiCoachQuestion(word, actualType, level, s.words);
+      }
+
       if (!activeSession || activeSession !== s || s.words[s.index] !== word) return;
 
       s.currentAiQuestion = question;
+      s.lastAiActualType = question.actualType || actualType;
       s.aiBusy = false;
+
+      // Immediately prefetch the NEXT question silently while user answers this one!
+      prefetchNextAiQuestion(s, s.index + 1);
 
       const mainQuestionText = question.promptEn || question.promptVi || ('Write a sentence using "' + word.word + '".');
       const canSpeakQuestion = Boolean(question.promptEn);

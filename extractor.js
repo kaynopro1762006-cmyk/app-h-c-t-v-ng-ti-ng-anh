@@ -805,116 +805,144 @@
   }
 
   async function callFreePublicAiJson(prompt, temperature, preferSearch, timeoutMs) {
-    const perTryTimeout = Number(timeoutMs) || 10000;
-    const attempts = [
-      { url: 'https://text.pollinations.ai/openai', model: 'openai', label: 'AI Miễn phí' },
-      { url: 'https://gen.pollinations.ai/v1/chat/completions', model: 'openai', label: 'AI Miễn phí' },
-      { url: 'https://text.pollinations.ai/openai', model: 'mistral', label: 'AI Miễn phí' }
-    ];
-    let lastErr = null;
+    const raceTimeout = Number(timeoutMs) || 8500;
+    const tempVal = typeof temperature === 'number' ? temperature : 0.3;
+    const seedVal = Math.floor(Math.random() * 100000);
+    const sysMsg = 'You are an expert English language teacher. Reply ONLY with raw valid JSON (no markdown fences, no extra prose).';
 
-    for (let i = 0; i < attempts.length; i++) {
-      const att = attempts[i];
-      try {
-        const resp = await fetchWithTimeout(
-          att.url,
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              model: att.model,
-              temperature: typeof temperature === 'number' ? temperature : 0.3,
-              seed: Math.floor(Math.random() * 100000),
-              private: true,
-              messages: [
-                {
-                  role: 'system',
-                  content: 'You are an expert English language teacher and examiner. Reply ONLY with raw valid JSON (no markdown fences, no extra prose).'
-                },
-                { role: 'user', content: prompt }
-              ]
-            })
-          },
-          perTryTimeout
-        );
-        if (!resp.ok) {
-          lastErr = new Error('Free AI HTTP ' + resp.status);
-          continue;
+    const endpoints = [
+      {
+        url: 'https://text.pollinations.ai/openai',
+        label: 'AI Miễn phí',
+        body: {
+          model: 'openai',
+          temperature: tempVal,
+          seed: seedVal,
+          private: true,
+          messages: [
+            { role: 'system', content: sysMsg },
+            { role: 'user', content: prompt }
+          ]
         }
+      },
+      {
+        url: 'https://text.pollinations.ai/',
+        label: 'AI Miễn phí',
+        body: {
+          model: 'openai',
+          private: true,
+          messages: [
+            { role: 'system', content: 'Return ONLY valid raw JSON.' },
+            { role: 'user', content: prompt }
+          ]
+        }
+      },
+      {
+        url: 'https://text.pollinations.ai/openai',
+        label: 'AI Miễn phí',
+        body: {
+          model: 'mistral',
+          temperature: tempVal,
+          seed: seedVal + 7,
+          private: true,
+          messages: [
+            { role: 'system', content: sysMsg },
+            { role: 'user', content: prompt }
+          ]
+        }
+      }
+    ];
+
+    const controllers = endpoints.map(() => (typeof AbortController !== 'undefined' ? new AbortController() : null));
+    const abortOthers = (winnerIdx) => {
+      controllers.forEach((ctrl, idx) => {
+        if (idx !== winnerIdx && ctrl) {
+          try { ctrl.abort(); } catch (_) {}
+        }
+      });
+    };
+
+    const runAttempt = async (ep, idx) => {
+      const ctrl = controllers[idx];
+      const timer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (_) {} }, raceTimeout) : null;
+      try {
+        const opts = {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(ep.body)
+        };
+        if (ctrl) opts.signal = ctrl.signal;
+        const resp = await fetch(ep.url, opts);
+        if (!resp.ok) throw new Error('Free AI HTTP ' + resp.status);
         const rawBody = await resp.text();
         let content = rawBody;
         try {
           const parsedWrap = JSON.parse(rawBody);
           if (parsedWrap && parsedWrap.error) {
-            lastErr = new Error(typeof parsedWrap.error === 'string' ? parsedWrap.error : (parsedWrap.error.message || 'Free AI error'));
-            continue;
+            throw new Error(typeof parsedWrap.error === 'string' ? parsedWrap.error : (parsedWrap.error.message || 'Free AI error'));
           }
           if (parsedWrap && parsedWrap.choices && parsedWrap.choices[0] && parsedWrap.choices[0].message) {
             content = parsedWrap.choices[0].message.content || '';
           } else if (parsedWrap && typeof parsedWrap === 'object') {
             return {
-              data: parsedWrap,
-              webSearchUsed: false,
-              thinkingUsed: true,
-              engineLabel: att.label,
-              webSearchQueries: [],
-              webSources: []
+              idx,
+              result: {
+                data: parsedWrap,
+                webSearchUsed: false,
+                thinkingUsed: true,
+                engineLabel: ep.label,
+                webSearchQueries: [],
+                webSources: []
+              }
             };
           }
-        } catch (_) {}
+        } catch (wrapErr) {
+          if (wrapErr && /Free AI error/.test(wrapErr.message || '')) throw wrapErr;
+        }
 
         const jsonVal = parseAiJsonValue(content);
         if (!jsonVal || (typeof jsonVal === 'object' && !Array.isArray(jsonVal) && jsonVal.error)) {
-          lastErr = new Error('Free AI returned invalid payload');
-          continue;
+          throw new Error('Free AI returned invalid payload');
         }
         return {
-          data: jsonVal,
-          webSearchUsed: false,
-          thinkingUsed: true,
-          engineLabel: att.label,
-          webSearchQueries: [],
-          webSources: []
+          idx,
+          result: {
+            data: jsonVal,
+            webSearchUsed: false,
+            thinkingUsed: true,
+            engineLabel: ep.label,
+            webSearchQueries: [],
+            webSources: []
+          }
         };
-      } catch (err) {
-        lastErr = err;
+      } finally {
+        if (timer) clearTimeout(timer);
       }
-    }
+    };
 
-    // Secondary lightweight POST endpoint on Pollinations
-    try {
-      const resp2 = await fetchWithTimeout(
-        'https://text.pollinations.ai/',
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            model: 'openai',
-            private: true,
-            messages: [
-              { role: 'system', content: 'Return ONLY valid raw JSON.' },
-              { role: 'user', content: prompt }
-            ]
+    // Race all fast endpoints in parallel: first valid JSON response wins immediately!
+    return new Promise((resolve, reject) => {
+      let settled = false;
+      let remaining = endpoints.length;
+      let lastErr = null;
+
+      endpoints.forEach((ep, idx) => {
+        runAttempt(ep, idx)
+          .then((win) => {
+            if (settled) return;
+            settled = true;
+            abortOthers(win.idx);
+            resolve(win.result);
           })
-        },
-        perTryTimeout
-      );
-      if (resp2.ok) {
-        const txt = await resp2.text();
-        return {
-          data: parseAiJsonValue(txt),
-          webSearchUsed: false,
-          thinkingUsed: true,
-          engineLabel: 'AI Miễn phí',
-          webSearchQueries: [],
-          webSources: []
-        };
-      }
-    } catch (err2) {
-      lastErr = err2;
-    }
-
-    throw lastErr || new Error('Không kết nối được AI miễn phí lúc này.');
+          .catch((err) => {
+            lastErr = err;
+            remaining -= 1;
+            if (!settled && remaining <= 0) {
+              reject(lastErr || new Error('Không kết nối được AI miễn phí lúc này.'));
+            }
+          });
+      });
+    });
   }
 
   async function callAiTextJsonDetailed(prompt, opts) {
@@ -946,7 +974,7 @@
             genConfig.responseMimeType = 'application/json';
           }
           if (withThinking) {
-            genConfig.thinkingConfig = { thinkingBudget: 1024 };
+            genConfig.thinkingConfig = { thinkingBudget: 512 };
           }
           const payload = {
             contents: [{ role: 'user', parts: [{ text: prompt }] }],
