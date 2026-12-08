@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261208b" />
+  <link rel="stylesheet" href="styles.css?v=20261208c" />
 </head>
 <body>
   <div class="app-shell">
@@ -433,7 +433,7 @@ serendipity"></textarea>
             </div>
           </section>
 
-          <!-- 8 Quiz Modes Grid (Symmetrical 4x2 on desktop) -->
+          <!-- 9 Quiz Modes Grid (Symmetrical 3x3 on desktop) -->
           <div id="quiz-modes-grid" class="quiz-modes-grid">
             <button type="button" class="mode-card mode-card-ai" data-mode="ai_coach">
               <div class="mode-icon mode-teal">
@@ -446,15 +446,26 @@ serendipity"></textarea>
               <span class="mode-tag mode-tag-teal">🤖 AI + Web Search</span>
             </button>
 
-            <button type="button" class="mode-card mode-card-grammar" data-mode="grammar">
+            <button type="button" class="mode-card mode-card-grammar" data-mode="grammar_tenses">
               <div class="mode-icon mode-orange">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
               </div>
               <div class="mode-body">
-                <h3>12 Thì &amp; Bất quy tắc</h3>
-                <p>Trắc nghiệm chọn đáp án A/B/C/D cho 12 thì tiếng Anh và động từ bất quy tắc V1–V2–V3.</p>
+                <h3>12 Thì Tiếng Anh</h3>
+                <p>Trắc nghiệm chọn đáp án A/B/C/D riêng cho 12 thì (Hiện tại, Quá khứ, Tương lai hoặc từng thì).</p>
               </div>
-              <span class="mode-tag mode-tag-orange">📚 Ngữ pháp + V1–V3</span>
+              <span class="mode-tag mode-tag-orange">⏱️ 12 Thì Ngữ pháp</span>
+            </button>
+
+            <button type="button" class="mode-card mode-card-irregular" data-mode="grammar_irregular">
+              <div class="mode-icon mode-purple">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              </div>
+              <div class="mode-body">
+                <h3>Động từ Bất quy tắc</h3>
+                <p>Trắc nghiệm chọn đúng cột V1 – V2 – V3 và chia động từ bất quy tắc, kèm bảng tra 82 động từ.</p>
+              </div>
+              <span class="mode-tag mode-tag-purple">⚡ Cột V1–V2–V3</span>
             </button>
 
             <button type="button" class="mode-card" data-mode="mc">
@@ -962,12 +973,12 @@ create policy "own_profile" on public.openvocab_profiles
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
   <!-- Scripts (versioned query string prevents stale GitHub Pages / browser cache) -->
-  <script src="storage.js?v=20261208b"></script>
-  <script src="auth.js?v=20261208b"></script>
-  <script src="dictionary_data.js?v=20261208b"></script>
-  <script src="grammar_data.js?v=20261208b"></script>
-  <script src="extractor.js?v=20261208b"></script>
-  <script src="quiz.js?v=20261208b"></script>
-  <script src="app.js?v=20261208b"></script>
+  <script src="storage.js?v=20261208c"></script>
+  <script src="auth.js?v=20261208c"></script>
+  <script src="dictionary_data.js?v=20261208c"></script>
+  <script src="grammar_data.js?v=20261208c"></script>
+  <script src="extractor.js?v=20261208c"></script>
+  <script src="quiz.js?v=20261208c"></script>
+  <script src="app.js?v=20261208c"></script>
 </body>
 </html>

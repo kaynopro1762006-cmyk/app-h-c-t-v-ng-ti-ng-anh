@@ -722,174 +722,222 @@
     return out;
   }
 
-  function buildDynamicIrregularFormQuestions(count) {
-    const pairs = [];
-    IRREGULAR_VERBS.forEach((v) => {
-      pairs.push({ v, askType: 0 });
-      pairs.push({ v, askType: 1 });
-      pairs.push({ v, askType: 2 });
-    });
-    const picked = shuffle(pairs).slice(0, Math.min(count, pairs.length));
+  function buildSingleIrregularQuestion(v, askType) {
+    const [v1, v2, v3, meaning, fakeReg] = v;
+    const fakeEn = v1.endsWith('e') ? (v1 + 'n') : (v1 + 'en');
+    const safeFakeEn = (fakeEn === v3 || fakeEn === v2) ? (v1 + 'ing') : fakeEn;
 
-    return picked.map(({ v, askType }) => {
-      const [v1, v2, v3, meaning, fakeReg] = v;
-
-      if (askType === 0) {
-        const opts = pickVerbDistractors(v2, [fakeReg, v3 !== v2 ? v3 : v1 + 'ed', v1 + 's', v1]);
-        return shuffleQuestionOptions({
-          tenseId: 'past_simple',
-          group: 'irregular',
-          badge: 'Bất quy tắc (V2)',
-          verbInfo: v1 + ' – ' + v2 + ' – ' + v3 + ' (' + meaning + ')',
-          prompt: 'Dạng Quá khứ đơn (cột V2) của động từ "' + v1 + '" (' + meaning + ') là gì?',
-          options: opts,
-          correctIndex: 0,
-          explanation: 'Bảng động từ bất quy tắc: ' + v1 + ' (V1) → ' + v2 + ' (V2) → ' + v3 + ' (V3) — nghĩa: "' + meaning + '".'
-        });
-      }
-
-      if (askType === 1) {
-        const opts = pickVerbDistractors(v3, [v2 !== v3 ? v2 : fakeReg, fakeReg, v1 + 'en', v1]);
-        return shuffleQuestionOptions({
-          tenseId: 'present_perfect',
-          group: 'irregular',
-          badge: 'Bất quy tắc (V3)',
-          verbInfo: v1 + ' – ' + v2 + ' – ' + v3 + ' (' + meaning + ')',
-          prompt: 'Dạng Quá khứ phân từ (cột V3 — dùng cho thì Hoàn thành) của "' + v1 + '" (' + meaning + ') là gì?',
-          options: opts,
-          correctIndex: 0,
-          explanation: 'Bảng động từ bất quy tắc: ' + v1 + ' (V1) → ' + v2 + ' (V2) → ' + v3 + ' (V3) — dùng sau have/has/had trong các thì hoàn thành.'
-        });
-      }
-
-      const usePerfect = Math.random() >= 0.5;
-      if (usePerfect) {
-        const correct = 'has ' + v3;
-        const opts = pickVerbDistractors(correct, [
-          'has ' + fakeReg,
-          v2 !== v3 ? ('has ' + v2) : ('have ' + v3),
-          'is ' + v2,
-          'did ' + v3
-        ]);
-        return shuffleQuestionOptions({
-          tenseId: 'present_perfect',
-          group: 'irregular',
-          badge: 'Hiện tại hoàn thành + Bất quy tắc',
-          verbInfo: v1 + ' – ' + v2 + ' – ' + v3 + ' (' + meaning + ')',
-          prompt: 'Hoàn thành câu (Hiện tại hoàn thành): She _______ (' + v1 + ') this already.',
-          options: opts,
-          correctIndex: 0,
-          explanation: 'Hiện tại hoàn thành với "She" + "already": has + V3. Dạng V3 của "' + v1 + '" là "' + v3 + '" → "' + correct + '".'
-        });
-      }
-
-      const opts = pickVerbDistractors(v2, [fakeReg, v3 !== v2 ? v3 : v1 + 'ing', 'has ' + v3, v1 + 's']);
+    if (askType === 0) {
+      const opts = pickVerbDistractors(v2, [fakeReg, v3 !== v2 ? v3 : (v1 + 'ing'), v1 + 's', v1]);
       return shuffleQuestionOptions({
         tenseId: 'past_simple',
         group: 'irregular',
-        badge: 'Quá khứ đơn + Bất quy tắc',
+        badge: 'Bất quy tắc • Cột V2',
         verbInfo: v1 + ' – ' + v2 + ' – ' + v3 + ' (' + meaning + ')',
-        prompt: 'Hoàn thành câu (Quá khứ đơn): Yesterday, he _______ (' + v1 + ') very well.',
+        prompt: 'Dạng Quá khứ đơn (cột V2) của động từ "' + v1 + '" (' + meaning + ') là gì?',
         options: opts,
         correctIndex: 0,
-        explanation: 'Quá khứ đơn ("Yesterday") dùng cột V2. Bảng bất quy tắc: ' + v1 + ' – ' + v2 + ' – ' + v3 + ' → đáp án đúng là "' + v2 + '".'
+        explanation: 'Bảng động từ bất quy tắc: ' + v1 + ' (V1) → ' + v2 + ' (V2) → ' + v3 + ' (V3) — nghĩa: "' + meaning + '".'
       });
+    }
+
+    if (askType === 1) {
+      const opts = pickVerbDistractors(v3, [v2 !== v3 ? v2 : fakeReg, fakeReg, safeFakeEn, v1]);
+      return shuffleQuestionOptions({
+        tenseId: 'present_perfect',
+        group: 'irregular',
+        badge: 'Bất quy tắc • Cột V3',
+        verbInfo: v1 + ' – ' + v2 + ' – ' + v3 + ' (' + meaning + ')',
+        prompt: 'Dạng Quá khứ phân từ (cột V3 — dùng cho thì Hoàn thành / Bị động) của "' + v1 + '" (' + meaning + ') là gì?',
+        options: opts,
+        correctIndex: 0,
+        explanation: 'Bảng động từ bất quy tắc: ' + v1 + ' (V1) → ' + v2 + ' (V2) → ' + v3 + ' (V3) — dùng sau have/has/had hoặc câu bị động.'
+      });
+    }
+
+    const usePerfect = Math.random() >= 0.5;
+    if (usePerfect) {
+      const correct = 'has ' + v3;
+      const opts = pickVerbDistractors(correct, [
+        'has ' + fakeReg,
+        v2 !== v3 ? ('has ' + v2) : ('have ' + v3),
+        'is ' + v2,
+        'did ' + v3
+      ]);
+      return shuffleQuestionOptions({
+        tenseId: 'present_perfect',
+        group: 'irregular',
+        badge: 'Điền động từ bất quy tắc (V3)',
+        verbInfo: v1 + ' – ' + v2 + ' – ' + v3 + ' (' + meaning + ')',
+        prompt: 'Chọn dạng đúng (Hiện tại hoàn thành): She _______ (' + v1 + ' — ' + meaning + ') already.',
+        options: opts,
+        correctIndex: 0,
+        explanation: 'Hiện tại hoàn thành với "She" + "already": has + V3. Dạng V3 của "' + v1 + '" là "' + v3 + '" → "' + correct + '".'
+      });
+    }
+
+    const opts = pickVerbDistractors(v2, [fakeReg, v3 !== v2 ? v3 : (v1 + 'ing'), 'has ' + v3, v1 + 's']);
+    return shuffleQuestionOptions({
+      tenseId: 'past_simple',
+      group: 'irregular',
+      badge: 'Điền động từ bất quy tắc (V2)',
+      verbInfo: v1 + ' – ' + v2 + ' – ' + v3 + ' (' + meaning + ')',
+      prompt: 'Chọn dạng đúng (Quá khứ đơn): Yesterday, he _______ (' + v1 + ' — ' + meaning + ') very well.',
+      options: opts,
+      correctIndex: 0,
+      explanation: 'Quá khứ đơn ("Yesterday") dùng cột V2. Bảng bất quy tắc: ' + v1 + ' – ' + v2 + ' – ' + v3 + ' → đáp án đúng là "' + v2 + '".'
     });
   }
 
-  function buildDynamicTenseDrills(group, needed) {
-    if (needed <= 0) return [];
+  function buildDynamicIrregularFormQuestions(count, subMode) {
+    const mode = subMode || 'irregular_all';
+    const pairs = [];
+    IRREGULAR_VERBS.forEach((v) => {
+      if (mode === 'irregular_v2') {
+        pairs.push({ v, askType: 0 });
+      } else if (mode === 'irregular_v3') {
+        pairs.push({ v, askType: 1 });
+      } else if (mode === 'irregular_context') {
+        pairs.push({ v, askType: 2 });
+      } else {
+        pairs.push({ v, askType: 0 });
+        pairs.push({ v, askType: 1 });
+        pairs.push({ v, askType: 2 });
+      }
+    });
+
+    const out = [];
+    while (out.length < count && pairs.length > 0) {
+      const batch = shuffle(pairs);
+      for (let i = 0; i < batch.length && out.length < count; i++) {
+        out.push(buildSingleIrregularQuestion(batch[i].v, batch[i].askType));
+      }
+    }
+    return out;
+  }
+
+  const DOUBLE_CONSONANT_ING = new Set(['swim', 'run', 'sit', 'cut', 'get', 'put', 'hit', 'win', 'begin', 'dig', 'set', 'shut', 'split', 'quit', 'forget']);
+
+  function toThirdPersonS(v1) {
+    if (v1 === 'have') return 'has';
+    if (v1 === 'be') return 'is';
+    if (v1 === 'go' || v1 === 'do') return v1 + 'es';
+    if (/(?:ch|sh|s|x|z|o)$/.test(v1)) return v1 + 'es';
+    if (/[^aeiou]y$/.test(v1)) return v1.slice(0, -1) + 'ies';
+    return v1 + 's';
+  }
+
+  function toIngForm(v1) {
+    if (v1 === 'lie') return 'lying';
+    if (DOUBLE_CONSONANT_ING.has(v1)) return v1 + v1.slice(-1) + 'ing';
+    if (v1.endsWith('e') && !v1.endsWith('ee') && v1 !== 'be') return v1.slice(0, -1) + 'ing';
+    return v1 + 'ing';
+  }
+
+  function buildSingleTenseVerbDrill(tenseId, v) {
+    const [v1, v2, v3, meaning, fakeReg] = v;
+    const vs = toThirdPersonS(v1);
+    const ving = toIngForm(v1);
+    const t = getTenseById(tenseId);
+    const badge = t ? (t.nameVi + ' (' + t.nameEn + ')') : '12 Thì';
+    const verbInfo = v1 + ' – ' + v2 + ' – ' + v3 + ' (' + meaning + ')';
+
+    const specs = {
+      present_simple: {
+        correct: vs,
+        distractors: [v1, ving, v2],
+        prompt: 'Chia động từ "' + v1 + '" (' + meaning + ') ở thì Hiện tại đơn với chủ ngữ "She" (dấu hiệu "every day"):',
+        explanation: 'Hiện tại đơn với chủ ngữ số ít "She": thêm -s/-es → "' + vs + '".'
+      },
+      present_continuous: {
+        correct: 'is ' + ving,
+        distractors: [vs, 'are ' + ving, 'was ' + ving],
+        prompt: 'Chia động từ "' + v1 + '" (' + meaning + ') ở thì Hiện tại tiếp diễn với "He" (dấu hiệu "right now"):',
+        explanation: 'Hiện tại tiếp diễn với "He": is + V-ing → "is ' + ving + '".'
+      },
+      present_perfect: {
+        correct: 'has ' + v3,
+        distractors: ['has ' + fakeReg, v2 !== v3 ? ('has ' + v2) : ('have ' + v3), 'had ' + v3],
+        prompt: 'Chia động từ "' + v1 + '" (' + meaning + ') ở thì Hiện tại hoàn thành với "She" (dấu hiệu "recently / already"):',
+        explanation: 'Hiện tại hoàn thành với "She": has + V3 ("' + v3 + '") → "has ' + v3 + '".'
+      },
+      present_perfect_continuous: {
+        correct: 'has been ' + ving,
+        distractors: ['has ' + ving, 'have been ' + ving, 'had been ' + ving],
+        prompt: 'Chia động từ "' + v1 + '" (' + meaning + ') ở thì Hiện tại hoàn thành tiếp diễn với "He" (dấu hiệu "for 2 hours"):',
+        explanation: 'Hiện tại hoàn thành tiếp diễn: He + has + been + V-ing → "has been ' + ving + '".'
+      },
+      past_simple: {
+        correct: v2,
+        distractors: [fakeReg, v3 !== v2 ? v3 : vs, 'has ' + v3],
+        prompt: 'Chia động từ "' + v1 + '" (' + meaning + ') ở thì Quá khứ đơn (dấu hiệu "yesterday / last week"):',
+        explanation: 'Quá khứ đơn dùng cột V2: ' + v1 + ' → "' + v2 + '".'
+      },
+      past_continuous: {
+        correct: 'was ' + ving,
+        distractors: ['were ' + ving, 'is ' + ving, v2],
+        prompt: 'Chia động từ "' + v1 + '" (' + meaning + ') ở thì Quá khứ tiếp diễn với "She" (dấu hiệu "at 8 p.m. yesterday"):',
+        explanation: 'Quá khứ tiếp diễn với "She": was + V-ing → "was ' + ving + '".'
+      },
+      past_perfect: {
+        correct: 'had ' + v3,
+        distractors: ['has ' + v3, 'had ' + fakeReg, v2 !== v3 ? ('had ' + v2) : ('have ' + v3)],
+        prompt: 'Chia động từ "' + v1 + '" (' + meaning + ') ở thì Quá khứ hoàn thành (dấu hiệu "before + quá khứ đơn"):',
+        explanation: 'Quá khứ hoàn thành: S + had + V3 ("' + v3 + '") → "had ' + v3 + '".'
+      },
+      past_perfect_continuous: {
+        correct: 'had been ' + ving,
+        distractors: ['has been ' + ving, 'was ' + ving, 'had ' + ving],
+        prompt: 'Chia động từ "' + v1 + '" (' + meaning + ') ở thì Quá khứ hoàn thành tiếp diễn (dấu hiệu "for 2 hours before..."):',
+        explanation: 'Quá khứ hoàn thành tiếp diễn: S + had + been + V-ing → "had been ' + ving + '".'
+      },
+      future_simple: {
+        correct: 'will ' + v1,
+        distractors: ['will ' + v2, 'will ' + ving, 'will ' + vs],
+        prompt: 'Chia động từ "' + v1 + '" (' + meaning + ') ở thì Tương lai đơn (dấu hiệu "tomorrow / promise"):',
+        explanation: 'Tương lai đơn: S + will + V1 nguyên mẫu → "will ' + v1 + '".'
+      },
+      future_continuous: {
+        correct: 'will be ' + ving,
+        distractors: ['will ' + ving, 'will be ' + v1, 'is ' + ving],
+        prompt: 'Chia động từ "' + v1 + '" (' + meaning + ') ở thì Tương lai tiếp diễn (dấu hiệu "at 9 a.m. tomorrow"):',
+        explanation: 'Tương lai tiếp diễn: S + will + be + V-ing → "will be ' + ving + '".'
+      },
+      future_perfect: {
+        correct: 'will have ' + v3,
+        distractors: ['will have ' + fakeReg, v2 !== v3 ? ('will have ' + v2) : ('will ' + v3), 'had ' + v3],
+        prompt: 'Chia động từ "' + v1 + '" (' + meaning + ') ở thì Tương lai hoàn thành (dấu hiệu "By next month"):',
+        explanation: 'Tương lai hoàn thành: S + will + have + V3 ("' + v3 + '") → "will have ' + v3 + '".'
+      },
+      future_perfect_continuous: {
+        correct: 'will have been ' + ving,
+        distractors: ['will have ' + ving, 'will be ' + ving, 'has been ' + ving],
+        prompt: 'Chia động từ "' + v1 + '" (' + meaning + ') ở thì Tương lai hoàn thành tiếp diễn (dấu hiệu "By 6 p.m. ... for 5 hours"):',
+        explanation: 'Tương lai hoàn thành tiếp diễn: S + will + have + been + V-ing → "will have been ' + ving + '".'
+      }
+    };
+
+    const spec = specs[tenseId] || specs.present_simple;
+    return shuffleQuestionOptions({
+      tenseId,
+      group: t ? t.group : 'present',
+      badge,
+      verbInfo,
+      prompt: spec.prompt,
+      options: pickVerbDistractors(spec.correct, spec.distractors),
+      correctIndex: 0,
+      explanation: spec.explanation
+    });
+  }
+
+  function buildDynamicTenseDrills(tenseIds, needed) {
+    if (needed <= 0 || !tenseIds.length) return [];
     const verbs = shuffle(IRREGULAR_VERBS);
     const out = [];
     for (let i = 0; i < needed; i++) {
-      const [v1, v2, v3, meaning, fakeReg] = verbs[i % verbs.length];
-      const variant = Math.floor(i / verbs.length) % 2;
-      const g = group === 'tenses_all' ? (['present', 'past', 'future'][i % 3]) : group;
-
-      if (g === 'present') {
-        if ((i + variant) % 2 === 0) {
-          const correct = 'have ' + v3;
-          const opts = pickVerbDistractors(correct, ['have ' + fakeReg, v2 !== v3 ? ('have ' + v2) : ('has ' + v3), 'had ' + v3, 'are ' + v2]);
-          out.push(shuffleQuestionOptions({
-            tenseId: 'present_perfect',
-            group: 'present',
-            badge: 'Hiện tại hoàn thành (Present Perfect)',
-            verbInfo: v1 + ' – ' + v2 + ' – ' + v3 + ' (' + meaning + ')',
-            prompt: 'Chia động từ "' + v1 + '" (' + meaning + ') ở thì Hiện tại hoàn thành với chủ ngữ "We": We _______ already.',
-            options: opts,
-            correctIndex: 0,
-            explanation: 'Hiện tại hoàn thành ("already"): We + have + V3. Cột V3 của "' + v1 + '" là "' + v3 + '" → "have ' + v3 + '".'
-          }));
-        } else {
-          const correct = 'has ' + v3;
-          const opts = pickVerbDistractors(correct, ['has ' + fakeReg, v2 !== v3 ? ('has ' + v2) : ('have ' + v3), 'had ' + v3, 'is ' + v2]);
-          out.push(shuffleQuestionOptions({
-            tenseId: 'present_perfect',
-            group: 'present',
-            badge: 'Hiện tại hoàn thành (Present Perfect)',
-            verbInfo: v1 + ' – ' + v2 + ' – ' + v3 + ' (' + meaning + ')',
-            prompt: 'Chia động từ "' + v1 + '" (' + meaning + ') ở thì Hiện tại hoàn thành với chủ ngữ "She" (dấu hiệu "recently"):',
-            options: opts,
-            correctIndex: 0,
-            explanation: 'Hiện tại hoàn thành với chủ ngữ số ít "She" + "recently": has + V3 ("has ' + v3 + '").'
-          }));
-        }
-      } else if (g === 'past') {
-        if ((i + variant) % 2 === 0) {
-          const correct = 'had ' + v3;
-          const opts = pickVerbDistractors(correct, ['has ' + v3, 'had ' + fakeReg, v2 !== v3 ? ('had ' + v2) : ('have ' + v3), 'was ' + v2]);
-          out.push(shuffleQuestionOptions({
-            tenseId: 'past_perfect',
-            group: 'past',
-            badge: 'Quá khứ hoàn thành (Past Perfect)',
-            verbInfo: v1 + ' – ' + v2 + ' – ' + v3 + ' (' + meaning + ')',
-            prompt: 'Chia động từ "' + v1 + '" (' + meaning + ') ở thì Quá khứ hoàn thành (dấu hiệu "By the time + Quá khứ đơn"):',
-            options: opts,
-            correctIndex: 0,
-            explanation: 'Quá khứ hoàn thành: S + had + V3. Cột V3 của "' + v1 + '" là "' + v3 + '" → "had ' + v3 + '".'
-          }));
-        } else {
-          const opts = pickVerbDistractors(v2, [fakeReg, v3 !== v2 ? v3 : v1 + 's', 'has ' + v3, 'will ' + v1]);
-          out.push(shuffleQuestionOptions({
-            tenseId: 'past_simple',
-            group: 'past',
-            badge: 'Quá khứ đơn (Past Simple)',
-            verbInfo: v1 + ' – ' + v2 + ' – ' + v3 + ' (' + meaning + ')',
-            prompt: 'Chia động từ "' + v1 + '" (' + meaning + ') ở thì Quá khứ đơn (dấu hiệu "yesterday / last night"):',
-            options: opts,
-            correctIndex: 0,
-            explanation: 'Quá khứ đơn dùng cột V2. Bảng bất quy tắc: ' + v1 + ' – ' + v2 + ' – ' + v3 + ' → "' + v2 + '".'
-          }));
-        }
-      } else {
-        if ((i + variant) % 2 === 0) {
-          const correct = 'will have ' + v3;
-          const opts = pickVerbDistractors(correct, ['will ' + v2, 'will have ' + fakeReg, v2 !== v3 ? ('will have ' + v2) : ('have ' + v3), 'had ' + v3]);
-          out.push(shuffleQuestionOptions({
-            tenseId: 'future_perfect',
-            group: 'future',
-            badge: 'Tương lai hoàn thành (Future Perfect)',
-            verbInfo: v1 + ' – ' + v2 + ' – ' + v3 + ' (' + meaning + ')',
-            prompt: 'Chia động từ "' + v1 + '" (' + meaning + ') ở thì Tương lai hoàn thành (dấu hiệu "By next Friday"):',
-            options: opts,
-            correctIndex: 0,
-            explanation: 'Tương lai hoàn thành ("By next Friday"): will + have + V3 → "will have ' + v3 + '".'
-          }));
-        } else {
-          const correct = 'will ' + v1;
-          const opts = pickVerbDistractors(correct, ['will ' + v2, 'will ' + fakeReg, 'will ' + (v3 !== v1 ? v3 : v1 + 'ed'), v2]);
-          out.push(shuffleQuestionOptions({
-            tenseId: 'future_simple',
-            group: 'future',
-            badge: 'Tương lai đơn (Future Simple)',
-            verbInfo: v1 + ' – ' + v2 + ' – ' + v3 + ' (' + meaning + ')',
-            prompt: 'Chia động từ "' + v1 + '" (' + meaning + ') ở thì Tương lai đơn (dấu hiệu "tomorrow / promise"):',
-            options: opts,
-            correctIndex: 0,
-            explanation: 'Tương lai đơn: will + V1 nguyên mẫu → "will ' + v1 + '" (không chia V2/V3 sau will).'
-          }));
-        }
-      }
+      const tid = tenseIds[i % tenseIds.length];
+      const verb = verbs[i % verbs.length];
+      out.push(buildSingleTenseVerbDrill(tid, verb));
     }
     return out;
   }
@@ -900,44 +948,49 @@
 
   function buildGrammarQuizPool(options) {
     const opts = options || {};
-    const topic = opts.topic || 'all';
+    const topic = opts.topic || 'tenses_all';
     const count = parseInt(opts.count, 10) || 10;
 
     let pool = [];
 
-    if (topic === 'irregular_forms') {
-      pool = buildDynamicIrregularFormQuestions(count);
-    } else if (topic === 'present' || topic === 'past' || topic === 'future') {
+    if (topic === 'irregular_all' || topic === 'irregular_v2' || topic === 'irregular_v3' || topic === 'irregular_context' || topic === 'irregular_forms') {
+      return shuffle(buildDynamicIrregularFormQuestions(count, topic === 'irregular_forms' ? 'irregular_all' : topic)).slice(0, count);
+    }
+
+    const singleTense = getTenseById(topic);
+    if (singleTense) {
+      const curated = TENSE_QUESTIONS.filter((q) => q.tenseId === topic).map((q) =>
+        shuffleQuestionOptions(Object.assign({}, q, {
+          badge: singleTense.nameVi + ' (' + singleTense.nameEn + ')'
+        }))
+      );
+      const extraNeeded = Math.max(0, count - curated.length);
+      pool = curated.concat(buildDynamicTenseDrills([topic], extraNeeded));
+      return shuffle(pool).slice(0, Math.min(count, pool.length));
+    }
+
+    if (topic === 'present' || topic === 'past' || topic === 'future') {
       const curated = TENSE_QUESTIONS.filter((q) => q.group === topic).map((q) => {
         const t = getTenseById(q.tenseId);
         return shuffleQuestionOptions(Object.assign({}, q, {
           badge: t ? (t.nameVi + ' (' + t.nameEn + ')') : '12 Thì'
         }));
       });
+      const groupTenseIds = TENSES.filter((t) => t.group === topic).map((t) => t.id);
       const extraNeeded = Math.max(0, count - curated.length);
-      pool = curated.concat(buildDynamicTenseDrills(topic, extraNeeded));
-    } else if (topic === 'tenses_all') {
-      const curated = TENSE_QUESTIONS.map((q) => {
-        const t = getTenseById(q.tenseId);
-        return shuffleQuestionOptions(Object.assign({}, q, {
-          badge: t ? (t.nameVi + ' (' + t.nameEn + ')') : '12 Thì'
-        }));
-      });
-      const extraNeeded = Math.max(0, count - curated.length);
-      pool = curated.concat(buildDynamicTenseDrills('tenses_all', extraNeeded));
-    } else {
-      const tenseQs = shuffle(TENSE_QUESTIONS).map((q) => {
-        const t = getTenseById(q.tenseId);
-        return shuffleQuestionOptions(Object.assign({}, q, {
-          badge: t ? (t.nameVi + ' • ' + t.nameEn) : '12 Thì'
-        }));
-      });
-      const tenseCount = Math.min(tenseQs.length, Math.ceil(count * 0.55));
-      const irregCount = Math.max(4, count - tenseCount);
-      const irregQs = buildDynamicIrregularFormQuestions(irregCount);
-      pool = shuffle(tenseQs.slice(0, tenseCount).concat(irregQs));
+      pool = curated.concat(buildDynamicTenseDrills(groupTenseIds, extraNeeded));
+      return shuffle(pool).slice(0, Math.min(count, pool.length));
     }
 
+    const curatedAll = TENSE_QUESTIONS.map((q) => {
+      const t = getTenseById(q.tenseId);
+      return shuffleQuestionOptions(Object.assign({}, q, {
+        badge: t ? (t.nameVi + ' (' + t.nameEn + ')') : '12 Thì'
+      }));
+    });
+    const allTenseIds = TENSES.map((t) => t.id);
+    const extraNeeded = Math.max(0, count - curatedAll.length);
+    pool = curatedAll.concat(buildDynamicTenseDrills(allTenseIds, extraNeeded));
     return shuffle(pool).slice(0, Math.min(count, pool.length));
   }
 

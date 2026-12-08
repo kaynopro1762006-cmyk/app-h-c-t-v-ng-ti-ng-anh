@@ -1098,7 +1098,7 @@ button, input, select, textarea {
 
 .quiz-modes-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
   margin-top: 14px;
 }
@@ -1140,6 +1140,7 @@ button, input, select, textarea {
 .mode-violet { background: var(--violet-soft); color: var(--violet); }
 .mode-teal { background: var(--teal-soft); color: var(--teal); }
 .mode-orange { background: var(--orange-soft); color: var(--orange); }
+.mode-purple { background: var(--violet-soft); color: var(--violet); }
 
 .mode-card-ai {
   border-color: color-mix(in srgb, var(--teal) 45%, var(--border));
@@ -1159,6 +1160,15 @@ button, input, select, textarea {
   border-color: var(--orange);
 }
 
+.mode-card-irregular {
+  border-color: color-mix(in srgb, var(--violet) 45%, var(--border));
+  background: linear-gradient(155deg, var(--surface) 20%, color-mix(in srgb, var(--violet-soft) 50%, var(--surface)) 100%);
+}
+
+.mode-card-irregular:hover {
+  border-color: var(--violet);
+}
+
 .mode-tag-teal {
   background: var(--teal-soft);
   color: var(--teal);
@@ -1167,6 +1177,11 @@ button, input, select, textarea {
 .mode-tag-orange {
   background: var(--orange-soft);
   color: var(--orange);
+}
+
+.mode-tag-purple {
+  background: var(--violet-soft);
+  color: var(--violet);
 }
 
 .mode-body h3 {
