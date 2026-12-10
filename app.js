@@ -581,19 +581,45 @@
     return 'Hoàn thành ' + st.dailyGoal + ' câu kiểm tra hoặc thêm từ mới hôm nay để thắp ngọn lửa đầu tiên!';
   }
 
+  let lastStreakDateKey = '';
+
   function renderStreakUi(evt) {
     if (!Storage || !Storage.getStreakSummary) return;
+    if (Storage.getLocalDateKey) lastStreakDateKey = Storage.getLocalDateKey();
     const st = (evt && evt.summary) || Storage.getStreakSummary();
 
     const pill = document.getElementById('btn-streak');
+    const headerFlame = document.getElementById('header-streak-flame');
     const headerCount = document.getElementById('header-streak-count');
     if (pill && headerCount) {
-      headerCount.textContent = String(st.current);
-      pill.classList.toggle('is-lit', st.litToday);
-      pill.classList.toggle('is-at-risk', !st.litToday && (st.status === 'pending_keep' || st.status === 'freeze_rescue'));
-      pill.title = st.litToday
-        ? 'Chuỗi ' + st.current + ' ngày (Đã hoàn thành mục tiêu hôm nay!)'
-        : 'Chuỗi ' + st.current + ' ngày • Hôm nay: ' + st.todayActions + '/' + st.dailyGoal + ' hoạt động';
+      const isLit = Boolean(st.litToday);
+      const isFreezeRescue = !isLit && st.status === 'freeze_rescue';
+      const isPending = !isLit && st.status === 'pending_keep';
+
+      if (headerFlame) {
+        headerFlame.textContent = isFreezeRescue ? '🧊' : '🔥';
+      }
+
+      // When today is NOT lit yet, show compact today progress (e.g. "1 · 0/5") so a new day is unmistakable!
+      if (!isLit && (st.current > 0 || st.todayActions > 0)) {
+        headerCount.innerHTML =
+          esc(String(st.current)) +
+          '<span class="streak-pill-prog">· ' + esc(String(st.todayActions)) + '/' + esc(String(st.dailyGoal)) + '</span>';
+      } else {
+        headerCount.textContent = String(st.current);
+      }
+
+      pill.classList.toggle('is-lit', isLit);
+      pill.classList.toggle('is-pending', isPending);
+      pill.classList.toggle('is-freeze', isFreezeRescue);
+      pill.classList.remove('is-at-risk');
+      pill.title = isLit
+        ? '🔥 Đã thắp sáng chuỗi ' + st.current + ' ngày hôm nay!'
+        : isFreezeRescue
+          ? '🧊 Hôm qua bạn lỡ nghỉ 1 ngày — Học đủ ' + st.todayActions + '/' + st.dailyGoal + ' hôm nay để cứu chuỗi ' + st.current + ' ngày!'
+          : isPending
+            ? 'Ngày mới — Lửa hôm nay chưa thắp (' + st.todayActions + '/' + st.dailyGoal + '). Hoàn thành để lên ' + (st.current + 1) + ' ngày!'
+            : 'Chưa có chuỗi • Hôm nay: ' + st.todayActions + '/' + st.dailyGoal + ' hoạt động';
 
       if (evt && evt.ignitedToday) {
         pill.classList.remove('is-pop');
@@ -908,12 +934,27 @@
       showToast('Đã đồng bộ từ vựng mới nhất!', 'success');
     });
 
+    const refreshStreakForNewDay = () => {
+      const nowKey = Storage.getLocalDateKey ? Storage.getLocalDateKey() : '';
+      if (!lastStreakDateKey || (nowKey && nowKey !== lastStreakDateKey)) {
+        renderStreakUi();
+      }
+    };
+
     global.addEventListener('focus', () => {
+      renderStreakUi();
       Storage.pullFromServer();
       if (Auth && Auth.getSession()) {
         Auth.syncNow().catch(() => {});
       }
     });
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) renderStreakUi();
+    });
+
+    // Automatically refresh Streak right after midnight if tab stays open overnight
+    setInterval(refreshStreakForNewDay, 60000);
 
     // Account Login & Cloud Sync Modal Events
     if (Auth) {
