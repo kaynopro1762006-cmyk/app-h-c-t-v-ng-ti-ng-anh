@@ -2604,10 +2604,6 @@
       '    <button type="button" class="btn btn-secondary btn-sm" id="btn-grammar-ai-more">✨ AI +5 câu mới</button>' +
       '  </div>' +
       buildGrammarCheatSheetHtml() +
-      '  <div class="prompt-overline" style="margin-top:4px">' +
-      '    <span>' + escapeHtml(q.badge || (isIrregMode ? 'Động từ Bất quy tắc' : '12 Thì Tiếng Anh')) + '</span>' +
-      '    <span>Chọn đáp án đúng (phím 1–4)</span>' +
-      '  </div>' +
       '  <div class="grammar-question-text">' + escapeHtml(q.prompt) +
       (isSentencePrompt
         ? ' <span class="sentence-actions">' +
@@ -2790,7 +2786,10 @@
       '      <strong>' + (isCorrect ? '✓ Chính xác!' : '✕ Chưa đúng!') + '</strong>' +
       (!isCorrect ? ' • Đáp án đúng: <strong class="text-emerald">' + escapeHtml(correctText) + '</strong>' : '') +
       '    </div>' +
+      '    <div style="display:flex;gap:6px;flex-wrap:wrap">' +
+      (q.badge ? '<span class="hint-pill">' + escapeHtml(q.badge) + '</span>' : '') +
       (q.verbInfo ? '<span class="hint-pill">V1–V2–V3: ' + escapeHtml(q.verbInfo) + '</span>' : '') +
+      '    </div>' +
       '  </div>' +
       (q.explanation ? '<div class="ai-grade-row"><strong>Giải thích:</strong> ' + escapeHtml(q.explanation) + '</div>' : '') +
       (tenseMeta
