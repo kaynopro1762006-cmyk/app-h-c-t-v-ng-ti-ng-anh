@@ -2454,16 +2454,92 @@
   }
 
   // ==================== 8. 12 TENSES & IRREGULAR VERBS (MCQ) ====================
+  function getTenseTagClass(tag) {
+    if (tag === '+') return 'tag-pos';
+    if (tag === '-') return 'tag-neg';
+    if (tag === '?') return 'tag-q';
+    return 'tag-note';
+  }
+
+  function renderTenseFormsHtml(t) {
+    if (!t) return '';
+    if (Array.isArray(t.forms) && t.forms.length) {
+      return (
+        '<div class="tense-forms-list">' +
+        t.forms
+          .map(
+            (f) =>
+              '<div class="tense-form-line">' +
+              '  <span class="tense-tag ' + getTenseTagClass(f.tag) + '">' + escapeHtml(f.tag) + '</span>' +
+              (f.label ? '<span class="tense-form-label">' + escapeHtml(f.label) + '</span>' : '') +
+              '  <code class="tense-form-code">' + escapeHtml(f.text) + '</code>' +
+              '</div>'
+          )
+          .join('') +
+        '</div>'
+      );
+    }
+    return '<code class="tense-form-code">' + escapeHtml(t.formula || '') + '</code>';
+  }
+
+  function renderTenseUsageHtml(t) {
+    if (!t || !Array.isArray(t.usage) || !t.usage.length) return '';
+    return (
+      '<ul class="tense-usage-list">' +
+      t.usage.map((u) => '<li>' + escapeHtml(u) + '</li>').join('') +
+      '</ul>'
+    );
+  }
+
   function buildGrammarCheatSheetHtml() {
     if (!global.VocabGrammar) return '';
-    const tensesRows = global.VocabGrammar.TENSES.map(
-      (t, i) =>
-        '<tr>' +
-        '  <td><strong>' + (i + 1) + '. ' + escapeHtml(t.nameVi) + '</strong><br><span style="font-size:0.75rem;color:var(--text-muted)">' + escapeHtml(t.nameEn) + '</span></td>' +
-        '  <td><code>' + escapeHtml(t.formula) + '</code></td>' +
-        '  <td style="font-size:0.8rem;color:var(--text-muted)">' + escapeHtml(t.signals) + '</td>' +
-        '</tr>'
-    ).join('');
+    const groupMeta = {
+      present: { label: 'Hiện tại', cls: 'group-present' },
+      past: { label: 'Quá khứ', cls: 'group-past' },
+      future: { label: 'Tương lai', cls: 'group-future' }
+    };
+    const activeGroup = (activeSession && activeSession.grammarCheatGroup) || 'all';
+
+    const tensesCards = global.VocabGrammar.TENSES.map((t, i) => {
+      const gm = groupMeta[t.group] || { label: '', cls: '' };
+      const searchHay = [
+        t.nameVi,
+        t.nameEn,
+        t.formula || '',
+        (t.forms || []).map((f) => (f.label || '') + ' ' + f.text).join(' '),
+        (t.usage || []).join(' '),
+        t.signals || '',
+        t.example || ''
+      ]
+        .join(' ')
+        .toLowerCase();
+      const hiddenByGroup = activeGroup !== 'all' && t.group !== activeGroup;
+      return (
+        '<article class="tense-ref-card' + (hiddenByGroup ? ' hidden' : '') + '" data-tense-group="' + escapeHtml(t.group || '') + '" data-tense-search="' + escapeHtml(searchHay) + '">' +
+        '  <div class="tense-ref-head">' +
+        '    <div class="tense-ref-title-wrap">' +
+        '      <strong class="tense-ref-name">' + (i + 1) + '. ' + escapeHtml(t.nameVi) + '</strong>' +
+        '      <span class="tense-ref-en">' + escapeHtml(t.nameEn) + '</span>' +
+        '    </div>' +
+        (gm.label ? '<span class="tense-group-badge ' + gm.cls + '">' + gm.label + '</span>' : '') +
+        '  </div>' +
+        '  <div class="tense-ref-block">' +
+        '    <div class="tense-ref-label">Công thức đầy đủ</div>' +
+        renderTenseFormsHtml(t) +
+        '  </div>' +
+        (Array.isArray(t.usage) && t.usage.length
+          ? '  <div class="tense-ref-block">' +
+            '    <div class="tense-ref-label">Cách dùng</div>' +
+            renderTenseUsageHtml(t) +
+            '  </div>'
+          : '') +
+        '  <div class="tense-ref-meta">' +
+        '    <div class="tense-ref-meta-line"><strong>Dấu hiệu:</strong> <span>' + escapeHtml(t.signals || '') + '</span></div>' +
+        (t.example ? '    <div class="tense-ref-meta-line tense-example"><strong>Ví dụ:</strong> <em>' + escapeHtml(t.example) + '</em></div>' : '') +
+        '  </div>' +
+        '</article>'
+      );
+    }).join('');
 
     const verbsRows = global.VocabGrammar.IRREGULAR_VERBS.map(
       (v) =>
@@ -2476,19 +2552,34 @@
     ).join('');
 
     const showVerbsTab = activeSession && activeSession.grammarCheatTab === 'verbs';
+    const groupButtons = [
+      { id: 'all', label: 'Tất cả (12)' },
+      { id: 'present', label: 'Hiện tại (4)' },
+      { id: 'past', label: 'Quá khứ (4)' },
+      { id: 'future', label: 'Tương lai (4)' }
+    ]
+      .map(
+        (g) =>
+          '<button type="button" class="tense-filter-pill' + (activeGroup === g.id ? ' active' : '') + '" data-cheat-group="' + g.id + '">' + g.label + '</button>'
+      )
+      .join('');
+
     return (
       '<div id="grammar-cheat-panel" class="grammar-cheat-panel' + (activeSession && activeSession.grammarCheatOpen ? '' : ' hidden') + '">' +
       '  <div class="grammar-cheat-tabs">' +
       '    <button type="button" class="btn btn-sm ' + (showVerbsTab ? 'btn-secondary' : 'btn-primary') + '" id="btn-cheat-tenses">12 Thì Tiếng Anh</button>' +
       '    <button type="button" class="btn btn-sm ' + (showVerbsTab ? 'btn-primary' : 'btn-secondary') + '" id="btn-cheat-verbs">Bảng V1–V2–V3 (' + global.VocabGrammar.IRREGULAR_VERBS.length + ' từ)</button>' +
+      '    <input type="search" id="input-cheat-tense-search" class="input-control input-sm' + (showVerbsTab ? ' hidden' : '') + '" placeholder="Tìm tên thì, công thức, dấu hiệu..." style="max-width:240px;margin-left:auto" />' +
       '    <input type="search" id="input-cheat-verb-search" class="input-control input-sm' + (showVerbsTab ? '' : ' hidden') + '" placeholder="Tìm động từ bất quy tắc..." style="max-width:210px;margin-left:auto" />' +
       '  </div>' +
-      '  <div id="cheat-pane-tenses" class="table-wrap' + (showVerbsTab ? ' hidden' : '') + '" style="max-height:260px;overflow:auto">' +
-      '    <table class="review-table" style="min-width:520px"><thead><tr><th>Thì</th><th>Công thức</th><th>Dấu hiệu nhận biết</th></tr></thead><tbody>' +
-      tensesRows +
-      '    </tbody></table>' +
+      '  <div id="cheat-pane-tenses" class="' + (showVerbsTab ? 'hidden' : '') + '">' +
+      '    <div class="tense-filter-bar">' + groupButtons + '</div>' +
+      '    <div id="cheat-tenses-list" class="tense-ref-list">' +
+      tensesCards +
+      '      <div id="cheat-tenses-empty" class="tense-ref-empty hidden">Không tìm thấy thì phù hợp với từ khóa.</div>' +
+      '    </div>' +
       '  </div>' +
-      '  <div id="cheat-pane-verbs" class="table-wrap' + (showVerbsTab ? '' : ' hidden') + '" style="max-height:260px;overflow:auto">' +
+      '  <div id="cheat-pane-verbs" class="table-wrap' + (showVerbsTab ? '' : ' hidden') + '" style="max-height:320px;overflow:auto">' +
       '    <table class="review-table" style="min-width:440px"><thead><tr><th>V1 (Nguyên mẫu)</th><th>V2 (Quá khứ đơn)</th><th>V3 (Quá khứ phân từ)</th><th>Nghĩa</th></tr></thead><tbody id="cheat-verbs-tbody">' +
       verbsRows +
       '    </tbody></table>' +
@@ -2663,7 +2754,25 @@
     const btnCheatVerbs = document.getElementById('btn-cheat-verbs');
     const paneTenses = document.getElementById('cheat-pane-tenses');
     const paneVerbs = document.getElementById('cheat-pane-verbs');
+    const searchTenseInput = document.getElementById('input-cheat-tense-search');
     const searchVerbInput = document.getElementById('input-cheat-verb-search');
+
+    function applyTenseCheatFilter() {
+      const grp = s.grammarCheatGroup || 'all';
+      const kw = searchTenseInput ? searchTenseInput.value.trim().toLowerCase() : '';
+      let visibleCount = 0;
+      document.querySelectorAll('#cheat-tenses-list .tense-ref-card').forEach((card) => {
+        const cardGrp = card.getAttribute('data-tense-group') || '';
+        const hay = card.getAttribute('data-tense-search') || '';
+        const matchGrp = grp === 'all' || cardGrp === grp;
+        const matchKw = !kw || hay.includes(kw);
+        const show = matchGrp && matchKw;
+        card.classList.toggle('hidden', !show);
+        if (show) visibleCount++;
+      });
+      const emptyEl = document.getElementById('cheat-tenses-empty');
+      if (emptyEl) emptyEl.classList.toggle('hidden', visibleCount > 0);
+    }
 
     if (btnCheatTenses && btnCheatVerbs) {
       btnCheatTenses.addEventListener('click', () => {
@@ -2672,7 +2781,8 @@
         btnCheatVerbs.className = 'btn btn-secondary btn-sm';
         paneTenses.classList.remove('hidden');
         paneVerbs.classList.add('hidden');
-        searchVerbInput.classList.add('hidden');
+        if (searchTenseInput) searchTenseInput.classList.remove('hidden');
+        if (searchVerbInput) searchVerbInput.classList.add('hidden');
       });
       btnCheatVerbs.addEventListener('click', () => {
         s.grammarCheatTab = 'verbs';
@@ -2680,10 +2790,25 @@
         btnCheatTenses.className = 'btn btn-secondary btn-sm';
         paneVerbs.classList.remove('hidden');
         paneTenses.classList.add('hidden');
-        searchVerbInput.classList.remove('hidden');
-        searchVerbInput.focus();
+        if (searchTenseInput) searchTenseInput.classList.add('hidden');
+        if (searchVerbInput) {
+          searchVerbInput.classList.remove('hidden');
+          searchVerbInput.focus();
+        }
       });
     }
+    if (searchTenseInput) {
+      searchTenseInput.addEventListener('input', applyTenseCheatFilter);
+    }
+    document.querySelectorAll('[data-cheat-group]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        s.grammarCheatGroup = btn.getAttribute('data-cheat-group') || 'all';
+        document.querySelectorAll('[data-cheat-group]').forEach((b) => {
+          b.classList.toggle('active', b === btn);
+        });
+        applyTenseCheatFilter();
+      });
+    });
     if (searchVerbInput) {
       searchVerbInput.addEventListener('input', () => {
         const kw = searchVerbInput.value.trim().toLowerCase();
@@ -2793,7 +2918,13 @@
       '  </div>' +
       (q.explanation ? '<div class="ai-grade-row"><strong>Giải thích:</strong> ' + escapeHtml(q.explanation) + '</div>' : '') +
       (tenseMeta
-        ? '<div class="ai-grade-row"><strong>Công thức ' + escapeHtml(tenseMeta.nameVi) + ':</strong> <code>' + escapeHtml(tenseMeta.formula) + '</code></div>'
+        ? '<div class="ai-grade-row">' +
+          '  <strong>Công thức ' + escapeHtml(tenseMeta.nameVi) + ' (' + escapeHtml(tenseMeta.nameEn) + '):</strong>' +
+          renderTenseFormsHtml(tenseMeta) +
+          '</div>' +
+          (Array.isArray(tenseMeta.usage) && tenseMeta.usage.length
+            ? '<div class="ai-grade-row"><strong>Cách dùng:</strong>' + renderTenseUsageHtml(tenseMeta) + '</div>'
+            : '')
         : '') +
       (fullSentence
         ? '<div class="ai-grade-row">' +

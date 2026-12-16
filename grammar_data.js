@@ -11,96 +11,228 @@
       group: 'present',
       nameVi: 'Hiện tại đơn',
       nameEn: 'Present Simple',
-      formula: 'S + V(s/es) + O | Phủ định: S + do/does not + V1',
-      signals: 'always, usually, often, sometimes, every day, rarely'
+      formula: '(+) S + V(s/es) / am-is-are | (-) S + do/does not + V1 | (?) Do/Does + S + V1?',
+      forms: [
+        { tag: '+', label: 'V thường', text: 'S + V1 / V(s/es) + O' },
+        { tag: '-', label: 'V thường', text: 'S + do / does + not + V1 + O' },
+        { tag: '?', label: 'V thường', text: 'Do / Does + S + V1 + O?' },
+        { tag: 'Be', label: 'To be', text: '(+) S + am/is/are + N/Adj · (-) S + am/is/are not · (?) Am/Is/Are + S...?' }
+      ],
+      usage: [
+        'Diễn tả thói quen, hành động lặp đi lặp lại hằng ngày.',
+        'Diễn tả sự thật hiển nhiên, chân lý, quy luật tự nhiên.',
+        'Diễn tả lịch trình, thời gian biểu cố định (tàu, xe, máy bay, lớp học).'
+      ],
+      signals: 'always, usually, often, sometimes, rarely, seldom, never, every day/week/month, once/twice a week',
+      example: 'She goes to work by bus every morning.'
     },
     {
       id: 'present_continuous',
       group: 'present',
       nameVi: 'Hiện tại tiếp diễn',
       nameEn: 'Present Continuous',
-      formula: 'S + am/is/are + V-ing + O',
-      signals: 'now, right now, at the moment, Look!, Listen!'
+      formula: '(+) S + am/is/are + V-ing | (-) S + am/is/are + not + V-ing | (?) Am/Is/Are + S + V-ing?',
+      forms: [
+        { tag: '+', text: 'S + am / is / are + V-ing + O' },
+        { tag: '-', text: 'S + am / is / are + not + V-ing + O' },
+        { tag: '?', text: 'Am / Is / Are + S + V-ing + O?' }
+      ],
+      usage: [
+        'Hành động đang diễn ra ngay tại thời điểm nói.',
+        'Sự việc mang tính tạm thời xung quanh hiện tại (tuần này, tháng này).',
+        'Kế hoạch chắc chắn trong tương lai gần đã được sắp xếp trước.',
+        'Phàn nàn về thói quen gây khó chịu (dùng với always / constantly).'
+      ],
+      signals: 'now, right now, at the moment, at present, currently, Look!, Listen!, Keep silent!',
+      example: 'Look! The children are playing in the yard.'
     },
     {
       id: 'present_perfect',
       group: 'present',
       nameVi: 'Hiện tại hoàn thành',
       nameEn: 'Present Perfect',
-      formula: 'S + have/has + V3 + O',
-      signals: 'already, just, yet, ever, never, since, for, recently'
+      formula: '(+) S + have/has + V3/ed | (-) S + have/has + not + V3/ed | (?) Have/Has + S + V3/ed?',
+      forms: [
+        { tag: '+', text: 'S + have / has + V3 / V-ed + O' },
+        { tag: '-', text: 'S + have / has + not + V3 / V-ed + O' },
+        { tag: '?', text: 'Have / Has + S + V3 / V-ed + O?' }
+      ],
+      usage: [
+        'Hành động bắt đầu trong quá khứ, kéo dài đến hiện tại (và có thể tiếp tục).',
+        'Hành động đã xảy ra trong quá khứ không rõ thời điểm, hoặc kết quả còn liên quan đến hiện tại.',
+        'Kinh nghiệm, trải nghiệm tính đến nay (ever, never, before, ... times).',
+        'Hành động vừa mới xảy ra (just, recently).'
+      ],
+      signals: 'already, just, yet, ever, never, since + mốc TG, for + khoảng TG, recently, lately, so far, up to now',
+      example: 'I have lived in this city for five years.'
     },
     {
       id: 'present_perfect_continuous',
       group: 'present',
       nameVi: 'Hiện tại hoàn thành tiếp diễn',
       nameEn: 'Present Perfect Continuous',
-      formula: 'S + have/has + been + V-ing + O',
-      signals: 'for + khoảng thời gian, since, all morning, how long'
+      formula: '(+) S + have/has + been + V-ing | (-) S + have/has not + been + V-ing | (?) Have/Has + S + been + V-ing?',
+      forms: [
+        { tag: '+', text: 'S + have / has + been + V-ing + O' },
+        { tag: '-', text: 'S + have / has + not + been + V-ing + O' },
+        { tag: '?', text: 'Have / Has + S + been + V-ing + O?' }
+      ],
+      usage: [
+        'Hành động bắt đầu trong quá khứ và diễn ra liên tục đến hiện tại (nhấn mạnh quá trình & thời lượng).',
+        'Hành động vừa mới kết thúc nhưng để lại dấu hiệu/kết quả rõ rệt ở hiện tại.'
+      ],
+      signals: 'for + khoảng TG, since + mốc TG, all day/morning/week, how long, lately',
+      example: 'She has been studying English all morning.'
     },
     {
       id: 'past_simple',
       group: 'past',
       nameVi: 'Quá khứ đơn',
       nameEn: 'Past Simple',
-      formula: 'S + V2/V-ed + O | Phủ định: S + did not + V1',
-      signals: 'yesterday, last week/year, ... ago, in 2020'
+      formula: '(+) S + V2/ed / was-were | (-) S + did not + V1 | (?) Did + S + V1?',
+      forms: [
+        { tag: '+', label: 'V thường', text: 'S + V2 / V-ed + O' },
+        { tag: '-', label: 'V thường', text: 'S + did + not (didn\'t) + V1 + O' },
+        { tag: '?', label: 'V thường', text: 'Did + S + V1 + O?' },
+        { tag: 'Be', label: 'To be', text: '(+) S + was/were + N/Adj · (-) S + was/were not · (?) Was/Were + S...?' }
+      ],
+      usage: [
+        'Hành động đã xảy ra và chấm dứt hoàn toàn tại một thời điểm xác định trong quá khứ.',
+        'Chuỗi hành động xảy ra nối tiếp nhau trong quá khứ (kể lại sự việc).',
+        'Thói quen hoặc trạng thái trong quá khứ (nay không còn nữa).'
+      ],
+      signals: 'yesterday, last night/week/month/year, ... ago, in 2020, in the past, the day before',
+      example: 'We visited our grandparents last weekend.'
     },
     {
       id: 'past_continuous',
       group: 'past',
       nameVi: 'Quá khứ tiếp diễn',
       nameEn: 'Past Continuous',
-      formula: 'S + was/were + V-ing + O',
-      signals: 'at 8 p.m. yesterday, while, when (hành động đang xảy ra)'
+      formula: '(+) S + was/were + V-ing | (-) S + was/were + not + V-ing | (?) Was/Were + S + V-ing?',
+      forms: [
+        { tag: '+', text: 'S + was / were + V-ing + O' },
+        { tag: '-', text: 'S + was / were + not + V-ing + O' },
+        { tag: '?', text: 'Was / Were + S + V-ing + O?' }
+      ],
+      usage: [
+        'Hành động đang diễn ra tại một thời điểm cụ thể trong quá khứ.',
+        'Hành động đang diễn ra (QKTD) thì có hành động khác xen vào (QKĐ — when).',
+        'Hai hay nhiều hành động xảy ra song song cùng lúc trong quá khứ (while).'
+      ],
+      signals: 'at + giờ + thời điểm quá khứ (at 8 p.m. yesterday), at that time, while, when',
+      example: 'I was cooking dinner when the phone rang.'
     },
     {
       id: 'past_perfect',
       group: 'past',
       nameVi: 'Quá khứ hoàn thành',
       nameEn: 'Past Perfect',
-      formula: 'S + had + V3 + O',
-      signals: 'before, after, by the time + quá khứ đơn, already (trong quá khứ)'
+      formula: '(+) S + had + V3/ed | (-) S + had + not + V3/ed | (?) Had + S + V3/ed?',
+      forms: [
+        { tag: '+', text: 'S + had + V3 / V-ed + O' },
+        { tag: '-', text: 'S + had + not (hadn\'t) + V3 / V-ed + O' },
+        { tag: '?', text: 'Had + S + V3 / V-ed + O?' }
+      ],
+      usage: [
+        'Hành động đã xảy ra và hoàn tất trước một hành động khác trong quá khứ.',
+        'Hành động đã hoàn thành trước một mốc thời gian xác định trong quá khứ.',
+        'Dùng trong câu điều kiện loại 3 và câu ước không có thật ở quá khứ.'
+      ],
+      signals: 'before, after, by the time + QKĐ, by + mốc quá khứ, already, until then, as soon as',
+      example: 'The train had left before we arrived at the station.'
     },
     {
       id: 'past_perfect_continuous',
       group: 'past',
       nameVi: 'Quá khứ hoàn thành tiếp diễn',
       nameEn: 'Past Perfect Continuous',
-      formula: 'S + had + been + V-ing + O',
-      signals: 'for + khoảng thời gian + before/until + mốc quá khứ'
+      formula: '(+) S + had + been + V-ing | (-) S + had not + been + V-ing | (?) Had + S + been + V-ing?',
+      forms: [
+        { tag: '+', text: 'S + had + been + V-ing + O' },
+        { tag: '-', text: 'S + had + not (hadn\'t) + been + V-ing + O' },
+        { tag: '?', text: 'Had + S + been + V-ing + O?' }
+      ],
+      usage: [
+        'Nhấn mạnh khoảng thời gian liên tục của hành động diễn ra cho tới trước một mốc/sự kiện trong quá khứ.',
+        'Giải thích nguyên nhân của một tình trạng hoặc sự việc xảy ra trong quá khứ.'
+      ],
+      signals: 'for + khoảng TG + before/until + QKĐ, all morning/day (trong ngữ cảnh quá khứ)',
+      example: 'His hair was wet because he had been swimming all morning.'
     },
     {
       id: 'future_simple',
       group: 'future',
       nameVi: 'Tương lai đơn',
       nameEn: 'Future Simple',
-      formula: 'S + will + V1 + O',
-      signals: 'tomorrow, next week, soon, I think/promise/hope'
+      formula: '(+) S + will + V1 | (-) S + will not (won\'t) + V1 | (?) Will + S + V1?',
+      forms: [
+        { tag: '+', text: 'S + will / shall + V1 + O' },
+        { tag: '-', text: 'S + will not (won\'t) + V1 + O' },
+        { tag: '?', text: 'Will + S + V1 + O?' },
+        { tag: 'Lưu ý', text: 'Tương lai gần (có kế hoạch/dẫn chứng): S + am/is/are + going to + V1' }
+      ],
+      usage: [
+        'Quyết định tức thời ngay tại thời điểm nói (chưa lên kế hoạch trước).',
+        'Dự đoán không có căn cứ chắc chắn (thường đi với think, believe, hope, probably).',
+        'Lời hứa, lời đề nghị, yêu cầu hoặc cảnh báo.'
+      ],
+      signals: 'tomorrow, next week/month/year, soon, tonight, in + khoảng TG, I think/promise/hope, probably',
+      example: 'I will call you as soon as I get home.'
     },
     {
       id: 'future_continuous',
       group: 'future',
       nameVi: 'Tương lai tiếp diễn',
       nameEn: 'Future Continuous',
-      formula: 'S + will + be + V-ing + O',
-      signals: 'at this time tomorrow, at 9 a.m. next Monday'
+      formula: '(+) S + will + be + V-ing | (-) S + won\'t + be + V-ing | (?) Will + S + be + V-ing?',
+      forms: [
+        { tag: '+', text: 'S + will + be + V-ing + O' },
+        { tag: '-', text: 'S + will not (won\'t) + be + V-ing + O' },
+        { tag: '?', text: 'Will + S + be + V-ing + O?' }
+      ],
+      usage: [
+        'Hành động sẽ đang diễn ra tại một thời điểm cụ thể trong tương lai.',
+        'Hành động sẽ đang diễn ra trong tương lai thì có hành động khác xen vào (mệnh đề when dùng HTĐ).'
+      ],
+      signals: 'at this time tomorrow, at + giờ + ngày tương lai (at 9 a.m. next Monday), when + HTĐ',
+      example: 'At 8 p.m. tomorrow, I will be watching my favorite show.'
     },
     {
       id: 'future_perfect',
       group: 'future',
       nameVi: 'Tương lai hoàn thành',
       nameEn: 'Future Perfect',
-      formula: 'S + will + have + V3 + O',
-      signals: 'by + mốc tương lai (by next year, by 5 p.m., by the time)'
+      formula: '(+) S + will + have + V3/ed | (-) S + won\'t + have + V3/ed | (?) Will + S + have + V3/ed?',
+      forms: [
+        { tag: '+', text: 'S + will + have + V3 / V-ed + O' },
+        { tag: '-', text: 'S + will not (won\'t) + have + V3 / V-ed + O' },
+        { tag: '?', text: 'Will + S + have + V3 / V-ed + O?' }
+      ],
+      usage: [
+        'Hành động sẽ hoàn tất trước một mốc thời gian xác định trong tương lai.',
+        'Hành động sẽ hoàn thành trước một sự kiện khác trong tương lai (by the time + HTĐ).'
+      ],
+      signals: 'by + mốc tương lai (by next year, by 5 p.m., by the end of...), by the time + HTĐ, before + mốc tương lai',
+      example: 'By next June, she will have graduated from university.'
     },
     {
       id: 'future_perfect_continuous',
       group: 'future',
       nameVi: 'Tương lai hoàn thành tiếp diễn',
       nameEn: 'Future Perfect Continuous',
-      formula: 'S + will + have + been + V-ing + O',
-      signals: 'by + mốc tương lai ... for + khoảng thời gian'
+      formula: '(+) S + will + have + been + V-ing | (-) S + won\'t + have been + V-ing | (?) Will + S + have been + V-ing?',
+      forms: [
+        { tag: '+', text: 'S + will + have + been + V-ing + O' },
+        { tag: '-', text: 'S + will not (won\'t) + have + been + V-ing + O' },
+        { tag: '?', text: 'Will + S + have + been + V-ing + O?' }
+      ],
+      usage: [
+        'Nhấn mạnh khoảng thời gian liên tục của một hành động tính đến một mốc xác định trong tương lai.',
+        'Hành động bắt đầu trước và vẫn tiếp diễn tại mốc tương lai đó.'
+      ],
+      signals: 'by + mốc tương lai ... for + khoảng thời gian, by the time + HTĐ ... for ...',
+      example: 'By December, they will have been working here for ten years.'
     }
   ];
 

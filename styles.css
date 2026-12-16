@@ -2329,6 +2329,244 @@ button, input, select, textarea {
   flex-wrap: wrap;
 }
 
+.tense-filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.tense-filter-pill {
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.tense-filter-pill:hover {
+  border-color: var(--primary);
+  color: var(--text);
+}
+
+.tense-filter-pill.active {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.tense-ref-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 410px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.tense-ref-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.tense-ref-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 7px;
+  border-bottom: 1px dashed var(--border);
+}
+
+.tense-ref-title-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tense-ref-name {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.tense-ref-en {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.tense-group-badge {
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.tense-group-badge.group-present {
+  background: var(--emerald-soft);
+  color: var(--emerald);
+}
+
+.tense-group-badge.group-past {
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+
+.tense-group-badge.group-future {
+  background: var(--sky-soft);
+  color: var(--sky);
+}
+
+.tense-ref-block {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.tense-ref-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.tense-forms-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 3px;
+}
+
+.tense-form-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+
+.tense-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  flex-shrink: 0;
+}
+
+.tense-tag.tag-pos {
+  background: var(--emerald-soft);
+  color: var(--emerald);
+}
+
+.tense-tag.tag-neg {
+  background: var(--rose-soft);
+  color: var(--rose);
+}
+
+.tense-tag.tag-q {
+  background: var(--sky-soft);
+  color: var(--sky);
+}
+
+.tense-tag.tag-note {
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+
+.tense-form-label {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.tense-form-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.83rem;
+  color: var(--text);
+  background: var(--surface-2);
+  padding: 2px 7px;
+  border-radius: 6px;
+  word-break: break-word;
+}
+
+.tense-usage-list {
+  margin: 2px 0 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 0.84rem;
+  color: var(--text);
+  line-height: 1.45;
+}
+
+.tense-usage-list li::marker {
+  color: var(--primary);
+}
+
+.tense-ref-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 7px;
+  border-top: 1px dashed var(--border);
+  font-size: 0.81rem;
+  color: var(--text-muted);
+}
+
+.tense-ref-meta-line strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.tense-example em {
+  color: var(--emerald);
+  font-style: italic;
+  font-weight: 500;
+}
+
+.tense-ref-empty {
+  text-align: center;
+  padding: 24px 12px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.ai-grade-card .tense-forms-list {
+  margin-top: 5px;
+}
+
+.ai-grade-card .tense-usage-list {
+  margin-top: 4px;
+  font-size: 0.82rem;
+}
+
 /* ==================== STREAK FLAME PILL & MODAL ==================== */
 .streak-pill {
   display: inline-flex;
