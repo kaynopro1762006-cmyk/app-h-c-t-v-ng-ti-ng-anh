@@ -126,9 +126,94 @@
     return 'new';
   }
 
-  function renderWordBank() {
+  let openedDeckId = null;
+
+  function renderDeckBoxes() {
+    const grid = document.getElementById('deck-boxes-grid');
+    if (!grid) return;
+    const decks = Storage.getDecks();
     const activeDeckId = Storage.getActiveDeckId();
-    const allDeckWords = Storage.getWords(activeDeckId);
+
+    const countEl = document.getElementById('deck-boxes-count');
+    if (countEl) countEl.textContent = String(decks.length);
+
+    // If opened deck was deleted, close drawer cleanly
+    if (openedDeckId && !decks.some((d) => d.id === openedDeckId)) {
+      openedDeckId = null;
+    }
+
+    const cardsHtml = decks
+      .map((d) => {
+        const words = Storage.getWords(d.id);
+        const total = words.length;
+        const newC = words.filter((w) => w.status === 'new').length;
+        const learnC = words.filter((w) => w.status === 'learning').length;
+        const mastC = words.filter((w) => w.status === 'mastered').length;
+        const pct = total ? Math.round((mastC / total) * 100) : 0;
+        const isOpen = openedDeckId === d.id;
+        const isActive = activeDeckId === d.id;
+
+        return (
+          '<article class="deck-box-card' +
+          (isActive ? ' is-active' : '') +
+          (isOpen ? ' is-open' : '') +
+          '" data-deck-box-id="' + esc(d.id) + '">' +
+          '  <div class="deck-box-top">' +
+          '    <div class="deck-box-title-wrap">' +
+          '      <span class="deck-box-icon">' + (isOpen ? '📂' : '📦') + '</span>' +
+          '      <span class="deck-box-name" title="' + esc(d.name) + '">' + esc(d.name) + '</span>' +
+          '    </div>' +
+          '    <div class="deck-box-top-actions">' +
+          '      <span class="deck-box-count">' + total + ' từ</span>' +
+          '      <button type="button" class="mini-btn btn-box-rename" title="Đổi tên bộ đề">✏️</button>' +
+          '      <button type="button" class="mini-btn btn-box-delete" title="Xóa bộ đề">🗑️</button>' +
+          '    </div>' +
+          '  </div>' +
+          '  <div class="deck-box-progress">' +
+          '    <div class="deck-box-progress-fill" style="width:' + pct + '%"></div>' +
+          '  </div>' +
+          '  <div class="deck-box-meta">' +
+          '    <span>Mới: <strong>' + newC + '</strong></span>' +
+          '    <span>Đang ôn: <strong style="color:var(--amber)">' + learnC + '</strong></span>' +
+          '    <span>Thuộc: <strong style="color:var(--emerald)">' + mastC + '</strong></span>' +
+          '  </div>' +
+          '  <div class="deck-box-actions">' +
+          '    <button type="button" class="btn ' + (isOpen ? 'btn-secondary' : 'btn-ghost') + ' btn-sm btn-box-toggle">' +
+          (isOpen ? '▲ Thu gọn' : '📂 Mở hộp') +
+          '    </button>' +
+          '    <button type="button" class="btn btn-primary btn-sm btn-box-quiz">▶ Kiểm tra</button>' +
+          '  </div>' +
+          '</article>'
+        );
+      })
+      .join('');
+
+    grid.innerHTML =
+      cardsHtml +
+      '<button type="button" class="deck-box-add" id="btn-deck-box-add-tile">' +
+      '  <span class="deck-box-add-plus">＋</span>' +
+      '  <span>Tạo bộ đề mới</span>' +
+      '</button>';
+  }
+
+  function renderWordBank() {
+    renderDeckBoxes();
+
+    const drawer = document.getElementById('word-bank-drawer');
+    if (drawer) {
+      if (!openedDeckId) {
+        drawer.classList.add('hidden');
+        return;
+      }
+      drawer.classList.remove('hidden');
+    }
+
+    const targetDeckId = openedDeckId || Storage.getActiveDeckId();
+    const deckObj = Storage.getDecks().find((d) => d.id === targetDeckId);
+    const titleEl = document.getElementById('drawer-deck-title');
+    if (titleEl && deckObj) titleEl.textContent = deckObj.name;
+
+    const allDeckWords = Storage.getWords(targetDeckId);
 
     const newCount = allDeckWords.filter((w) => w.status === 'new').length;
     const learningCount = allDeckWords.filter((w) => w.status === 'learning').length;
@@ -156,7 +241,7 @@
       container.innerHTML =
         '<div class="empty-state">' +
         (allDeckWords.length === 0
-          ? 'Bộ từ này chưa có từ nào. Hãy nhập từ, dán danh sách, hoặc gửi Ảnh / File ở phía trên để thêm nhanh!'
+          ? 'Hộp bộ đề này chưa có từ nào. Hãy nhập từ, dán danh sách, hoặc gửi Ảnh / File ở phía trên để thêm nhanh!'
           : 'Không tìm thấy từ vựng khớp với bộ lọc hiện tại.') +
         '</div>';
       return;
@@ -165,7 +250,7 @@
     container.innerHTML = filtered
       .map(
         (w) =>
-          '<article class="word-card" data-word-id="' + esc(w.id) + '">' +
+          '<article class="word-card word-card-compact" data-word-id="' + esc(w.id) + '">' +
           '  <div class="word-card-top">' +
           '    <div class="word-main-info">' +
           '      <span class="word-en">' + esc(w.word) + '</span>' +
@@ -1123,19 +1208,92 @@
     });
 
     // Deck Bar Actions
+    const openCreateDeckModal = () => {
+      document.getElementById('deck-modal-mode').value = 'create';
+      document.getElementById('modal-deck-title').textContent = 'Tạo bộ đề mới';
+      document.getElementById('deck-name-input').value = '';
+      openModal('modal-deck');
+      document.getElementById('deck-name-input').focus();
+    };
+
     document.getElementById('active-deck-select').addEventListener('change', (e) => {
       Storage.setActiveDeckId(e.target.value);
+      if (openedDeckId) openedDeckId = e.target.value;
       renderDeckSelectors();
       renderWordBank();
     });
 
-    document.getElementById('btn-new-deck').addEventListener('click', () => {
-      document.getElementById('deck-modal-mode').value = 'create';
-      document.getElementById('modal-deck-title').textContent = 'Tạo bộ từ mới';
-      document.getElementById('deck-name-input').value = '';
-      openModal('modal-deck');
-      document.getElementById('deck-name-input').focus();
-    });
+    document.getElementById('btn-new-deck').addEventListener('click', openCreateDeckModal);
+    const btnNewDeckBox = document.getElementById('btn-new-deck-box');
+    if (btnNewDeckBox) btnNewDeckBox.addEventListener('click', openCreateDeckModal);
+
+    const btnCloseDrawer = document.getElementById('btn-close-deck-drawer');
+    if (btnCloseDrawer) {
+      btnCloseDrawer.addEventListener('click', () => {
+        openedDeckId = null;
+        renderWordBank();
+      });
+    }
+
+    const deckBoxesGrid = document.getElementById('deck-boxes-grid');
+    if (deckBoxesGrid) {
+      deckBoxesGrid.addEventListener('click', (e) => {
+        if (e.target.closest('#btn-deck-box-add-tile')) {
+          openCreateDeckModal();
+          return;
+        }
+        const box = e.target.closest('.deck-box-card[data-deck-box-id]');
+        if (!box) return;
+        const deckId = box.getAttribute('data-deck-box-id');
+        if (!deckId) return;
+
+        if (e.target.closest('.btn-box-quiz')) {
+          Storage.setActiveDeckId(deckId);
+          renderDeckSelectors();
+          switchMainTab('quiz');
+          document.getElementById('quiz-source-deck').value = deckId;
+          updateQuizEligibleBadge();
+          return;
+        }
+        if (e.target.closest('.btn-box-rename')) {
+          Storage.setActiveDeckId(deckId);
+          renderDeckSelectors();
+          const active = Storage.getDecks().find((d) => d.id === deckId);
+          document.getElementById('deck-modal-mode').value = 'rename';
+          document.getElementById('modal-deck-title').textContent = 'Đổi tên bộ đề';
+          document.getElementById('deck-name-input').value = active ? active.name : '';
+          openModal('modal-deck');
+          document.getElementById('deck-name-input').focus();
+          return;
+        }
+        if (e.target.closest('.btn-box-delete')) {
+          const active = Storage.getDecks().find((d) => d.id === deckId);
+          if (!confirm('Xóa hộp bộ đề "' + (active ? active.name : '') + '" cùng toàn bộ từ bên trong?')) return;
+          const res = Storage.deleteDeck(deckId);
+          if (!res.ok) {
+            showToast(res.reason, 'warning');
+            return;
+          }
+          if (openedDeckId === deckId) openedDeckId = null;
+          renderDeckSelectors();
+          renderWordBank();
+          showToast('Đã xóa bộ đề.', 'success');
+          return;
+        }
+
+        // Toggle open/collapse this Deck Box
+        Storage.setActiveDeckId(deckId);
+        openedDeckId = openedDeckId === deckId ? null : deckId;
+        document.getElementById('search-words').value = '';
+        document.getElementById('filter-status').value = 'all';
+        renderDeckSelectors();
+        renderWordBank();
+        if (openedDeckId) {
+          const drawerEl = document.getElementById('word-bank-drawer');
+          if (drawerEl) drawerEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      });
+    }
 
     document.getElementById('btn-rename-deck').addEventListener('click', () => {
       const decks = Storage.getDecks();
@@ -1169,10 +1327,11 @@
 
       if (mode === 'create') {
         Storage.createDeck(name);
-        showToast('Đã tạo bộ từ "' + name + '"!', 'success');
+        openedDeckId = null;
+        showToast('📦 Đã tạo hộp bộ đề "' + name + '"!', 'success');
       } else {
         Storage.renameDeck(Storage.getActiveDeckId(), name);
-        showToast('Đã đổi tên bộ từ!', 'success');
+        showToast('Đã đổi tên bộ đề!', 'success');
       }
       closeModal('modal-deck');
       renderDeckSelectors();

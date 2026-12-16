@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261216a" />
+  <link rel="stylesheet" href="styles.css?v=20261216b" />
 </head>
 <body>
   <div class="app-shell">
@@ -349,32 +349,53 @@ serendipity"></textarea>
           </div>
         </section>
 
-        <!-- Word Bank Section -->
-        <section class="card word-bank-card">
-          <div class="word-bank-header">
-            <div class="word-bank-stats" id="word-bank-stats">
-              <span class="stat-pill">Tổng: <strong id="stat-total">0</strong></span>
-              <span class="stat-pill pill-new">Mới: <strong id="stat-new">0</strong></span>
-              <span class="stat-pill pill-learning">Đang ôn: <strong id="stat-learning">0</strong></span>
-              <span class="stat-pill pill-mastered">Đã thuộc: <strong id="stat-mastered">0</strong></span>
+        <!-- Deck Boxes & Collapsible Word Bank Section -->
+        <section class="card deck-boxes-section">
+          <div class="deck-boxes-header">
+            <div>
+              <h2 class="section-title">Các hộp bộ đề (<span id="deck-boxes-count">0</span>)</h2>
+              <p class="section-desc">Mỗi bộ đề nằm gọn trong 1 hộp riêng — bấm vào hộp để mở xem hoặc thu gọn từ vựng.</p>
             </div>
-            <div class="word-bank-tools">
-              <div class="search-box">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                <input type="search" id="search-words" class="input-control input-sm" placeholder="Tìm từ hoặc nghĩa..." />
-              </div>
-              <select id="filter-status" class="select-control select-sm">
-                <option value="all">Tất cả trạng thái</option>
-                <option value="new">Từ mới</option>
-                <option value="learning">Đang ôn / Hay sai</option>
-                <option value="mastered">Đã thuộc</option>
-              </select>
-              <button type="button" class="btn btn-secondary btn-sm" id="btn-export-deck" title="Xuất bộ từ ra file CSV">Xuất CSV</button>
-              <button type="button" class="btn btn-primary btn-sm" id="btn-go-quiz-from-deck">Kiểm tra bộ này →</button>
-            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-new-deck-box">+ Tạo bộ đề mới</button>
           </div>
 
-          <div id="word-list-container" class="word-list-grid"></div>
+          <div id="deck-boxes-grid" class="deck-boxes-grid"></div>
+
+          <!-- Collapsible Word Drawer (only opens when user clicks a Deck Box) -->
+          <div id="word-bank-drawer" class="word-bank-drawer hidden">
+            <div class="drawer-title-bar">
+              <div class="drawer-title-left">
+                <span class="drawer-folder-icon">📂</span>
+                <strong id="drawer-deck-title">Bộ đề</strong>
+                <div class="word-bank-stats" id="word-bank-stats">
+                  <span class="stat-pill">Tổng: <strong id="stat-total">0</strong></span>
+                  <span class="stat-pill pill-new">Mới: <strong id="stat-new">0</strong></span>
+                  <span class="stat-pill pill-learning">Đang ôn: <strong id="stat-learning">0</strong></span>
+                  <span class="stat-pill pill-mastered">Đã thuộc: <strong id="stat-mastered">0</strong></span>
+                </div>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-close-deck-drawer">▲ Thu gọn hộp</button>
+            </div>
+
+            <div class="word-bank-header drawer-tools-row">
+              <div class="word-bank-tools">
+                <div class="search-box">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                  <input type="search" id="search-words" class="input-control input-sm" placeholder="Tìm từ hoặc nghĩa..." />
+                </div>
+                <select id="filter-status" class="select-control select-sm">
+                  <option value="all">Tất cả trạng thái</option>
+                  <option value="new">Từ mới</option>
+                  <option value="learning">Đang ôn / Hay sai</option>
+                  <option value="mastered">Đã thuộc</option>
+                </select>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-export-deck" title="Xuất bộ từ ra file CSV">Xuất CSV</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btn-go-quiz-from-deck">Kiểm tra bộ này →</button>
+              </div>
+            </div>
+
+            <div id="word-list-container" class="word-list-grid word-bank-scroll"></div>
+          </div>
         </section>
       </section>
 
@@ -973,12 +994,12 @@ create policy "own_profile" on public.openvocab_profiles
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
   <!-- Scripts (versioned query string prevents stale GitHub Pages / browser cache) -->
-  <script src="storage.js?v=20261216a"></script>
-  <script src="auth.js?v=20261216a"></script>
-  <script src="dictionary_data.js?v=20261216a"></script>
-  <script src="grammar_data.js?v=20261216a"></script>
-  <script src="extractor.js?v=20261216a"></script>
-  <script src="quiz.js?v=20261216a"></script>
-  <script src="app.js?v=20261216a"></script>
+  <script src="storage.js?v=20261216b"></script>
+  <script src="auth.js?v=20261216b"></script>
+  <script src="dictionary_data.js?v=20261216b"></script>
+  <script src="grammar_data.js?v=20261216b"></script>
+  <script src="extractor.js?v=20261216b"></script>
+  <script src="quiz.js?v=20261216b"></script>
+  <script src="app.js?v=20261216b"></script>
 </body>
 </html>
