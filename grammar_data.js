@@ -13,17 +13,18 @@
       nameEn: 'Present Simple',
       formula: '(+) S + V(s/es) / am-is-are | (-) S + do/does not + V1 | (?) Do/Does + S + V1?',
       forms: [
-        { tag: '+', label: 'V thường', text: 'S + V1 / V(s/es) + O' },
+        { tag: '+', label: 'V thường', text: 'S + V1 (I/số nhiều) / V(s/es) (số ít) + O' },
         { tag: '-', label: 'V thường', text: 'S + do / does + not + V1 + O' },
         { tag: '?', label: 'V thường', text: 'Do / Does + S + V1 + O?' },
-        { tag: 'Be', label: 'To be', text: '(+) S + am/is/are + N/Adj · (-) S + am/is/are not · (?) Am/Is/Are + S...?' }
+        { tag: 'Be', label: 'To be', text: '(+) S + am (I) / is (số ít) / are (số nhiều) · (-) am/is/are not · (?) Am/Is/Are + S...?' }
       ],
       usage: [
-        'Diễn tả thói quen, hành động lặp đi lặp lại hằng ngày.',
+        'Diễn tả thói quen, hành động lặp đi lặp lại thường xuyên.',
         'Diễn tả sự thật hiển nhiên, chân lý, quy luật tự nhiên.',
-        'Diễn tả lịch trình, thời gian biểu cố định (tàu, xe, máy bay, lớp học).'
+        'Diễn tả lịch trình, thời gian biểu cố định, thông báo (tàu, xe, máy bay, lớp học).',
+        'Diễn tả nghề nghiệp, sở thích, nguồn gốc, bình phẩm.'
       ],
-      signals: 'always, usually, often, sometimes, rarely, seldom, never, every day/week/month, once/twice a week',
+      signals: 'always, constantly, usually, often, frequently, sometimes, occasionally, rarely, seldom, hardly, never, ever, every day/week/month, once/twice a week',
       example: 'She goes to work by bus every morning.'
     },
     {
@@ -39,11 +40,11 @@
       ],
       usage: [
         'Hành động đang diễn ra ngay tại thời điểm nói.',
-        'Sự việc mang tính tạm thời xung quanh hiện tại (tuần này, tháng này).',
-        'Kế hoạch chắc chắn trong tương lai gần đã được sắp xếp trước.',
-        'Phàn nàn về thói quen gây khó chịu (dùng với always / constantly).'
+        'Sự việc mang tính tạm thời xung quanh hiện tại hoặc sự thay đổi của thói quen.',
+        'Kế hoạch chắc chắn trong tương lai gần đã được sắp xếp từ trước.',
+        'Sự ca thán, phàn nàn về thói quen gây khó chịu (dùng với always / constantly).'
       ],
-      signals: 'now, right now, at the moment, at present, currently, Look!, Listen!, Keep silent!',
+      signals: 'now, right now, at the moment, at present, currently, Look!, Listen!, Hear!, Keep silent!',
       example: 'Look! The children are playing in the yard.'
     },
     {
@@ -53,17 +54,17 @@
       nameEn: 'Present Perfect',
       formula: '(+) S + have/has + V3/ed | (-) S + have/has + not + V3/ed | (?) Have/Has + S + V3/ed?',
       forms: [
-        { tag: '+', text: 'S + have / has + V3 / V-ed + O' },
+        { tag: '+', text: 'S + have (I/số nhiều) / has (số ít) + V3 / V-ed + O' },
         { tag: '-', text: 'S + have / has + not + V3 / V-ed + O' },
         { tag: '?', text: 'Have / Has + S + V3 / V-ed + O?' }
       ],
       usage: [
-        'Hành động bắt đầu trong quá khứ, kéo dài đến hiện tại (và có thể tiếp tục).',
-        'Hành động đã xảy ra trong quá khứ không rõ thời điểm, hoặc kết quả còn liên quan đến hiện tại.',
-        'Kinh nghiệm, trải nghiệm tính đến nay (ever, never, before, ... times).',
-        'Hành động vừa mới xảy ra (just, recently).'
+        'Hành động bắt đầu trong quá khứ, kéo dài đến hiện tại (và vẫn có khả năng tiếp diễn trong tương lai).',
+        'Hành động đã xảy ra trong quá khứ không rõ thời điểm, hoặc để lại dấu hiệu/hậu quả ở hiện tại.',
+        'Hành động lặp đi lặp lại nhiều lần trong quá khứ (twice, three times, several times...).',
+        'Kinh nghiệm, trải nghiệm tính đến nay (ever, never, before, This is the first time...) hoặc hành động vừa mới xảy ra (just, recently).'
       ],
-      signals: 'already, just, yet, ever, never, since + mốc TG, for + khoảng TG, recently, lately, so far, up to now',
+      signals: 'already, just, yet, ever, never, since + mốc TG, for + khoảng TG, recently, lately, so far, before (cuối câu), up to now / up to present / until now',
       example: 'I have lived in this city for five years.'
     },
     {
@@ -78,10 +79,10 @@
         { tag: '?', text: 'Have / Has + S + been + V-ing + O?' }
       ],
       usage: [
-        'Hành động bắt đầu trong quá khứ và diễn ra liên tục đến hiện tại (nhấn mạnh quá trình & thời lượng).',
+        'Nhấn mạnh khoảng thời gian liên tục của hành động bắt đầu trong quá khứ, kéo dài đến hiện tại (và có thể tiếp diễn trong tương lai).',
         'Hành động vừa mới kết thúc nhưng để lại dấu hiệu/kết quả rõ rệt ở hiện tại.'
       ],
-      signals: 'for + khoảng TG, since + mốc TG, all day/morning/week, how long, lately',
+      signals: 'for + khoảng TG, since + mốc TG, all day/morning/week, almost every day this week, in the past year, how long, lately',
       example: 'She has been studying English all morning.'
     },
     {
@@ -94,14 +95,14 @@
         { tag: '+', label: 'V thường', text: 'S + V2 / V-ed + O' },
         { tag: '-', label: 'V thường', text: 'S + did + not (didn\'t) + V1 + O' },
         { tag: '?', label: 'V thường', text: 'Did + S + V1 + O?' },
-        { tag: 'Be', label: 'To be', text: '(+) S + was/were + N/Adj · (-) S + was/were not · (?) Was/Were + S...?' }
+        { tag: 'Be', label: 'To be', text: '(+) S + was (I/số ít) / were (số nhiều) · (-) was/were not · (?) Was/Were + S...?' }
       ],
       usage: [
-        'Hành động đã xảy ra và chấm dứt hoàn toàn tại một thời điểm xác định trong quá khứ.',
+        'Hành động đã xảy ra và chấm dứt hoàn toàn trong quá khứ, không còn liên quan tới hiện tại.',
         'Chuỗi hành động xảy ra nối tiếp nhau trong quá khứ (kể lại sự việc).',
-        'Thói quen hoặc trạng thái trong quá khứ (nay không còn nữa).'
+        'Hồi ức, kỉ niệm, hoặc thói quen/trạng thái trong quá khứ (nay không còn nữa).'
       ],
-      signals: 'yesterday, last night/week/month/year, ... ago, in 2020, in the past, the day before',
+      signals: 'yesterday, last night/week/month/year, ... ago, in + mốc quá khứ (in 2000, in 2020), in the past, the day before',
       example: 'We visited our grandparents last weekend.'
     },
     {
@@ -116,11 +117,11 @@
         { tag: '?', text: 'Was / Were + S + V-ing + O?' }
       ],
       usage: [
-        'Hành động đang diễn ra tại một thời điểm cụ thể trong quá khứ.',
-        'Hành động đang diễn ra (QKTD) thì có hành động khác xen vào (QKĐ — when).',
+        'Hành động đang diễn ra tại một thời điểm xác định trong quá khứ.',
+        'Hành động đang diễn ra (chia QKTD) thì có hành động khác xen vào (chia QKĐ — when).',
         'Hai hay nhiều hành động xảy ra song song cùng lúc trong quá khứ (while).'
       ],
-      signals: 'at + giờ + thời điểm quá khứ (at 8 p.m. yesterday), at that time, while, when',
+      signals: 'giờ + trạng từ quá khứ (at 8 p.m. yesterday), at this/that time + trạng từ quá khứ (at this time last week), while, when',
       example: 'I was cooking dinner when the phone rang.'
     },
     {
@@ -135,11 +136,11 @@
         { tag: '?', text: 'Had + S + V3 / V-ed + O?' }
       ],
       usage: [
-        'Hành động đã xảy ra và hoàn tất trước một hành động khác trong quá khứ.',
+        'Hành động đã xảy ra và hoàn thành trước một hành động khác trong quá khứ.',
         'Hành động đã hoàn thành trước một mốc thời gian xác định trong quá khứ.',
-        'Dùng trong câu điều kiện loại 3 và câu ước không có thật ở quá khứ.'
+        'Dùng trong câu điều kiện loại 3, câu ước quá khứ và cấu trúc đảo ngữ Hardly + had + S + V3 + when + QKĐ.'
       ],
-      signals: 'before, after, by the time + QKĐ, by + mốc quá khứ, already, until then, as soon as',
+      signals: 'before / by the time (trước chia QKHT, sau chia QKĐ), after (trước chia QKĐ, sau chia QKHT), by + mốc quá khứ, until then, already, as soon as',
       example: 'The train had left before we arrived at the station.'
     },
     {
@@ -154,10 +155,10 @@
         { tag: '?', text: 'Had + S + been + V-ing + O?' }
       ],
       usage: [
-        'Nhấn mạnh khoảng thời gian liên tục của hành động diễn ra cho tới trước một mốc/sự kiện trong quá khứ.',
-        'Giải thích nguyên nhân của một tình trạng hoặc sự việc xảy ra trong quá khứ.'
+        'Nhấn mạnh khoảng thời gian liên tục của hành động đã xảy ra và kết thúc trước một mốc/hành động quá khứ khác.',
+        'Giải thích nguyên nhân của một tình trạng hoặc kết quả còn thấy trong quá khứ.'
       ],
-      signals: 'for + khoảng TG + before/until + QKĐ, all morning/day (trong ngữ cảnh quá khứ)',
+      signals: 'until then, prior to that time, for + khoảng TG + before/when + QKĐ, all morning/day (trong ngữ cảnh quá khứ)',
       example: 'His hair was wet because he had been swimming all morning.'
     },
     {
@@ -170,14 +171,14 @@
         { tag: '+', text: 'S + will / shall + V1 + O' },
         { tag: '-', text: 'S + will not (won\'t) + V1 + O' },
         { tag: '?', text: 'Will + S + V1 + O?' },
-        { tag: 'Lưu ý', text: 'Tương lai gần (có kế hoạch/dẫn chứng): S + am/is/are + going to + V1' }
+        { tag: 'Lưu ý', text: 'Tương lai gần (dự định đã có kế hoạch / dự đoán có căn cứ rõ rệt): S + am/is/are + going to + V1' }
       ],
       usage: [
-        'Quyết định tức thời ngay tại thời điểm nói (chưa lên kế hoạch trước).',
-        'Dự đoán không có căn cứ chắc chắn (thường đi với think, believe, hope, probably).',
-        'Lời hứa, lời đề nghị, yêu cầu hoặc cảnh báo.'
+        'Diễn tả hành động sẽ xảy ra trong tương lai hoặc quyết định tức thời ngay tại lúc nói.',
+        'Dự đoán không có căn cứ chắc chắn (thường đi với think, believe, hope, suppose, probably).',
+        'Lời hứa, lời đề nghị, yêu cầu hoặc cảnh báo (khác với be going to: đã lên kế hoạch trước hoặc có dẫn chứng trước mắt).'
       ],
-      signals: 'tomorrow, next week/month/year, soon, tonight, in + khoảng TG, I think/promise/hope, probably',
+      signals: 'tomorrow, next week/month/year, soon, tonight, in + khoảng TG (in an hour...), I think/promise/hope, probably',
       example: 'I will call you as soon as I get home.'
     },
     {
@@ -192,10 +193,10 @@
         { tag: '?', text: 'Will + S + be + V-ing + O?' }
       ],
       usage: [
-        'Hành động sẽ đang diễn ra tại một thời điểm cụ thể trong tương lai.',
-        'Hành động sẽ đang diễn ra trong tương lai thì có hành động khác xen vào (mệnh đề when dùng HTĐ).'
+        'Hành động đang diễn ra vào một thời điểm cụ thể trong tương lai.',
+        'Hành động sẽ đang diễn ra trong tương lai (chia TLTD) thì có hành động khác xen vào (mệnh đề when/trạng ngữ chia Hiện tại đơn).'
       ],
-      signals: 'at this time tomorrow, at + giờ + ngày tương lai (at 9 a.m. next Monday), when + HTĐ',
+      signals: 'giờ + trạng từ tương lai (at 3 p.m. tomorrow), at this/that time + trạng từ tương lai (at this time next week), when + HTĐ',
       example: 'At 8 p.m. tomorrow, I will be watching my favorite show.'
     },
     {
@@ -210,10 +211,10 @@
         { tag: '?', text: 'Will + S + have + V3 / V-ed + O?' }
       ],
       usage: [
-        'Hành động sẽ hoàn tất trước một mốc thời gian xác định trong tương lai.',
-        'Hành động sẽ hoàn thành trước một sự kiện khác trong tương lai (by the time + HTĐ).'
+        'Hành động sẽ được hoàn thành trước một mốc thời gian xác định trong tương lai.',
+        'Hành động sẽ được hoàn thành trước khi một hành động khác xảy đến trong tương lai (by the time / before + HTĐ).'
       ],
-      signals: 'by + mốc tương lai (by next year, by 5 p.m., by the end of...), by the time + HTĐ, before + mốc tương lai',
+      signals: 'by + mốc tương lai (by next year, by 5 p.m., by the end of...), by then, by the time + HTĐ, before + mốc tương lai / HTĐ',
       example: 'By next June, she will have graduated from university.'
     },
     {
@@ -228,10 +229,10 @@
         { tag: '?', text: 'Will + S + have + been + V-ing + O?' }
       ],
       usage: [
-        'Nhấn mạnh khoảng thời gian liên tục của một hành động tính đến một mốc xác định trong tương lai.',
+        'Nhấn mạnh khoảng thời gian liên tục của hành động sẽ đang xảy ra và tính đến/kết thúc trước một mốc hoặc hành động tương lai khác.',
         'Hành động bắt đầu trước và vẫn tiếp diễn tại mốc tương lai đó.'
       ],
-      signals: 'by + mốc tương lai ... for + khoảng thời gian, by the time + HTĐ ... for ...',
+      signals: 'by + mốc tương lai ... for + khoảng thời gian, by the time + HTĐ ... for + khoảng thời gian',
       example: 'By December, they will have been working here for ten years.'
     }
   ];
@@ -814,8 +815,1658 @@
       options: ['will have been sleeping', 'will be sleeping', 'will sleep', 'have been sleeping'],
       correctIndex: 0,
       explanation: 'Tính đến mốc 7 giờ sáng mai đã ngủ liên tục đủ 10 tiếng → Tương lai hoàn thành tiếp diễn: will have been sleeping.'
+    },
+
+    // ==================== EXPANDED CURATED 12-TENSE BANK (120 TOTAL — 10 PER TENSE) ====================
+    // 1. Present Simple (extra 5 → 10 total)
+    {
+      tenseId: 'present_simple',
+      group: 'present',
+      verbInfo: '',
+      prompt: 'Water _______ (boil) at 100 degrees Celsius under normal atmospheric pressure.',
+      options: ['boils', 'is boiling', 'boiled', 'has boiled'],
+      correctIndex: 0,
+      explanation: 'Quy luật khoa học, sự thật hiển nhiên luôn dùng Hiện tại đơn: "Water" (danh từ không đếm được) → "boils".'
+    },
+    {
+      tenseId: 'present_simple',
+      group: 'present',
+      verbInfo: '',
+      prompt: '_______ your parents _______ (live) in Ho Chi Minh City or Da Nang?',
+      options: ['Do / live', 'Does / live', 'Are / live', 'Did / live'],
+      correctIndex: 0,
+      explanation: 'Câu hỏi Hiện tại đơn với chủ ngữ số nhiều "your parents": Do + S + V1 → "Do / live".'
+    },
+    {
+      tenseId: 'present_simple',
+      group: 'present',
+      verbInfo: 'be – was/were – been',
+      prompt: 'The library _______ (be) always very quiet on Sunday mornings.',
+      options: ['is', 'are', 'was', 'has been'],
+      correctIndex: 0,
+      explanation: 'Hiện tại đơn với động từ To be (dấu hiệu "always"): chủ ngữ số ít "The library" → "is".'
+    },
+    {
+      tenseId: 'present_simple',
+      group: 'present',
+      verbInfo: '',
+      prompt: 'My colleagues _______ (not / work) on Saturdays unless there is an urgent deadline.',
+      options: ['don\'t work', 'doesn\'t work', 'aren\'t working', 'didn\'t work'],
+      correctIndex: 0,
+      explanation: 'Phủ định Hiện tại đơn với chủ ngữ số nhiều "My colleagues": don\'t + V1 → "don\'t work".'
+    },
+    {
+      tenseId: 'present_simple',
+      group: 'present',
+      verbInfo: 'have – had – had',
+      prompt: 'How often _______ Nam _______ (have) English speaking lessons every week?',
+      options: ['does / have', 'do / have', 'does / has', 'is / having'],
+      correctIndex: 0,
+      explanation: 'Câu hỏi Hiện tại đơn ("How often ... every week") với "Nam" (số ít): Does + S + V1 nguyên mẫu → "does / have" (không dùng "has" sau does).'
+    },
+
+    // 2. Present Continuous (extra 6 → 10 total)
+    {
+      tenseId: 'present_continuous',
+      group: 'present',
+      verbInfo: '',
+      prompt: 'Listen! Someone _______ (knock) on the front door.',
+      options: ['is knocking', 'knocks', 'knocked', 'has knocked'],
+      correctIndex: 0,
+      explanation: 'Dấu hiệu "Listen!" chỉ hành động đang diễn ra ngay lúc nói → Hiện tại tiếp diễn: "Someone" (số ít) → "is knocking".'
+    },
+    {
+      tenseId: 'present_continuous',
+      group: 'present',
+      verbInfo: 'take – took – taken',
+      prompt: 'Please don\'t make noise; my sister _______ (take) an online exam right now.',
+      options: ['is taking', 'takes', 'took', 'has taken'],
+      correctIndex: 0,
+      explanation: 'Hành động đang diễn ra ngay hiện tại ("right now", "don\'t make noise") → Hiện tại tiếp diễn: "is taking".'
+    },
+    {
+      tenseId: 'present_continuous',
+      group: 'present',
+      verbInfo: '',
+      prompt: 'We _______ (not / watch) TV at the moment; we are preparing for tomorrow\'s meeting.',
+      options: ['aren\'t watching', 'don\'t watch', 'weren\'t watching', 'haven\'t watched'],
+      correctIndex: 0,
+      explanation: 'Phủ định Hiện tại tiếp diễn (dấu hiệu "at the moment"): S + am/is/are + not + V-ing → "aren\'t watching".'
+    },
+    {
+      tenseId: 'present_continuous',
+      group: 'present',
+      verbInfo: 'meet – met – met',
+      prompt: 'I _______ (meet) my dentist at 4 p.m. this afternoon; I booked the appointment last week.',
+      options: ['am meeting', 'meet', 'met', 'have met'],
+      correctIndex: 0,
+      explanation: 'Kế hoạch tương lai gần đã được sắp xếp, đặt lịch trước ("booked the appointment") dùng Hiện tại tiếp diễn → "am meeting".'
+    },
+    {
+      tenseId: 'present_continuous',
+      group: 'present',
+      verbInfo: 'lose – lost – lost',
+      prompt: 'He is so careless! He _______ (always / lose) his house keys.',
+      options: ['is always losing', 'always lost', 'has always lost', 'was always losing'],
+      correctIndex: 0,
+      explanation: 'Diễn tả sự phàn nàn về thói quen gây khó chịu ở hiện tại dùng Hiện tại tiếp diễn với "always": is always losing.'
+    },
+    {
+      tenseId: 'present_continuous',
+      group: 'present',
+      verbInfo: '',
+      prompt: 'Currently, our company _______ (develop) a new mobile app for English learners.',
+      options: ['is developing', 'develops', 'developed', 'will have developed'],
+      correctIndex: 0,
+      explanation: 'Dấu hiệu "Currently" (hiện nay, đang trong giai đoạn này) dùng Hiện tại tiếp diễn → "is developing".'
+    },
+
+    // 3. Present Perfect (extra 5 → 10 total)
+    {
+      tenseId: 'present_perfect',
+      group: 'present',
+      verbInfo: '',
+      prompt: 'She _______ (not / finish) her science assignment yet.',
+      options: ['hasn\'t finished', 'didn\'t finish', 'isn\'t finishing', 'hadn\'t finished'],
+      correctIndex: 0,
+      explanation: 'Phủ định với "yet" ở cuối câu dùng Hiện tại hoàn thành: S + haven\'t/hasn\'t + V3/ed → "hasn\'t finished".'
+    },
+    {
+      tenseId: 'present_perfect',
+      group: 'present',
+      verbInfo: 'be – was/were – been',
+      prompt: 'This is the first time I _______ (be) to Hoi An Ancient Town.',
+      options: ['have been', 'am', 'was', 'had been'],
+      correctIndex: 0,
+      explanation: 'Cấu trúc "This is the first/second time + S + have/has + V3" dùng Hiện tại hoàn thành → "have been".'
+    },
+    {
+      tenseId: 'present_perfect',
+      group: 'present',
+      verbInfo: '',
+      prompt: 'So far this week, our team _______ (receive) more than fifty positive reviews.',
+      options: ['has received', 'received', 'is receiving', 'had received'],
+      correctIndex: 0,
+      explanation: 'Dấu hiệu "So far" (tính đến thời điểm hiện tại) dùng Hiện tại hoàn thành: "our team" (số ít) → "has received".'
+    },
+    {
+      tenseId: 'present_perfect',
+      group: 'present',
+      verbInfo: 'go – went – gone',
+      prompt: 'Mr. Minh isn\'t at his desk; he _______ (just / go) out for lunch.',
+      options: ['has just gone', 'just went', 'has just went', 'is just going'],
+      correctIndex: 0,
+      explanation: 'Hành động vừa mới xảy ra ("just") và để lại kết quả hiện tại ("isn\'t at his desk") → Hiện tại hoàn thành: has just gone (V3 của go là gone).'
+    },
+    {
+      tenseId: 'present_perfect',
+      group: 'present',
+      verbInfo: '',
+      prompt: 'My uncle _______ (live) in Melbourne for nearly twelve years, and he still loves it there.',
+      options: ['has lived', 'lived', 'is living', 'had lived'],
+      correctIndex: 0,
+      explanation: 'Hành động bắt đầu trong quá khứ kéo dài tới hiện tại ("for nearly twelve years", "still loves it") → Hiện tại hoàn thành: "has lived".'
+    },
+
+    // 4. Present Perfect Continuous (extra 6 → 10 total)
+    {
+      tenseId: 'present_perfect_continuous',
+      group: 'present',
+      verbInfo: '',
+      prompt: 'The ground is completely wet because it _______ (rain) heavily since early morning.',
+      options: ['has been raining', 'rained', 'is raining', 'had been raining'],
+      correctIndex: 0,
+      explanation: 'Kết quả rõ rệt ở hiện tại ("is completely wet") + hành động liên tục ("since early morning") → Hiện tại hoàn thành tiếp diễn: "has been raining".'
+    },
+    {
+      tenseId: 'present_perfect_continuous',
+      group: 'present',
+      verbInfo: '',
+      prompt: 'Why are your clothes covered in paint? — I _______ (paint) the living room all morning.',
+      options: ['have been painting', 'painted', 'am painting', 'had painted'],
+      correctIndex: 0,
+      explanation: 'Giải thích dấu vết hiện tại ("covered in paint") từ hoạt động kéo dài ("all morning") → Hiện tại hoàn thành tiếp diễn: "have been painting".'
+    },
+    {
+      tenseId: 'present_perfect_continuous',
+      group: 'present',
+      verbInfo: '',
+      prompt: 'They _______ (wait) for the airport shuttle bus for over forty minutes now.',
+      options: ['have been waiting', 'waited', 'are waiting', 'had been waiting'],
+      correctIndex: 0,
+      explanation: 'Hành động bắt đầu trước và vẫn đang tiếp diễn đến hiện tại ("for over forty minutes now") → "have been waiting".'
+    },
+    {
+      tenseId: 'present_perfect_continuous',
+      group: 'present',
+      verbInfo: '',
+      prompt: 'Lately, Mai _______ (practice) IELTS speaking every single evening.',
+      options: ['has been practicing', 'practiced', 'had been practicing', 'will be practicing'],
+      correctIndex: 0,
+      explanation: 'Dấu hiệu "Lately" nhấn mạnh quá trình luyện tập lặp đi lặp lại gần đây → Hiện tại hoàn thành tiếp diễn: "has been practicing".'
+    },
+    {
+      tenseId: 'present_perfect_continuous',
+      group: 'present',
+      verbInfo: '',
+      prompt: 'My eyes feel sore because I _______ (stare) at the computer screen since 8 a.m.',
+      options: ['have been staring', 'stared', 'am staring', 'had been staring'],
+      correctIndex: 0,
+      explanation: 'Trạng thái hiện tại ("feel sore") + hành động liên tục từ 8 giờ sáng ("since 8 a.m.") → "have been staring".'
+    },
+    {
+      tenseId: 'present_perfect_continuous',
+      group: 'present',
+      verbInfo: '',
+      prompt: 'How long _______ you _______ (learn) Japanese at this language center?',
+      options: ['have / been learning', 'are / learning', 'did / learn', 'had / been learning'],
+      correctIndex: 0,
+      explanation: 'Hỏi khoảng thời gian liên tục đến nay ("How long") → Hiện tại hoàn thành tiếp diễn: Have + S + been + V-ing.'
+    },
+
+    // 5. Past Simple (extra 5 → 10 total)
+    {
+      tenseId: 'past_simple',
+      group: 'past',
+      verbInfo: 'be – was/were – been',
+      prompt: 'We _______ (be) very excited about the school trip to Hue last summer.',
+      options: ['were', 'was', 'are', 'have been'],
+      correctIndex: 0,
+      explanation: 'Quá khứ đơn với To be (dấu hiệu "last summer"): chủ ngữ số nhiều "We" → "were".'
+    },
+    {
+      tenseId: 'past_simple',
+      group: 'past',
+      verbInfo: 'go – went – gone',
+      prompt: 'She _______ (not / go) to the concert last night because she had a fever.',
+      options: ['didn\'t go', 'didn\'t went', 'wasn\'t go', 'hasn\'t gone'],
+      correctIndex: 0,
+      explanation: 'Phủ định Quá khứ đơn ("last night"): S + didn\'t + V1 nguyên mẫu → "didn\'t go" (không dùng "didn\'t went").'
+    },
+    {
+      tenseId: 'past_simple',
+      group: 'past',
+      verbInfo: 'tell – told – told',
+      prompt: 'My grandfather _______ (tell) us a fascinating story about his childhood two days ago.',
+      options: ['told', 'telled', 'has told', 'was telling'],
+      correctIndex: 0,
+      explanation: 'Dấu hiệu "two days ago" dùng Quá khứ đơn: V2 của "tell" là "told".'
+    },
+    {
+      tenseId: 'past_simple',
+      group: 'past',
+      verbInfo: 'sit – sat – sat',
+      prompt: 'He opened the door, walked into the room, and _______ (sit) down quietly.',
+      options: ['sat', 'was sitting', 'had sat', 'sits'],
+      correctIndex: 0,
+      explanation: 'Chuỗi hành động xảy ra nối tiếp nhau trong quá khứ ("opened ... walked ... and sat") đều chia Quá khứ đơn → "sat".'
+    },
+    {
+      tenseId: 'past_simple',
+      group: 'past',
+      verbInfo: 'build – built – built',
+      prompt: 'Local craftsmen _______ (build) this historic wooden bridge in 1895.',
+      options: ['built', 'builded', 'have built', 'were building'],
+      correctIndex: 0,
+      explanation: 'Năm cụ thể trong quá khứ ("in 1895") dùng Quá khứ đơn: V2 của "build" là "built".'
+    },
+
+    // 6. Past Continuous (extra 6 → 10 total)
+    {
+      tenseId: 'past_continuous',
+      group: 'past',
+      verbInfo: '',
+      prompt: 'She _______ (walk) home from work when it suddenly started to pour.',
+      options: ['was walking', 'walked', 'has walked', 'is walking'],
+      correctIndex: 0,
+      explanation: 'Hành động đang diễn ra ("was walking") thì có hành động khác cắt ngang ("started") → Quá khứ tiếp diễn.'
+    },
+    {
+      tenseId: 'past_continuous',
+      group: 'past',
+      verbInfo: 'read – read – read',
+      prompt: 'While I was washing the dishes, my brother _______ (read) a comic book.',
+      options: ['was reading', 'read', 'has been reading', 'reads'],
+      correctIndex: 0,
+      explanation: 'Hai hành động xảy ra song song cùng lúc trong quá khứ (dùng với "While") → cả hai chia Quá khứ tiếp diễn: "was reading".'
+    },
+    {
+      tenseId: 'past_continuous',
+      group: 'past',
+      verbInfo: '',
+      prompt: 'What _______ you _______ (do) at 9 o\'clock yesterday evening when the power went out?',
+      options: ['were / doing', 'did / do', 'are / doing', 'have / done'],
+      correctIndex: 0,
+      explanation: 'Hỏi hành động đang diễn ra tại thời điểm cụ thể trong quá khứ ("at 9 o\'clock yesterday evening") → "were / doing".'
+    },
+    {
+      tenseId: 'past_continuous',
+      group: 'past',
+      verbInfo: '',
+      prompt: 'Sorry I missed your call; I _______ (not / pay) attention to my phone at that time.',
+      options: ['wasn\'t paying', 'didn\'t pay', 'am not paying', 'haven\'t paid'],
+      correctIndex: 0,
+      explanation: 'Phủ định Quá khứ tiếp diễn tại một thời điểm quá khứ ("at that time"): was/were + not + V-ing → "wasn\'t paying".'
+    },
+    {
+      tenseId: 'past_continuous',
+      group: 'past',
+      verbInfo: '',
+      prompt: 'The students _______ (discuss) the group project enthusiastically when the teacher entered.',
+      options: ['were discussing', 'discussed', 'have discussed', 'are discussing'],
+      correctIndex: 0,
+      explanation: 'Hành động đang xảy ra (số nhiều "The students") thì giáo viên bước vào ("entered") → "were discussing".'
+    },
+    {
+      tenseId: 'past_continuous',
+      group: 'past',
+      verbInfo: 'drive – drove – driven',
+      prompt: 'At 7:15 a.m. yesterday, Mr. Tuan _______ (drive) his children to school.',
+      options: ['was driving', 'drove', 'has driven', 'is driving'],
+      correctIndex: 0,
+      explanation: 'Có giờ cụ thể trong quá khứ ("At 7:15 a.m. yesterday") dùng Quá khứ tiếp diễn → "was driving".'
+    },
+
+    // 7. Past Perfect (extra 5 → 10 total)
+    {
+      tenseId: 'past_perfect',
+      group: 'past',
+      verbInfo: 'see – saw – seen',
+      prompt: 'Until that trip in 2019, she _______ (never / see) snow in real life.',
+      options: ['had never seen', 'has never seen', 'never saw', 'had never saw'],
+      correctIndex: 0,
+      explanation: 'Trải nghiệm tính đến trước một mốc quá khứ ("Until that trip in 2019") dùng Quá khứ hoàn thành: had + V3 ("seen").'
+    },
+    {
+      tenseId: 'past_perfect',
+      group: 'past',
+      verbInfo: '',
+      prompt: 'By 2018, the small startup _______ (open) five branches across Southeast Asia.',
+      options: ['had opened', 'has opened', 'opened', 'was opening'],
+      correctIndex: 0,
+      explanation: 'Dấu hiệu "By + mốc thời gian trong quá khứ (By 2018)" dùng Quá khứ hoàn thành → "had opened".'
+    },
+    {
+      tenseId: 'past_perfect',
+      group: 'past',
+      verbInfo: '',
+      prompt: 'If he _______ (study) harder for the test, he would have passed easily.',
+      options: ['had studied', 'studied', 'has studied', 'would study'],
+      correctIndex: 0,
+      explanation: 'Câu điều kiện loại 3 (mệnh đề chính "would have passed"): mệnh đề If dùng Quá khứ hoàn thành → "had studied".'
+    },
+    {
+      tenseId: 'past_perfect',
+      group: 'past',
+      verbInfo: 'meet – met – met',
+      prompt: 'Before she moved to Da Nang, she _______ (not / meet) anyone from central Vietnam.',
+      options: ['hadn\'t met', 'hasn\'t met', 'didn\'t met', 'wasn\'t meeting'],
+      correctIndex: 0,
+      explanation: 'Phủ định Quá khứ hoàn thành trước mệnh đề "Before + quá khứ đơn": hadn\'t + V3 ("met").'
+    },
+    {
+      tenseId: 'past_perfect',
+      group: 'past',
+      verbInfo: 'begin – began – begun',
+      prompt: 'When we got to the cinema, the movie _______ (already / begin) ten minutes earlier.',
+      options: ['had already begun', 'had already began', 'has already begun', 'was already beginning'],
+      correctIndex: 0,
+      explanation: 'Phim đã bắt đầu TRƯỚC lúc chúng tôi tới rạp ("got to the cinema") → Quá khứ hoàn thành: had + V3 ("begun").'
+    },
+
+    // 8. Past Perfect Continuous (extra 6 → 10 total)
+    {
+      tenseId: 'past_perfect_continuous',
+      group: 'past',
+      verbInfo: '',
+      prompt: 'The streets were flooded yesterday morning because it _______ (rain) all night.',
+      options: ['had been raining', 'has been raining', 'is raining', 'rained'],
+      correctIndex: 0,
+      explanation: 'Nguyên nhân kéo dài ("all night") dẫn đến tình trạng trong quá khứ ("were flooded yesterday morning") → Quá khứ hoàn thành tiếp diễn.'
+    },
+    {
+      tenseId: 'past_perfect_continuous',
+      group: 'past',
+      verbInfo: '',
+      prompt: 'They _______ (search) for the lost dog for three hours before a neighbor finally found it.',
+      options: ['had been searching', 'have been searching', 'are searching', 'will have been searching'],
+      correctIndex: 0,
+      explanation: 'Nhấn mạnh khoảng thời gian liên tục ("for three hours") trước sự việc quá khứ ("before ... found") → "had been searching".'
+    },
+    {
+      tenseId: 'past_perfect_continuous',
+      group: 'past',
+      verbInfo: '',
+      prompt: 'Her voice was hoarse because she _______ (sing) at the rehearsal all afternoon.',
+      options: ['had been singing', 'has been singing', 'sings', 'was sung'],
+      correctIndex: 0,
+      explanation: 'Dấu hiệu quá khứ ("was hoarse") là kết quả của hành động kéo dài trước đó ("all afternoon") → "had been singing".'
+    },
+    {
+      tenseId: 'past_perfect_continuous',
+      group: 'past',
+      verbInfo: '',
+      prompt: 'How long _______ he _______ (work) at that bank before he decided to start his own business?',
+      options: ['had / been working', 'has / been working', 'was / working', 'did / work'],
+      correctIndex: 0,
+      explanation: 'Hỏi khoảng thời gian liên tục tính đến trước một mốc quá khứ ("before he decided") → "had / been working".'
+    },
+    {
+      tenseId: 'past_perfect_continuous',
+      group: 'past',
+      verbInfo: '',
+      prompt: 'By the time the rescue team reached the cabin, the hikers _______ (wait) in the cold for six hours.',
+      options: ['had been waiting', 'have been waiting', 'were waited', 'will have been waiting'],
+      correctIndex: 0,
+      explanation: 'Dấu hiệu "By the time + quá khứ đơn" kết hợp "for six hours" → Quá khứ hoàn thành tiếp diễn: "had been waiting".'
+    },
+    {
+      tenseId: 'past_perfect_continuous',
+      group: 'past',
+      verbInfo: '',
+      prompt: 'She got a promotion because she _______ (manage) the toughest client accounts for two years.',
+      options: ['had been managing', 'has been managing', 'is managing', 'manages'],
+      correctIndex: 0,
+      explanation: 'Nhấn mạnh quá trình làm việc liên tục 2 năm trước thời điểm được thăng chức ("got a promotion") → "had been managing".'
+    },
+
+    // 9. Future Simple (extra 6 → 10 total)
+    {
+      tenseId: 'future_simple',
+      group: 'future',
+      verbInfo: '',
+      prompt: 'That suitcase looks really heavy! Let me help — I _______ (carry) it upstairs for you.',
+      options: ['will carry', 'carried', 'have carried', 'will carrying'],
+      correctIndex: 0,
+      explanation: 'Lời đề nghị giúp đỡ tức thời ngay tại lúc nói dùng Tương lai đơn: will + V1 → "will carry".'
+    },
+    {
+      tenseId: 'future_simple',
+      group: 'future',
+      verbInfo: 'tell – told – told',
+      prompt: 'I promise I _______ (not / tell) anyone your secret.',
+      options: ['won\'t tell', 'won\'t told', 'don\'t tell', 'didn\'t tell'],
+      correctIndex: 0,
+      explanation: 'Lời hứa phủ định ("I promise") dùng Tương lai đơn: will not (won\'t) + V1 → "won\'t tell".'
+    },
+    {
+      tenseId: 'future_simple',
+      group: 'future',
+      verbInfo: '',
+      prompt: '_______ you _______ (help) me check the pronunciation of these new words?',
+      options: ['Will / help', 'Did / help', 'Have / helped', 'Are / help'],
+      correctIndex: 0,
+      explanation: 'Lời nhờ vả, yêu cầu lịch sự dùng câu hỏi Tương lai đơn: Will + S + V1 → "Will / help".'
+    },
+    {
+      tenseId: 'future_simple',
+      group: 'future',
+      verbInfo: '',
+      prompt: 'I believe renewable energy _______ (replace) most fossil fuels in the future.',
+      options: ['will replace', 'replaced', 'will replaced', 'is replacing'],
+      correctIndex: 0,
+      explanation: 'Dự đoán dựa trên quan điểm cá nhân ("I believe ... in the future") dùng Tương lai đơn → "will replace".'
+    },
+    {
+      tenseId: 'future_simple',
+      group: 'future',
+      verbInfo: '',
+      prompt: 'Hurry up, or you _______ (miss) the opening speech of the conference!',
+      options: ['will miss', 'missed', 'have missed', 'will missing'],
+      correctIndex: 0,
+      explanation: 'Lời cảnh báo ("Hurry up, or...") dùng Tương lai đơn: will + V1 → "will miss".'
+    },
+    {
+      tenseId: 'future_simple',
+      group: 'future',
+      verbInfo: 'be – was/were – been',
+      prompt: 'The weather forecast says it _______ (probably / be) sunny this weekend.',
+      options: ['will probably be', 'probably was', 'has probably been', 'will probably being'],
+      correctIndex: 0,
+      explanation: 'Dự đoán có "probably" cho tương lai ("this weekend") dùng Tương lai đơn: will + (trạng từ) + V1 → "will probably be".'
+    },
+
+    // 10. Future Continuous (extra 6 → 10 total)
+    {
+      tenseId: 'future_continuous',
+      group: 'future',
+      verbInfo: '',
+      prompt: 'At this time tomorrow, our class _______ (present) our final research projects.',
+      options: ['will be presenting', 'will present', 'presented', 'has been presenting'],
+      correctIndex: 0,
+      explanation: 'Dấu hiệu "At this time tomorrow" dùng Tương lai tiếp diễn: will + be + V-ing → "will be presenting".'
+    },
+    {
+      tenseId: 'future_continuous',
+      group: 'future',
+      verbInfo: '',
+      prompt: 'At 10 a.m. next Monday, the CEO _______ (attend) a virtual conference with Japanese partners.',
+      options: ['will be attending', 'will attend', 'attended', 'has attended'],
+      correctIndex: 0,
+      explanation: 'Giờ cụ thể trong tương lai ("At 10 a.m. next Monday") dùng Tương lai tiếp diễn → "will be attending".'
+    },
+    {
+      tenseId: 'future_continuous',
+      group: 'future',
+      verbInfo: '',
+      prompt: 'Please come by after 8 p.m.; we _______ (not / have) dinner anymore by then, we\'ll be free.',
+      options: ['won\'t be having', 'don\'t have', 'didn\'t have', 'haven\'t had'],
+      correctIndex: 0,
+      explanation: 'Phủ định Tương lai tiếp diễn (hành động sẽ không còn đang diễn ra tại thời điểm tương lai): won\'t + be + V-ing.'
+    },
+    {
+      tenseId: 'future_continuous',
+      group: 'future',
+      verbInfo: '',
+      prompt: 'This time next month, Linh _______ (relax) on a quiet beach in Phu Quoc.',
+      options: ['will be relaxing', 'will relax', 'relaxed', 'has relaxed'],
+      correctIndex: 0,
+      explanation: 'Dấu hiệu "This time next month" chỉ hành động sẽ đang diễn ra ở tương lai → "will be relaxing".'
+    },
+    {
+      tenseId: 'future_continuous',
+      group: 'future',
+      verbInfo: '',
+      prompt: 'When you wake up tomorrow morning, I _______ (already / jog) around Hoan Kiem Lake.',
+      options: ['will already be jogging', 'already jogged', 'have already jogged', 'will already jogged'],
+      correctIndex: 0,
+      explanation: 'Hành động sẽ đang diễn ra khi một sự việc khác xảy ra ở tương lai ("When you wake up") → Tương lai tiếp diễn.'
+    },
+    {
+      tenseId: 'future_continuous',
+      group: 'future',
+      verbInfo: '',
+      prompt: '_______ you _______ (use) your laptop at 7 p.m. tonight? I need to print a document.',
+      options: ['Will / be using', 'Did / use', 'Have / used', 'Are / use'],
+      correctIndex: 0,
+      explanation: 'Câu hỏi Tương lai tiếp diễn (hỏi lịch sự về dự định tại giờ cụ thể tối nay): Will + S + be + V-ing?'
+    },
+
+    // 11. Future Perfect (extra 6 → 10 total)
+    {
+      tenseId: 'future_perfect',
+      group: 'future',
+      verbInfo: '',
+      prompt: 'By 2030, scientists _______ (discover) cleaner ways to store solar energy.',
+      options: ['will have discovered', 'will discover', 'discovered', 'have discovered'],
+      correctIndex: 0,
+      explanation: 'Dấu hiệu "By + năm trong tương lai (By 2030)" dùng Tương lai hoàn thành: will + have + V3/ed.'
+    },
+    {
+      tenseId: 'future_perfect',
+      group: 'future',
+      verbInfo: '',
+      prompt: 'By the time we reach the hotel, the receptionist _______ (prepare) our room keys.',
+      options: ['will have prepared', 'will prepare', 'prepared', 'had prepared'],
+      correctIndex: 0,
+      explanation: 'Dấu hiệu "By the time + Hiện tại đơn" → mệnh đề chính dùng Tương lai hoàn thành: "will have prepared".'
+    },
+    {
+      tenseId: 'future_perfect',
+      group: 'future',
+      verbInfo: '',
+      prompt: 'I\'m afraid we _______ (not / complete) all the edits before Friday\'s deadline.',
+      options: ['won\'t have completed', 'haven\'t completed', 'didn\'t complete', 'hadn\'t completed'],
+      correctIndex: 0,
+      explanation: 'Phủ định Tương lai hoàn thành (trước hạn chót tương lai "before Friday\'s deadline"): won\'t + have + V3/ed.'
+    },
+    {
+      tenseId: 'future_perfect',
+      group: 'future',
+      verbInfo: '',
+      prompt: 'By the end of this year, Tuan _______ (save) enough money to buy a new motorbike.',
+      options: ['will have saved', 'will be saving', 'saved', 'has saved'],
+      correctIndex: 0,
+      explanation: 'Dấu hiệu "By the end of this year" chỉ hành động hoàn tất trước mốc tương lai → "will have saved".'
+    },
+    {
+      tenseId: 'future_perfect',
+      group: 'future',
+      verbInfo: 'leave – left – left',
+      prompt: 'Hurry! By the time we get to the gate, the plane _______ (already / leave).',
+      options: ['will already have left', 'will already left', 'has already left', 'had already left'],
+      correctIndex: 0,
+      explanation: 'Cấu trúc "By the time + Hiện tại đơn" → Tương lai hoàn thành: will + have + V3 ("left").'
+    },
+    {
+      tenseId: 'future_perfect',
+      group: 'future',
+      verbInfo: '',
+      prompt: '_______ she _______ (submit) her scholarship application before midnight tonight?',
+      options: ['Will / have submitted', 'Will / submitted', 'Has / submitted', 'Had / submitted'],
+      correctIndex: 0,
+      explanation: 'Câu hỏi Tương lai hoàn thành ("before midnight tonight"): Will + S + have + V3/ed?'
+    },
+
+    // 12. Future Perfect Continuous (extra 6 → 10 total)
+    {
+      tenseId: 'future_perfect_continuous',
+      group: 'future',
+      verbInfo: '',
+      prompt: 'By next month, our neighbors _______ (live) in this apartment building for twenty years.',
+      options: ['will have been living', 'will be living', 'have been living', 'had been living'],
+      correctIndex: 0,
+      explanation: 'Kết hợp "By + mốc tương lai (By next month)" và "for + khoảng thời gian (for twenty years)" → Tương lai hoàn thành tiếp diễn.'
+    },
+    {
+      tenseId: 'future_perfect_continuous',
+      group: 'future',
+      verbInfo: '',
+      prompt: 'By 8 p.m. tonight, she _______ (study) for her medical entrance exam for six straight hours.',
+      options: ['will have been studying', 'will study', 'will be studying', 'has been studying'],
+      correctIndex: 0,
+      explanation: 'Mốc tương lai ("By 8 p.m. tonight") + khoảng thời gian liên tục ("for six straight hours") → "will have been studying".'
+    },
+    {
+      tenseId: 'future_perfect_continuous',
+      group: 'future',
+      verbInfo: '',
+      prompt: 'By the time he retires next year, Dr. Hung _______ (practice) medicine for thirty-five years.',
+      options: ['will have been practicing', 'will practice', 'has been practicing', 'had been practicing'],
+      correctIndex: 0,
+      explanation: 'Cấu trúc "By the time + HTĐ ... for 35 years" nhấn mạnh quá trình liên tục → "will have been practicing".'
+    },
+    {
+      tenseId: 'future_perfect_continuous',
+      group: 'future',
+      verbInfo: '',
+      prompt: 'By next summer, the two companies _______ (collaborate) on green tech projects for a decade.',
+      options: ['will have been collaborating', 'will collaborate', 'will be collaborating', 'have been collaborating'],
+      correctIndex: 0,
+      explanation: 'Dấu hiệu "By next summer ... for a decade" dùng Tương lai hoàn thành tiếp diễn: will + have + been + V-ing.'
+    },
+    {
+      tenseId: 'future_perfect_continuous',
+      group: 'future',
+      verbInfo: '',
+      prompt: 'By noon, the volunteers _______ (clean) the beach for four hours without a break.',
+      options: ['will have been cleaning', 'will clean', 'will be cleaning', 'had been cleaning'],
+      correctIndex: 0,
+      explanation: 'Tính đến mốc tương lai ("By noon") đã làm liên tục 4 tiếng ("for four hours without a break") → "will have been cleaning".'
+    },
+    {
+      tenseId: 'future_perfect_continuous',
+      group: 'future',
+      verbInfo: '',
+      prompt: 'By the end of this semester, we _______ (learn) academic writing together for nine months.',
+      options: ['will have been learning', 'will learn', 'have been learning', 'were learning'],
+      correctIndex: 0,
+      explanation: 'Dấu hiệu "By the end of this semester ... for nine months" → Tương lai hoàn thành tiếp diễn: "will have been learning".'
     }
   ];
+
+  // ==================== IELTS CHUYÊN ĐỀ THÌ ĐỘNG TỪ — 100 CURATED MCQ QUESTIONS (ADDED, KEEPING ALL OLD QUESTIONS) ====================
+  const IELTS_TENSE_QUESTIONS = [
+    // --- Present Tenses (28 câu — từ Exercise 5 & Test 1 / Exercise 6) ---
+    {
+      tenseId: 'present_continuous',
+      group: 'present',
+      source: 'ielts',
+      verbInfo: '',
+      prompt: 'We can go out now. It _______ anymore.',
+      options: ['isn\'t raining', 'rains', 'has rained', 'has been raining'],
+      correctIndex: 0,
+      explanation: 'Hiện tại tiếp diễn phủ định ("now", "anymore") chỉ sự việc không còn đang diễn ra ngay lúc nói → "isn\'t raining".'
+    },
+    {
+      tenseId: 'present_simple',
+      group: 'present',
+      source: 'ielts',
+      verbInfo: 'do – did – done',
+      prompt: 'What _______ in your spare time? Do you have any hobbies?',
+      options: ['do you do', 'are you doing', 'have you done', 'have you been doing'],
+      correctIndex: 0,
+      explanation: 'Hỏi thói quen, sở thích hằng ngày ("in your spare time", "hobbies") dùng Hiện tại đơn → "do you do".'
+    },
+    {
+      tenseId: 'present_simple',
+      group: 'present',
+      source: 'ielts',
+      verbInfo: '',
+      prompt: 'Mary usually _______ me on Fridays, but she didn\'t call last Friday.',
+      options: ['calls', 'is calling', 'have called', 'have been calling'],
+      correctIndex: 0,
+      explanation: 'Thói quen lặp đi lặp lại ("usually", "on Fridays") dùng Hiện tại đơn với chủ ngữ số ít "Mary" → "calls".'
+    },
+    {
+      tenseId: 'present_continuous',
+      group: 'present',
+      source: 'ielts',
+      verbInfo: '',
+      prompt: 'What is that noise? What _______?',
+      options: ['is happening', 'have been happening', 'have happened', 'had happened'],
+      correctIndex: 0,
+      explanation: 'Hỏi sự việc đang xảy ra ngay tại thời điểm nghe thấy tiếng ồn ("What is that noise?") → Hiện tại tiếp diễn: "is happening".'
+    },
+    {
+      tenseId: 'present_simple',
+      group: 'present',
+      source: 'ielts',
+      verbInfo: '',
+      prompt: 'It\'s usually dry here at this time of the year. It _______ much.',
+      options: ['doesn\'t rain', 'isn\'t raining', 'hasn\'t rained', 'hasn\'t been raining'],
+      correctIndex: 0,
+      explanation: 'Sự thật/quy luật thời tiết thường thấy hằng năm ("usually ... at this time of the year") dùng Hiện tại đơn → "doesn\'t rain".'
+    },
+    {
+      tenseId: 'present_continuous',
+      group: 'present',
+      source: 'ielts',
+      verbInfo: 'wear – wore – worn',
+      prompt: 'Look! That man over there _______ the same sweater as you.',
+      options: ['is wearing', 'wears', 'has worn', 'have been wearing'],
+      correctIndex: 0,
+      explanation: 'Dấu hiệu "Look!" chỉ hành động đang diễn ra ngay trước mắt → Hiện tại tiếp diễn: "is wearing".'
+    },
+    {
+      tenseId: 'present_continuous',
+      group: 'present',
+      source: 'ielts',
+      verbInfo: 'be – was/were – been',
+      prompt: 'I wonder why Jim _______ so nice to me today. He isn\'t usually like that.',
+      options: ['is being', 'is', 'have been', 'have being'],
+      correctIndex: 0,
+      explanation: 'Cấu trúc "am/is/are + being + Adj" diễn tả cách cư xử tạm thời khác thường ngay hôm nay ("today", "isn\'t usually like that") → "is being".'
+    },
+    {
+      tenseId: 'present_continuous',
+      group: 'present',
+      source: 'ielts',
+      verbInfo: 'begin – began – begun',
+      prompt: 'Mary wasn\'t happy with her new job at first, but she _______ to like it now.',
+      options: ['is beginning', 'begins', 'have begun', 'have been beginning'],
+      correctIndex: 0,
+      explanation: 'Diễn tả sự chuyển biến, thay đổi đang diễn ra ở hiện tại ("now") → Hiện tại tiếp diễn: "is beginning".'
+    },
+    {
+      tenseId: 'present_perfect',
+      group: 'present',
+      source: 'ielts',
+      verbInfo: 'be – was/were – been',
+      prompt: 'This is a nice restaurant, isn\'t it? Is this the first time you _______ here?',
+      options: ['have been', 'are', 'are being', 'have being'],
+      correctIndex: 0,
+      explanation: 'Cấu trúc "Is this the first time + S + have/has + V3?" dùng Hiện tại hoàn thành → "have been".'
+    },
+    {
+      tenseId: 'present_perfect_continuous',
+      group: 'present',
+      source: 'ielts',
+      verbInfo: '',
+      prompt: '"You look tired." — "Yes, I _______ basketball."',
+      options: ['have been playing', 'plays', 'is playing', 'have played'],
+      correctIndex: 0,
+      explanation: 'Giải thích dấu hiệu hiện tại ("You look tired") do một hoạt động vừa diễn ra liên tục → Hiện tại hoàn thành tiếp diễn: "have been playing".'
+    },
+    {
+      tenseId: 'present_perfect',
+      group: 'present',
+      source: 'ielts',
+      verbInfo: 'see – saw – seen',
+      prompt: 'I would like to see Tina again. It\'s been a long time _______.',
+      options: ['since I saw her', 'that I didn\'t see her', 'for I didn\'t see her', 'until I saw her'],
+      correctIndex: 0,
+      explanation: 'Cấu trúc chuẩn: "It has been + khoảng thời gian + since + S + V2/ed (Quá khứ đơn)" → "since I saw her".'
+    },
+    {
+      tenseId: 'present_perfect',
+      group: 'present',
+      source: 'ielts',
+      verbInfo: '',
+      prompt: 'Bob and Alice have been married _______.',
+      options: ['for 20 years', 'since 20 years', 'that 20 years', 'when 20 years'],
+      correctIndex: 0,
+      explanation: 'Hiện tại hoàn thành đi với "for + khoảng thời gian" ("for 20 years"), còn "since" đi với mốc thời gian.'
+    },
+    {
+      tenseId: 'present_perfect',
+      group: 'present',
+      source: 'ielts',
+      verbInfo: 'be – was/were – been',
+      prompt: 'The house at the end of the street which _______ empty for years has been sold.',
+      options: ['has been', 'is', 'have been', 'is being'],
+      correctIndex: 0,
+      explanation: 'Chủ ngữ số ít "The house" + "for years" dùng Hiện tại hoàn thành → "has been".'
+    },
+    {
+      tenseId: 'present_simple',
+      group: 'present',
+      source: 'ielts',
+      verbInfo: '',
+      prompt: 'All right, you\'ll try to fix the television! But I _______ you know what you\'re doing.',
+      options: ['hope', 'is hoping', 'have hoped', 'have been hoping'],
+      correctIndex: 0,
+      explanation: '"hope" là động từ chỉ trạng thái/mong muốn ở hiện tại, thường dùng Hiện tại đơn → "hope".'
+    },
+    {
+      tenseId: 'present_simple',
+      group: 'present',
+      source: 'ielts',
+      verbInfo: 'find – found – found',
+      prompt: 'They\'ve faxed me I should stay till they _______ a replacement. Well, last time it took two weeks.',
+      options: ['find', 'will find', 'found', 'had found'],
+      correctIndex: 0,
+      explanation: 'Trong mệnh đề trạng ngữ chỉ thời gian tương lai (sau till/until/when/as soon as) KHÔNG dùng "will" mà chia Hiện tại đơn → "find".'
+    },
+    {
+      tenseId: 'present_continuous',
+      group: 'present',
+      source: 'ielts',
+      verbInfo: 'read – read – read',
+      prompt: 'Don\'t talk to him while he _______.',
+      options: ['is reading', 'reads', 'have read', 'have been reading'],
+      correctIndex: 0,
+      explanation: 'Câu mệnh lệnh ở hiện tại + "while" chỉ hành động đang diễn ra → Hiện tại tiếp diễn: "is reading".'
+    },
+    {
+      tenseId: 'present_perfect_continuous',
+      group: 'present',
+      source: 'ielts',
+      verbInfo: '',
+      prompt: '"Your house is very beautiful. How long _______ you _______ here?" — "Nearly ten years."',
+      options: ['have / been living', 'did / live', 'do / live', 'is / living'],
+      correctIndex: 0,
+      explanation: 'Hỏi khoảng thời gian đã và đang sống tính đến hiện tại ("How long ... Nearly ten years") → "have / been living".'
+    },
+    {
+      tenseId: 'present_perfect',
+      group: 'present',
+      source: 'ielts',
+      verbInfo: 'go – went – gone',
+      prompt: 'I _______ to the movies for ages. We used to go a lot.',
+      options: ['haven\'t gone', 'didn\'t go', 'isn\'t going', 'hadn\'t gone'],
+      correctIndex: 0,
+      explanation: 'Dấu hiệu "for ages" (từ lâu rồi tính đến hiện tại) dùng Hiện tại hoàn thành → "haven\'t gone".'
+    },
+    {
+      tenseId: 'present_continuous',
+      group: 'present',
+      source: 'ielts',
+      verbInfo: 'go – went – gone',
+      prompt: 'Why are you putting on your coat? _______ you _______ out?',
+      options: ['Are / going', 'Do / go', 'Have / gone', 'Had / gone'],
+      correctIndex: 0,
+      explanation: 'Hỏi dự định sắp làm ngay lập tức dựa vào hành động đang mặc áo khoác ("putting on your coat") → Hiện tại tiếp diễn: "Are / going".'
+    },
+    {
+      tenseId: 'present_perfect_continuous',
+      group: 'present',
+      source: 'ielts',
+      verbInfo: '',
+      prompt: 'Ann is very tired. She _______ tennis for three hours.',
+      options: ['has been playing', 'is playing', 'will play', 'plays'],
+      correctIndex: 0,
+      explanation: 'Kết quả hiện tại ("is very tired") do hành động kéo dài liên tục ("for three hours") → "has been playing".'
+    },
+    {
+      tenseId: 'present_perfect_continuous',
+      group: 'present',
+      source: 'ielts',
+      verbInfo: 'feel – felt – felt',
+      prompt: 'I _______ well lately. Maybe I should go to the doctor.',
+      options: ['haven\'t been feeling', 'didn\'t feel', 'won\'t feel', 'am not feeling'],
+      correctIndex: 0,
+      explanation: 'Dấu hiệu "lately" (gần đây) nhấn mạnh tình trạng kéo dài đến hiện tại → Hiện tại hoàn thành tiếp diễn: "haven\'t been feeling".'
+    },
+    {
+      tenseId: 'present_perfect_continuous',
+      group: 'present',
+      source: 'ielts',
+      verbInfo: 'do – did – done',
+      prompt: 'I _______ my homework for two hours, but I _______ yet.',
+      options: ['have been doing / haven\'t finished', 'have done / haven\'t finished', 'is doing / isn\'t finishing', 'will do / will not finish'],
+      correctIndex: 0,
+      explanation: 'Vế 1 nhấn mạnh quá trình làm bài kéo dài 2 tiếng chưa xong → "have been doing"; vế 2 có "yet" → Hiện tại hoàn thành phủ định "haven\'t finished".'
+    },
+    {
+      tenseId: 'present_perfect',
+      group: 'present',
+      source: 'ielts',
+      verbInfo: 'cut – cut – cut',
+      prompt: 'Melanie _______ her hand. It\'s bleeding heavily.',
+      options: ['has cut', 'is cutting', 'cut', 'cuts'],
+      correctIndex: 0,
+      explanation: 'Hành động vừa xảy ra để lại hậu quả rõ rệt ở hiện tại ("It\'s bleeding heavily") → Hiện tại hoàn thành: "has cut".'
+    },
+    {
+      tenseId: 'present_perfect',
+      group: 'present',
+      source: 'ielts',
+      verbInfo: '',
+      prompt: '"When will Mary be able to leave hospital?" — "Don\'t be so impatient. We cannot release her before we _______ the last test."',
+      options: ['have completed', 'will have completed', 'will complete', 'completed'],
+      correctIndex: 0,
+      explanation: 'Trong mệnh đề thời gian tương lai sau "before", không dùng "will"; dùng Hiện tại hoàn thành "have completed" để nhấn mạnh hoàn tất trước rồi mới cho xuất viện.'
+    },
+    {
+      tenseId: 'present_perfect_continuous',
+      group: 'present',
+      source: 'ielts',
+      verbInfo: '',
+      prompt: 'Where have you been? I _______ for you for the last half hour.',
+      options: ['have been looking', 'am looking', 'will be looking', 'look'],
+      correctIndex: 0,
+      explanation: 'Dấu hiệu "for the last half hour" nhấn mạnh quá trình tìm kiếm liên tục đến hiện tại → "have been looking".'
+    },
+    {
+      tenseId: 'present_simple',
+      group: 'present',
+      source: 'ielts',
+      verbInfo: '',
+      prompt: 'Hoang _______ his email four times a week in order not to miss anything important.',
+      options: ['checks', 'will check', 'is checking', 'check'],
+      correctIndex: 0,
+      explanation: 'Tần suất lặp lại đều đặn ("four times a week") + chủ ngữ số ít "Hoang" → Hiện tại đơn: "checks".'
+    },
+    {
+      tenseId: 'present_continuous',
+      group: 'present',
+      source: 'ielts',
+      verbInfo: 'eat – ate – eaten',
+      prompt: 'It\'s 7:00 p.m. now and we _______ dinner together. We usually _______ dinner at that time.',
+      options: ['are having / eat', 'have / eat', 'have / are eating', 'are having / are eating'],
+      correctIndex: 0,
+      explanation: 'Vế 1 có "now" → Hiện tại tiếp diễn ("are having"); vế 2 có "usually" → Hiện tại đơn ("eat").'
+    },
+    {
+      tenseId: 'present_continuous',
+      group: 'present',
+      source: 'ielts',
+      verbInfo: 'ride – rode – ridden',
+      prompt: 'I _______ a bike to school every day, but today I _______ to school by bus because my bike was stolen yesterday.',
+      options: ['ride / am going', 'rode / went', 'ride / go', 'is riding / am going'],
+      correctIndex: 0,
+      explanation: 'Vế 1 là thói quen ("every day") → Hiện tại đơn ("ride"); vế 2 là sự thay đổi tạm thời hôm nay ("today") → Hiện tại tiếp diễn ("am going").'
+    },
+
+    // --- Past Tenses (28 câu — từ Exercise 11 & Test 2 / Exercise 12) ---
+    {
+      tenseId: 'past_perfect_continuous',
+      group: 'past',
+      source: 'ielts',
+      verbInfo: '',
+      prompt: 'She passed her examination because she _______ very hard.',
+      options: ['had been studying', 'studied', 'was studying', 'studies'],
+      correctIndex: 0,
+      explanation: 'Nguyên nhân kéo dài xảy ra TRƯỚC kết quả quá khứ ("passed") → Quá khứ hoàn thành tiếp diễn: "had been studying".'
+    },
+    {
+      tenseId: 'past_simple',
+      group: 'past',
+      source: 'ielts',
+      verbInfo: 'go – went – gone',
+      prompt: '_______ you _______ out last night, or were you tired?',
+      options: ['Did / go', 'Did / went', 'Had / gone', 'Had / been going'],
+      correctIndex: 0,
+      explanation: 'Câu hỏi Quá khứ đơn ("last night"): Did + S + V1 nguyên mẫu → "Did / go" (không dùng "Did / went").'
+    },
+    {
+      tenseId: 'past_continuous',
+      group: 'past',
+      source: 'ielts',
+      verbInfo: '',
+      prompt: 'This time yesterday I _______ tennis with my classmates.',
+      options: ['was playing', 'played', 'had played', 'would play'],
+      correctIndex: 0,
+      explanation: 'Dấu hiệu "This time yesterday" (thời điểm cụ thể trong quá khứ) → Quá khứ tiếp diễn: "was playing".'
+    },
+    {
+      tenseId: 'past_continuous',
+      group: 'past',
+      source: 'ielts',
+      verbInfo: 'ring – rang – rung',
+      prompt: 'The doorbell _______ while I _______ a shower.',
+      options: ['rang / was taking', 'was ringing / took', 'had rung / took', 'had been ringing / took'],
+      correctIndex: 0,
+      explanation: 'Hành động đang diễn ra sau "while" chia Quá khứ tiếp diễn ("was taking"), hành động ngắn xen vào chia Quá khứ đơn ("rang").'
+    },
+    {
+      tenseId: 'past_simple',
+      group: 'past',
+      source: 'ielts',
+      verbInfo: 'break – broke – broken',
+      prompt: 'The war _______ out three years ago.',
+      options: ['broke', 'was breaking', 'had broken', 'have been breaking'],
+      correctIndex: 0,
+      explanation: 'Dấu hiệu "three years ago" dùng Quá khứ đơn: V2 của "break" là "broke".'
+    },
+    {
+      tenseId: 'past_simple',
+      group: 'past',
+      source: 'ielts',
+      verbInfo: '',
+      prompt: 'She often goes to school by bike, but yesterday she _______ by bus.',
+      options: ['travelled', 'have been travelling', 'had travelled', 'travels'],
+      correctIndex: 0,
+      explanation: 'Dấu hiệu "yesterday" chỉ sự việc đã chấm dứt trong quá khứ → Quá khứ đơn: "travelled".'
+    },
+    {
+      tenseId: 'past_simple',
+      group: 'past',
+      source: 'ielts',
+      verbInfo: 'do – did – done',
+      prompt: 'It\'s time we _______ something to help him.',
+      options: ['did', 'will do', 'had done', 'was doing'],
+      correctIndex: 0,
+      explanation: 'Cấu trúc giả định IELTS: "It\'s (high/about) time + S + V2/ed (Quá khứ đơn)" → "did".'
+    },
+    {
+      tenseId: 'past_continuous',
+      group: 'past',
+      source: 'ielts',
+      verbInfo: 'read – read – read',
+      prompt: 'My mom and I _______ comic books at this time last night.',
+      options: ['were reading', 'read', 'had been reading', 'have read'],
+      correctIndex: 0,
+      explanation: 'Dấu hiệu "at this time last night" + chủ ngữ số nhiều "My mom and I" → Quá khứ tiếp diễn: "were reading".'
+    },
+    {
+      tenseId: 'past_continuous',
+      group: 'past',
+      source: 'ielts',
+      verbInfo: '',
+      prompt: 'At 10 p.m. last night, my younger brother _______ games online.',
+      options: ['was playing', 'had been playing', 'will be playing', 'have been playing'],
+      correctIndex: 0,
+      explanation: 'Giờ cụ thể trong quá khứ ("At 10 p.m. last night") → Quá khứ tiếp diễn: "was playing".'
+    },
+    {
+      tenseId: 'past_continuous',
+      group: 'past',
+      source: 'ielts',
+      verbInfo: 'come – came – come',
+      prompt: 'They _______ dinner when we _______.',
+      options: ['were having / came', 'had / was coming', 'had had / came', 'come / will be coming'],
+      correctIndex: 0,
+      explanation: 'Hành động đang diễn ra ("were having dinner") thì có hành động khác xen vào ("when we came").'
+    },
+    {
+      tenseId: 'past_continuous',
+      group: 'past',
+      source: 'ielts',
+      verbInfo: '',
+      prompt: 'At 8 a.m. yesterday they _______ breakfast while we _______ TV.',
+      options: ['were having / were watching', 'are having / are watching', 'will be having / will be watching', 'will have had / will have watched'],
+      correctIndex: 0,
+      explanation: 'Hai hành động xảy ra song song tại thời điểm quá khứ ("At 8 a.m. yesterday ... while") → cả hai chia Quá khứ tiếp diễn.'
+    },
+    {
+      tenseId: 'past_continuous',
+      group: 'past',
+      source: 'ielts',
+      verbInfo: 'begin – began – begun',
+      prompt: 'We _______ to the station when it _______ to rain.',
+      options: ['were walking / began', 'had been walking / began', 'have been walking / begins', 'will be walking / begin'],
+      correctIndex: 0,
+      explanation: 'Đang đi bộ ra ga ("were walking") thì trời bất ngờ đổ mưa ("began").'
+    },
+    {
+      tenseId: 'past_perfect',
+      group: 'past',
+      source: 'ielts',
+      verbInfo: 'leave – left – left',
+      prompt: 'Almost everybody _______ by the time we arrived.',
+      options: ['had left', 'was leaving', 'have left', 'have been leaving'],
+      correctIndex: 0,
+      explanation: 'Cấu trúc "by the time + Quá khứ đơn (arrived)" → vế trước chia Quá khứ hoàn thành: "had left".'
+    },
+    {
+      tenseId: 'past_perfect',
+      group: 'past',
+      source: 'ielts',
+      verbInfo: 'leave – left – left',
+      prompt: 'The secretary _______ until she _______ her work.',
+      options: ['didn\'t leave / had finished', 'hadn\'t left / finish', 'don\'t leave / had finished', 'wasn\'t leaving / finished'],
+      correctIndex: 0,
+      explanation: 'Phải hoàn thành xong công việc trước ("had finished") rồi mới rời đi ("didn\'t leave") → "didn\'t leave / had finished".'
+    },
+    {
+      tenseId: 'past_perfect',
+      group: 'past',
+      source: 'ielts',
+      verbInfo: 'do – did – done',
+      prompt: 'The teacher asked the boy why he _______ his homework.',
+      options: ['hadn\'t done', 'have done', 'did', 'have been doing'],
+      correctIndex: 0,
+      explanation: 'Câu tường thuật ở quá khứ ("asked"): việc không làm bài xảy ra trước lúc cô giáo hỏi → lùi về Quá khứ hoàn thành: "hadn\'t done".'
+    },
+    {
+      tenseId: 'past_perfect',
+      group: 'past',
+      source: 'ielts',
+      verbInfo: 'go – went – gone',
+      prompt: 'Hardly _______ a mile when it had a flat tyre.',
+      options: ['had the car gone', 'did the car go', 'had the car go', 'do the car go'],
+      correctIndex: 0,
+      explanation: 'Cấu trúc đảo ngữ IELTS: "Hardly + had + S + V3 + when + S + V2" (vừa mới ... thì ...) → "had the car gone".'
+    },
+    {
+      tenseId: 'past_perfect',
+      group: 'past',
+      source: 'ielts',
+      verbInfo: '',
+      prompt: 'The weather _______ far worse than we _______.',
+      options: ['was / had expected', 'is / have expected', 'was / was expected', 'was / have been expecting'],
+      correctIndex: 0,
+      explanation: 'Sự kỳ vọng xảy ra trước thực tế thời tiết quá khứ → "was / had expected".'
+    },
+    {
+      tenseId: 'past_perfect',
+      group: 'past',
+      source: 'ielts',
+      verbInfo: 'go – went – gone',
+      prompt: 'When she _______ her work, she _______ to the cinema.',
+      options: ['had finished / went', 'finished / had gone', 'was finishing / had been going', 'had been finishing / was going'],
+      correctIndex: 0,
+      explanation: 'Hành động hoàn tất trước ("had finished") rồi mới đi xem phim ("went").'
+    },
+    {
+      tenseId: 'past_perfect',
+      group: 'past',
+      source: 'ielts',
+      verbInfo: '',
+      prompt: 'The house _______ to the ground by the time the firemen _______.',
+      options: ['had burned / arrived', 'burned / had arrived', 'was burning / arrived', 'burned / was arriving'],
+      correctIndex: 0,
+      explanation: 'Quy tắc "by the time": trước chia Quá khứ hoàn thành ("had burned"), sau chia Quá khứ đơn ("arrived").'
+    },
+    {
+      tenseId: 'past_perfect_continuous',
+      group: 'past',
+      source: 'ielts',
+      verbInfo: '',
+      prompt: 'How long _______ English before she went to London?',
+      options: ['had she been learning', 'did she learn', 'have she learnt', 'was she learning'],
+      correctIndex: 0,
+      explanation: 'Hỏi khoảng thời gian liên tục ("How long") trước một mốc quá khứ ("before she went") → Quá khứ hoàn thành tiếp diễn: "had she been learning".'
+    },
+    {
+      tenseId: 'past_perfect_continuous',
+      group: 'past',
+      source: 'ielts',
+      verbInfo: '',
+      prompt: 'They _______ at the station for 90 minutes when the train finally arrived.',
+      options: ['had been waiting', 'were waiting', 'will be learning', 'are learning'],
+      correctIndex: 0,
+      explanation: 'Nhấn mạnh thời lượng chờ đợi liên tục ("for 90 minutes") trước khi tàu đến ("arrived") → "had been waiting".'
+    },
+    {
+      tenseId: 'past_perfect_continuous',
+      group: 'past',
+      source: 'ielts',
+      verbInfo: 'sing – sang – sung',
+      prompt: 'Frank caught the flu because he _______ in the rain too long.',
+      options: ['had been singing', 'was singing', 'is singing', 'will be singing'],
+      correctIndex: 0,
+      explanation: 'Nguyên nhân kéo dài ("too long") trước lúc bị cảm cúm trong quá khứ ("caught the flu") → Quá khứ hoàn thành tiếp diễn: "had been singing".'
+    },
+    {
+      tenseId: 'past_continuous',
+      group: 'past',
+      source: 'ielts',
+      verbInfo: 'drive – drove – driven',
+      prompt: 'We _______ to the hospital to visit Mike when he _______ to say that he was fine.',
+      options: ['were driving / called', 'were driving / was calling', 'drove / called', 'drove / was calling'],
+      correctIndex: 0,
+      explanation: 'Đang lái xe tới bệnh viện ("were driving") thì Mike gọi điện cắt ngang ("called").'
+    },
+    {
+      tenseId: 'past_simple',
+      group: 'past',
+      source: 'ielts',
+      verbInfo: '',
+      prompt: 'Last night, we _______ for you for ages, but you never _______ up.',
+      options: ['waited / showed', 'would wait / showed', 'were waiting / were showing', 'waited / was showing'],
+      correctIndex: 0,
+      explanation: 'Kể lại hai sự việc đã chấm dứt vào tối qua ("Last night") → Quá khứ đơn: "waited / showed".'
+    },
+    {
+      tenseId: 'past_continuous',
+      group: 'past',
+      source: 'ielts',
+      verbInfo: 'fall – fell – fallen',
+      prompt: 'My brother _______ at the road when he _______ into a hole.',
+      options: ['wasn\'t looking / fell', 'wasn\'t looking / was falling', 'didn\'t look / has fallen', 'won\'t look / fall'],
+      correctIndex: 0,
+      explanation: 'Đang không nhìn đường (Quá khứ tiếp diễn "wasn\'t looking") thì ngã xuống hố (Quá khứ đơn "fell").'
+    },
+    {
+      tenseId: 'past_perfect',
+      group: 'past',
+      source: 'ielts',
+      verbInfo: 'understand – understood – understood',
+      prompt: 'Linda only _______ the film after she _______ the book.',
+      options: ['understood / had read', 'understood / read', 'had understood / read', 'understood / was reading'],
+      correctIndex: 0,
+      explanation: 'Quy tắc "after": mệnh đề sau "after" chia Quá khứ hoàn thành ("had read"), mệnh đề chính chia Quá khứ đơn ("understood").'
+    },
+    {
+      tenseId: 'past_perfect',
+      group: 'past',
+      source: 'ielts',
+      verbInfo: 'take – took – taken',
+      prompt: '_______ you ever _______ on TV before you _______ in this reality show?',
+      options: ['Had / appeared / took part', 'Have / appeared / took part', 'Did / appear / had taken part', 'Would / appear / took part'],
+      correctIndex: 0,
+      explanation: 'Hỏi trải nghiệm TRƯỚC một sự việc quá khứ ("before you took part") → vế trước chia Quá khứ hoàn thành, vế sau chia Quá khứ đơn.'
+    },
+    {
+      tenseId: 'past_perfect_continuous',
+      group: 'past',
+      source: 'ielts',
+      verbInfo: '',
+      prompt: 'They stopped to take a rest because they _______ long enough.',
+      options: ['had been working', 'have worked', 'worked', 'were working'],
+      correctIndex: 0,
+      explanation: 'Nhấn mạnh quá trình làm việc liên tục đủ lâu trước khi dừng nghỉ trong quá khứ ("stopped") → "had been working".'
+    },
+
+    // --- Future Tenses & Near Future (24 câu — từ Exercise 18 & Test 3 / Exercise 19) ---
+    {
+      tenseId: 'present_continuous',
+      group: 'present',
+      source: 'ielts',
+      verbInfo: 'go – went – gone',
+      prompt: 'He _______ to the theatre tonight. He has got a free ticket.',
+      options: ['is going', 'goes', 'went', 'will go'],
+      correctIndex: 0,
+      explanation: 'Kế hoạch tương lai gần đã có sự chuẩn bị/sắp xếp cụ thể ("has got a free ticket") dùng Hiện tại tiếp diễn → "is going".'
+    },
+    {
+      tenseId: 'future_simple',
+      group: 'future',
+      source: 'ielts',
+      verbInfo: 'be – was/were – been',
+      prompt: 'Not a cloud in the sky. It _______ another warm day.',
+      options: ['is going to be', 'will be', 'is', 'may be'],
+      correctIndex: 0,
+      explanation: 'Dự đoán có căn cứ/dẫn chứng rõ rệt ngay trước mắt ("Not a cloud in the sky") dùng Tương lai gần (be going to + V1) → "is going to be".'
+    },
+    {
+      tenseId: 'future_simple',
+      group: 'future',
+      source: 'ielts',
+      verbInfo: '',
+      prompt: 'The traffic is terrible. We _______ our flight.',
+      options: ['are going to miss', 'miss', 'will miss', 'are missing'],
+      correctIndex: 0,
+      explanation: 'Có dấu hiệu thực tế rõ rệt ở hiện tại ("The traffic is terrible") → dự đoán chắc chắn dùng Tương lai gần: "are going to miss".'
+    },
+    {
+      tenseId: 'future_continuous',
+      group: 'future',
+      source: 'ielts',
+      verbInfo: '',
+      prompt: 'I _______ my books for my readers at a book exhibition at this time tomorrow.',
+      options: ['will be signing', 'am going to sign', 'will sign', 'will have been signing'],
+      correctIndex: 0,
+      explanation: 'Dấu hiệu "at this time tomorrow" dùng Tương lai tiếp diễn: will + be + V-ing → "will be signing".'
+    },
+    {
+      tenseId: 'future_simple',
+      group: 'future',
+      source: 'ielts',
+      verbInfo: 'tell – told – told',
+      prompt: 'We _______ her the truth when she _______ home.',
+      options: ['will tell / comes', 'will tell / will come', 'are going to tell / will come', 'are telling / comes'],
+      correctIndex: 0,
+      explanation: 'Mệnh đề chính dùng Tương lai đơn ("will tell"), mệnh đề thời gian sau "when" chia Hiện tại đơn ("comes") — không dùng "will" sau "when".'
+    },
+    {
+      tenseId: 'future_perfect',
+      group: 'future',
+      source: 'ielts',
+      verbInfo: '',
+      prompt: 'In two months\' time, Raymond _______ from college with a degree and will be expecting a respected, well-paid job.',
+      options: ['will have graduated', 'will be graduating', 'has graduated', 'has been graduating'],
+      correctIndex: 0,
+      explanation: 'Tính đến mốc "In two months\' time" việc tốt nghiệp đã hoàn tất để chuẩn bị xin việc → Tương lai hoàn thành: "will have graduated".'
+    },
+    {
+      tenseId: 'future_perfect',
+      group: 'future',
+      source: 'ielts',
+      verbInfo: '',
+      prompt: 'They _______ our winter house by the time we _______ from our summer house.',
+      options: ['will have painted / return', 'painted / had returned', 'will be painting / have returned', 'have been painting / have returned'],
+      correctIndex: 0,
+      explanation: 'Cấu trúc tương lai với "by the time": vế chính dùng Tương lai hoàn thành ("will have painted"), sau "by the time" chia Hiện tại đơn ("return").'
+    },
+    {
+      tenseId: 'future_continuous',
+      group: 'future',
+      source: 'ielts',
+      verbInfo: '',
+      prompt: 'Next Saturday at this time, we _______ on the beach in Mexico.',
+      options: ['will be relaxing', 'will relax', 'relax', 'are going to relax'],
+      correctIndex: 0,
+      explanation: 'Dấu hiệu "Next Saturday at this time" dùng Tương lai tiếp diễn → "will be relaxing".'
+    },
+    {
+      tenseId: 'future_perfect_continuous',
+      group: 'future',
+      source: 'ielts',
+      verbInfo: '',
+      prompt: 'Let\'s take her some pizza and Coke. I\'m sure she will be tired when we get home, because she _______ the flat all afternoon.',
+      options: ['will have been cleaning', 'will be cleaning', 'is going to clean', 'have been cleaning'],
+      correctIndex: 0,
+      explanation: 'Nguyên nhân liên tục ("all afternoon") dẫn đến kết quả mệt ở tương lai ("will be tired when we get home") → Tương lai hoàn thành tiếp diễn.'
+    },
+    {
+      tenseId: 'future_continuous',
+      group: 'future',
+      source: 'ielts',
+      verbInfo: '',
+      prompt: 'If you need to reach us, we _______ at the Fairmont Hotel at that time.',
+      options: ['will be staying', 'have been staying', 'are staying', 'had been staying'],
+      correctIndex: 0,
+      explanation: 'Hành động sẽ đang diễn ra tại thời điểm tương lai ("at that time") → Tương lai tiếp diễn: "will be staying".'
+    },
+    {
+      tenseId: 'future_simple',
+      group: 'future',
+      source: 'ielts',
+      verbInfo: '',
+      prompt: 'We _______ you as soon as we arrive in Paris.',
+      options: ['will call', 'call', 'have called', 'would call'],
+      correctIndex: 0,
+      explanation: 'Mệnh đề sau "as soon as" ở Hiện tại đơn ("arrive") → mệnh đề chính chia Tương lai đơn: "will call".'
+    },
+    {
+      tenseId: 'future_simple',
+      group: 'future',
+      source: 'ielts',
+      verbInfo: '',
+      prompt: 'The sky is very dark. It _______.',
+      options: ['is going to snow', 'snows', 'is snowing', 'will snow'],
+      correctIndex: 0,
+      explanation: 'Dự đoán có dấu hiệu rõ rệt trước mắt ("The sky is very dark") dùng Tương lai gần (be going to) → "is going to snow".'
+    },
+    {
+      tenseId: 'future_simple',
+      group: 'future',
+      source: 'ielts',
+      verbInfo: 'find – found – found',
+      prompt: 'I haven\'t made up my mind yet. But I think I _______ something nice in my mum\'s wardrobe.',
+      options: ['will find', 'am going to', 'am finding', 'was finding'],
+      correctIndex: 0,
+      explanation: 'Chưa có kế hoạch chắc chắn ("haven\'t made up my mind yet", "I think") dùng Tương lai đơn → "will find".'
+    },
+    {
+      tenseId: 'future_perfect',
+      group: 'future',
+      source: 'ielts',
+      verbInfo: '',
+      prompt: 'By the end of next year, George _______ English for 2 years.',
+      options: ['will have learned', 'will learn', 'has learned', 'would learn'],
+      correctIndex: 0,
+      explanation: 'Dấu hiệu "By the end of next year" dùng Tương lai hoàn thành: will + have + V3/ed → "will have learned".'
+    },
+    {
+      tenseId: 'future_perfect',
+      group: 'future',
+      source: 'ielts',
+      verbInfo: '',
+      prompt: '"When will you send the message?" — "We _______ it by Friday."',
+      options: ['will have delivered', 'will deliver', 'am going to deliver', 'will be delivering'],
+      correctIndex: 0,
+      explanation: 'Dấu hiệu "by + mốc thời gian tương lai (by Friday)" dùng Tương lai hoàn thành → "will have delivered".'
+    },
+    {
+      tenseId: 'future_perfect',
+      group: 'future',
+      source: 'ielts',
+      verbInfo: '',
+      prompt: '"Can we start the party at 3 o\'clock?" — "I don\'t think so. All our guests _______ by then, I\'m afraid."',
+      options: ['won\'t have arrived', 'don\'t arrive', 'haven\'t arrived', 'didn\'t arrive'],
+      correctIndex: 0,
+      explanation: 'Dấu hiệu "by then" (tính đến mốc 3 giờ tương lai) dùng Tương lai hoàn thành phủ định → "won\'t have arrived".'
+    },
+    {
+      tenseId: 'future_perfect',
+      group: 'future',
+      source: 'ielts',
+      verbInfo: 'go – went – gone',
+      prompt: 'I know by the time they come to my house this evening, I _______ out for a walk.',
+      options: ['will have gone', 'will go', 'will be going', 'shall go'],
+      correctIndex: 0,
+      explanation: 'Dấu hiệu "by the time + Hiện tại đơn (come)" dùng Tương lai hoàn thành → "will have gone".'
+    },
+    {
+      tenseId: 'future_perfect',
+      group: 'future',
+      source: 'ielts',
+      verbInfo: 'leave – left – left',
+      prompt: 'They _______ the classroom by the end of the hour.',
+      options: ['will have left', 'are going to leave', 'will be leaving', 'are leaving'],
+      correctIndex: 0,
+      explanation: 'Dấu hiệu "by the end of the hour" dùng Tương lai hoàn thành → "will have left".'
+    },
+    {
+      tenseId: 'future_continuous',
+      group: 'future',
+      source: 'ielts',
+      verbInfo: 'lie – lay – lain',
+      prompt: 'I\'m going on holiday on Saturday. This time next week I _______ on a beach by the sea.',
+      options: ['will be lying', 'will lie', 'am lying', 'should be lying'],
+      correctIndex: 0,
+      explanation: 'Dấu hiệu "This time next week" dùng Tương lai tiếp diễn. Chú ý V-ing của "lie" là "lying" → "will be lying".'
+    },
+    {
+      tenseId: 'future_continuous',
+      group: 'future',
+      source: 'ielts',
+      verbInfo: 'swim – swam – swum',
+      prompt: 'When they _______ tomorrow, we _______ in the sea.',
+      options: ['come / will be swimming', 'come / swim', 'are coming / swim', 'are coming / are swimming'],
+      correctIndex: 0,
+      explanation: 'Hành động sẽ đang diễn ra trong tương lai ("will be swimming") khi có hành động khác xen vào ("When they come" — Hiện tại đơn).'
+    },
+    {
+      tenseId: 'future_simple',
+      group: 'future',
+      source: 'ielts',
+      verbInfo: '',
+      prompt: 'Tell him I _______ anything with him until I have spoken with my wife.',
+      options: ['won\'t discuss', 'haven\'t discussed', 'don\'t discuss', 'didn\'t discuss'],
+      correctIndex: 0,
+      explanation: 'Mệnh đề sau "until" dùng Hiện tại hoàn thành ("have spoken") chỉ tương lai → mệnh đề chính chia Tương lai đơn phủ định: "won\'t discuss".'
+    },
+    {
+      tenseId: 'future_perfect_continuous',
+      group: 'future',
+      source: 'ielts',
+      verbInfo: '',
+      prompt: 'My mom _______ for two days by the time I see her.',
+      options: ['will have been travelling', 'has been travelling', 'will has been travelling', 'has been travelled'],
+      correctIndex: 0,
+      explanation: 'Kết hợp "for two days" + "by the time I see her" → Tương lai hoàn thành tiếp diễn: "will have been travelling" (không dùng "will has").'
+    },
+    {
+      tenseId: 'future_perfect_continuous',
+      group: 'future',
+      source: 'ielts',
+      verbInfo: '',
+      prompt: 'I\'m going to retire soon. By the first of next July I _______ here for 25 years.',
+      options: ['will have been working', 'have been working', 'had been working', 'have worked'],
+      correctIndex: 0,
+      explanation: 'Mốc tương lai ("By the first of next July") + khoảng thời gian ("for 25 years") → Tương lai hoàn thành tiếp diễn: "will have been working".'
+    },
+    {
+      tenseId: 'future_simple',
+      group: 'future',
+      source: 'ielts',
+      verbInfo: '',
+      prompt: 'Listen! There\'s someone at the door. I _______ the door for you.',
+      options: ['will open', 'am going to open', 'am opening', 'open'],
+      correctIndex: 0,
+      explanation: 'Quyết định tức thời ngay tại thời điểm nói (khi vừa nghe tiếng gõ cửa) dùng Tương lai đơn → "will open".'
+    },
+
+    // --- Mixed IELTS Revision (20 câu — từ Exercise 20 & Exercise 21) ---
+    {
+      tenseId: 'past_continuous',
+      group: 'past',
+      source: 'ielts',
+      verbInfo: 'drive – drove – driven',
+      prompt: 'While they _______ to Wyoming, their car ran out of gas.',
+      options: ['were driving', 'drove', 'had been driving', 'have driven'],
+      correctIndex: 0,
+      explanation: 'Hành động đang diễn ra sau "While" ("were driving") thì xe hết xăng giữa đường ("ran out of gas").'
+    },
+    {
+      tenseId: 'past_perfect_continuous',
+      group: 'past',
+      source: 'ielts',
+      verbInfo: '',
+      prompt: 'Alice looked much slimmer because she _______ for a few months.',
+      options: ['had been dieting', 'has been dieting', 'was dieting', 'diets'],
+      correctIndex: 0,
+      explanation: 'Kết quả trong quá khứ ("looked much slimmer") từ quá trình ăn kiêng liên tục trước đó ("for a few months") → "had been dieting".'
+    },
+    {
+      tenseId: 'future_perfect',
+      group: 'future',
+      source: 'ielts',
+      verbInfo: 'sell – sold – sold',
+      prompt: 'You are too slow. I\'m sure that by the time you phone them, they _______ that car to someone else.',
+      options: ['will have sold', 'will sell', 'are going to sell', 'are selling'],
+      correctIndex: 0,
+      explanation: 'Dấu hiệu "by the time + Hiện tại đơn (phone)" → Tương lai hoàn thành: "will have sold".'
+    },
+    {
+      tenseId: 'future_simple',
+      group: 'future',
+      source: 'ielts',
+      verbInfo: 'send – sent – sent',
+      prompt: 'As soon as they _______ my last book, I _______ you a copy with my autograph.',
+      options: ['print / will send', 'will print / will send', 'had printed / will send', 'printed / will be sending'],
+      correctIndex: 0,
+      explanation: 'Cấu trúc "As soon as + Hiện tại đơn (print), S + will + V1 (will send)" — không dùng "will" trong mệnh đề "As soon as".'
+    },
+    {
+      tenseId: 'past_perfect_continuous',
+      group: 'past',
+      source: 'ielts',
+      verbInfo: '',
+      prompt: 'Because the children _______ forward to seeing Harry Potter for so long, I took them even though it was really inconvenient for me.',
+      options: ['had been looking', 'were looking', 'have been looking', 'looked'],
+      correctIndex: 0,
+      explanation: 'Mong chờ suốt thời gian dài ("for so long") TRƯỚC khi tôi dẫn đi trong quá khứ ("took them") → Quá khứ hoàn thành tiếp diễn.'
+    },
+    {
+      tenseId: 'past_perfect',
+      group: 'past',
+      source: 'ielts',
+      verbInfo: 'leave – left – left',
+      prompt: 'When we _______ at the airport, we _______ that we _______ our passports at the office.',
+      options: ['arrived / noticed / had left', 'arrived / had noticed / had left', 'have arrived / noticed / left', 'had arrived / have noticed / have left'],
+      correctIndex: 0,
+      explanation: 'Đến sân bay và nhận ra (2 hành động quá khứ nối tiếp: "arrived / noticed"), còn việc để quên hộ chiếu xảy ra TRƯỚC đó → "had left".'
+    },
+    {
+      tenseId: 'present_continuous',
+      group: 'present',
+      source: 'ielts',
+      verbInfo: 'go – went – gone',
+      prompt: 'Generally he _______ to work by car, but today he _______ by bus because his car is in the garage.',
+      options: ['goes / is going', 'went / went', 'was going / is going', 'has been going / goes'],
+      correctIndex: 0,
+      explanation: 'Thói quen chung ("Generally") chia Hiện tại đơn ("goes"); thay đổi tạm thời hôm nay ("today") chia Hiện tại tiếp diễn ("is going").'
+    },
+    {
+      tenseId: 'past_perfect_continuous',
+      group: 'past',
+      source: 'ielts',
+      verbInfo: '',
+      prompt: 'He _______ for over three hours when he finished the report.',
+      options: ['had been typing', 'will have typed', 'was typing', 'has been typing'],
+      correctIndex: 0,
+      explanation: 'Quá trình gõ máy liên tục hơn 3 tiếng ("for over three hours") tính đến lúc hoàn thành báo cáo trong quá khứ ("finished") → "had been typing".'
+    },
+    {
+      tenseId: 'present_perfect_continuous',
+      group: 'present',
+      source: 'ielts',
+      verbInfo: 'leave – left – left',
+      prompt: 'Three days ago her boyfriend _______ her, and she _______ continually ever since.',
+      options: ['left / has been crying', 'left / is crying', 'had left / cried', 'had left / was crying'],
+      correctIndex: 0,
+      explanation: 'Vế 1 có "Three days ago" → Quá khứ đơn ("left"); vế 2 có "continually ever since" → Hiện tại hoàn thành tiếp diễn ("has been crying").'
+    },
+    {
+      tenseId: 'present_perfect',
+      group: 'present',
+      source: 'ielts',
+      verbInfo: 'sell – sold – sold',
+      prompt: 'This is the first customer we _______ something to today.',
+      options: ['have sold', 'sold', 'had sold', 'were selling'],
+      correctIndex: 0,
+      explanation: 'Cấu trúc "This is the first + N + S + have/has + V3" dùng Hiện tại hoàn thành → "have sold".'
+    },
+    {
+      tenseId: 'present_perfect',
+      group: 'present',
+      source: 'ielts',
+      verbInfo: 'see – saw – seen',
+      prompt: 'Yesterday on TV they _______ a heavy shower for today, but I _______ even a single drop yet.',
+      options: ['announced / haven\'t seen', 'announced / am not seeing', 'announced / didn\'t see', 'have announced / haven\'t seen'],
+      correctIndex: 0,
+      explanation: 'Vế 1 có "Yesterday" → Quá khứ đơn ("announced"); vế 2 có "yet" ở hiện tại → Hiện tại hoàn thành ("haven\'t seen").'
+    },
+    {
+      tenseId: 'future_perfect',
+      group: 'future',
+      source: 'ielts',
+      verbInfo: 'forget – forgot – forgotten',
+      prompt: 'You don\'t have to worry about the children; they _______ all about this by the end of the semester.',
+      options: ['will have forgotten', 'will be forgetting', 'will forget', 'are going to forget'],
+      correctIndex: 0,
+      explanation: 'Dấu hiệu "by the end of the semester" dùng Tương lai hoàn thành: will + have + V3 ("forgotten").'
+    },
+    {
+      tenseId: 'past_continuous',
+      group: 'past',
+      source: 'ielts',
+      verbInfo: 'steal – stole – stolen',
+      prompt: 'While she _______ for her sister outside the supermarket, someone _______ her handbag.',
+      options: ['was waiting / stole', 'had to wait / had stolen', 'waited / had been stealing', 'had waited / was stealing'],
+      correctIndex: 0,
+      explanation: 'Đang đứng chờ ("was waiting") thì bị ai đó giật túi cắt ngang ("stole").'
+    },
+    {
+      tenseId: 'past_perfect',
+      group: 'past',
+      source: 'ielts',
+      verbInfo: 'begin – began – begun',
+      prompt: 'The spokesperson _______ her speech yet when an angry audience member _______ shouting at her.',
+      options: ['hadn\'t finished / began', 'won\'t finish / begins', 'didn\'t finish / was beginning', 'doesn\'t finish / is beginning'],
+      correctIndex: 0,
+      explanation: 'Chưa kết thúc bài phát biểu trước thời điểm quá khứ ("hadn\'t finished ... yet") thì khán giả bắt đầu la hét ("began").'
+    },
+    {
+      tenseId: 'present_simple',
+      group: 'present',
+      source: 'ielts',
+      verbInfo: 'have – had – had',
+      prompt: 'She says she won\'t phone us until she _______ the information.',
+      options: ['has', 'is having', 'will have', 'had'],
+      correctIndex: 0,
+      explanation: 'Mệnh đề trạng ngữ thời gian tương lai sau "until" dùng Hiện tại đơn ("has"), không dùng "will have".'
+    },
+    {
+      tenseId: 'past_perfect',
+      group: 'past',
+      source: 'ielts',
+      verbInfo: 'be – was/were – been',
+      prompt: 'He _______ the mayor of the town for seven years until his death last year.',
+      options: ['had been', 'has been', 'would have been', 'will have been'],
+      correctIndex: 0,
+      explanation: 'Khoảng thời gian 7 năm kéo dài cho đến một mốc trong quá khứ ("until his death last year") → Quá khứ hoàn thành: "had been".'
+    },
+    {
+      tenseId: 'present_perfect_continuous',
+      group: 'present',
+      source: 'ielts',
+      verbInfo: 'put – put – put',
+      prompt: 'I _______ coal into the stove. That\'s why my hands are all dirty.',
+      options: ['have been putting', 'had put', 'was putting', 'had been putting'],
+      correctIndex: 0,
+      explanation: 'Giải thích dấu vết hiện tại ("my hands are all dirty") do hành động vừa diễn ra liên tục → Hiện tại hoàn thành tiếp diễn.'
+    },
+    {
+      tenseId: 'present_perfect_continuous',
+      group: 'present',
+      source: 'ielts',
+      verbInfo: 'come – came – come',
+      prompt: 'She _______ French since she _______ to Illinois.',
+      options: ['has been studying / came', 'had studied / came', 'has studied / has come', 'studied / came'],
+      correctIndex: 0,
+      explanation: 'Quy tắc chuẩn với "since": trước "since" chia Hiện tại hoàn thành (hoặc HTHT tiếp diễn "has been studying"), sau "since" chia Quá khứ đơn ("came").'
+    },
+    {
+      tenseId: 'present_perfect',
+      group: 'present',
+      source: 'ielts',
+      verbInfo: 'make – made – made',
+      prompt: 'Their children _______ lots of new friends since they _______ to that town.',
+      options: ['have made / moved', 'were making / have moved', 'made / are moving', 'made / have been moving'],
+      correctIndex: 0,
+      explanation: 'Trước "since" dùng Hiện tại hoàn thành ("have made"), sau "since" dùng Quá khứ đơn ("moved").'
+    },
+    {
+      tenseId: 'past_perfect',
+      group: 'past',
+      source: 'ielts',
+      verbInfo: 'leave – left – left',
+      prompt: 'After the guests _______, she went back into the living room and _______ off the light.',
+      options: ['had left / switched', 'left / switched', 'had left / had switched', 'had left / was switching'],
+      correctIndex: 0,
+      explanation: 'Sau "After" là hành động xảy ra trước → Quá khứ hoàn thành ("had left"); vế chính là 2 hành động nối tiếp trong quá khứ → "went ... and switched".'
+    }
+  ];
+
+  const ALL_TENSE_QUESTIONS = TENSE_QUESTIONS.concat(IELTS_TENSE_QUESTIONS);
 
   function shuffle(arr) {
     const copy = arr.slice();
@@ -966,86 +2617,147 @@
     return v1 + 'ing';
   }
 
-  function buildSingleTenseVerbDrill(tenseId, v) {
-    const [v1, v2, v3, meaning, fakeReg] = v;
+  // Natural semantic verb+object collocations for extra English fill-in-the-blank questions
+  // Format: [v1, v2, v3, objectPhrase, isIrregular]
+  const ACTION_COLLOCATIONS = [
+    ['write', 'wrote', 'written', 'weekly reports in the office', true],
+    ['read', 'read', 'read', 'English articles in the library', true],
+    ['teach', 'taught', 'taught', 'English grammar at the center', true],
+    ['drive', 'drove', 'driven', 'to the city center', true],
+    ['draw', 'drew', 'drawn', 'sketches in the art studio', true],
+    ['build', 'built', 'built', 'wooden furniture in the workshop', true],
+    ['speak', 'spoke', 'spoken', 'English with international visitors', true],
+    ['swim', 'swam', 'swum', 'at the community sports center', true],
+    ['run', 'ran', 'run', 'around the park lake', true],
+    ['sing', 'sang', 'sung', 'acoustic songs on stage', true],
+    ['cook', 'cooked', 'cooked', 'dinner for the whole family', false],
+    ['study', 'studied', 'studied', 'academic vocabulary', false],
+    ['clean', 'cleaned', 'cleaned', 'the conference room', false],
+    ['repair', 'repaired', 'repaired', 'old bicycles in the garage', false],
+    ['watch', 'watched', 'watched', 'science documentaries', false],
+    ['practice', 'practiced', 'practiced', 'piano in the music hall', false],
+    ['paint', 'painted', 'painted', 'the garden fence', false],
+    ['prepare', 'prepared', 'prepared', 'the project presentation', false],
+    ['translate', 'translated', 'translated', 'short stories into Vietnamese', false],
+    ['design', 'designed', 'designed', 'educational mobile apps', false],
+    ['review', 'reviewed', 'reviewed', 'grammar notes before exams', false],
+    ['play', 'played', 'played', 'badminton after work', false],
+    ['work', 'worked', 'worked', 'on the new software project', false],
+    ['travel', 'traveled', 'traveled', 'by train across the country', false]
+  ];
+
+  const SUBJECT_PROFILES = [
+    { text: 'She', lower: 'she', pronoun: 'she', plural: false },
+    { text: 'He', lower: 'he', pronoun: 'he', plural: false },
+    { text: 'My brother', lower: 'my brother', pronoun: 'he', plural: false },
+    { text: 'Ms. Lan', lower: 'Ms. Lan', pronoun: 'she', plural: false },
+    { text: 'Tom', lower: 'Tom', pronoun: 'he', plural: false },
+    { text: 'David', lower: 'David', pronoun: 'he', plural: false },
+    { text: 'They', lower: 'they', pronoun: 'they', plural: true },
+    { text: 'We', lower: 'we', pronoun: 'we', plural: true },
+    { text: 'The students', lower: 'the students', pronoun: 'they', plural: true },
+    { text: 'My parents', lower: 'my parents', pronoun: 'they', plural: true }
+  ];
+
+  function uniqueFourOptions(correct, candidates) {
+    const out = [correct];
+    candidates.forEach((c) => {
+      if (c && !out.includes(c) && out.length < 4) out.push(c);
+    });
+    return out;
+  }
+
+  function buildSingleTenseVerbDrill(tenseId, collocation, subj) {
+    const [v1, v2, v3, objPhrase, isIrregular] = collocation;
     const vs = toThirdPersonS(v1);
     const ving = toIngForm(v1);
     const t = getTenseById(tenseId);
     const badge = t ? (t.nameVi + ' (' + t.nameEn + ')') : '12 Thì';
-    const verbInfo = v1 + ' – ' + v2 + ' – ' + v3 + ' (' + meaning + ')';
+    const verbInfo = isIrregular ? (v1 + ' – ' + v2 + ' – ' + v3) : '';
+    const isPl = Boolean(subj.plural);
+    const S = subj.text;
+    const sLow = subj.lower;
+    const bePres = isPl ? 'are' : 'is';
+    const bePresWrong = isPl ? 'is' : 'are';
+    const bePast = isPl ? 'were' : 'was';
+    const bePastWrong = isPl ? 'was' : 'were';
+    const havePres = isPl ? 'have' : 'has';
+    const havePresWrong = isPl ? 'has' : 'have';
+    const presSimpleCorrect = isPl ? v1 : vs;
+    const presSimpleWrong = isPl ? vs : v1;
 
     const specs = {
       present_simple: {
-        correct: vs,
-        distractors: [v1, ving, v2],
-        prompt: 'Chia động từ "' + v1 + '" (' + meaning + ') ở thì Hiện tại đơn với chủ ngữ "She" (dấu hiệu "every day"):',
-        explanation: 'Hiện tại đơn với chủ ngữ số ít "She": thêm -s/-es → "' + vs + '".'
+        correct: presSimpleCorrect,
+        distractors: [presSimpleWrong, bePres + ' ' + ving, v2, havePres + ' ' + v3],
+        prompt: S + ' usually _______ (' + v1 + ') ' + objPhrase + ' every weekend.',
+        explanation: 'Hiện tại đơn (dấu hiệu "usually", "every weekend"): chủ ngữ "' + S + '" → "' + presSimpleCorrect + '".'
       },
       present_continuous: {
-        correct: 'is ' + ving,
-        distractors: [vs, 'are ' + ving, 'was ' + ving],
-        prompt: 'Chia động từ "' + v1 + '" (' + meaning + ') ở thì Hiện tại tiếp diễn với "He" (dấu hiệu "right now"):',
-        explanation: 'Hiện tại tiếp diễn với "He": is + V-ing → "is ' + ving + '".'
+        correct: bePres + ' ' + ving,
+        distractors: [presSimpleCorrect, bePresWrong + ' ' + ving, bePast + ' ' + ving, v2],
+        prompt: 'Look! ' + S + ' _______ (' + v1 + ') ' + objPhrase + ' right now.',
+        explanation: 'Hiện tại tiếp diễn (dấu hiệu "Look!", "right now"): ' + S + ' + ' + bePres + ' + V-ing → "' + bePres + ' ' + ving + '".'
       },
       present_perfect: {
-        correct: 'has ' + v3,
-        distractors: ['has ' + fakeReg, v2 !== v3 ? ('has ' + v2) : ('have ' + v3), 'had ' + v3],
-        prompt: 'Chia động từ "' + v1 + '" (' + meaning + ') ở thì Hiện tại hoàn thành với "She" (dấu hiệu "recently / already"):',
-        explanation: 'Hiện tại hoàn thành với "She": has + V3 ("' + v3 + '") → "has ' + v3 + '".'
+        correct: havePres + ' ' + v3,
+        distractors: [havePresWrong + ' ' + v3, v2 !== v3 ? (havePres + ' ' + v2) : v2, bePres + ' ' + ving, 'had ' + v3],
+        prompt: S + ' _______ (' + v1 + ') ' + objPhrase + ' since 2021.',
+        explanation: 'Hiện tại hoàn thành (dấu hiệu "since 2021"): ' + S + ' + ' + havePres + ' + V3/ed → "' + havePres + ' ' + v3 + '".'
       },
       present_perfect_continuous: {
-        correct: 'has been ' + ving,
-        distractors: ['has ' + ving, 'have been ' + ving, 'had been ' + ving],
-        prompt: 'Chia động từ "' + v1 + '" (' + meaning + ') ở thì Hiện tại hoàn thành tiếp diễn với "He" (dấu hiệu "for 2 hours"):',
-        explanation: 'Hiện tại hoàn thành tiếp diễn: He + has + been + V-ing → "has been ' + ving + '".'
+        correct: havePres + ' been ' + ving,
+        distractors: [havePresWrong + ' been ' + ving, bePres + ' ' + ving, 'had been ' + ving, v2],
+        prompt: S + ' ' + (isPl ? 'are' : 'is') + ' tired now because ' + subj.pronoun + ' _______ (' + v1 + ') ' + objPhrase + ' for three hours.',
+        explanation: 'Hiện tại hoàn thành tiếp diễn (kết quả mệt mỏi ở hiện tại + "for three hours"): ' + havePres + ' been + V-ing → "' + havePres + ' been ' + ving + '".'
       },
       past_simple: {
         correct: v2,
-        distractors: [fakeReg, v3 !== v2 ? v3 : vs, 'has ' + v3],
-        prompt: 'Chia động từ "' + v1 + '" (' + meaning + ') ở thì Quá khứ đơn (dấu hiệu "yesterday / last week"):',
-        explanation: 'Quá khứ đơn dùng cột V2: ' + v1 + ' → "' + v2 + '".'
+        distractors: [presSimpleCorrect, havePres + ' ' + v3, bePres + ' ' + ving, v3 !== v2 ? v3 : (v1 + 'ing')],
+        prompt: 'Yesterday afternoon, ' + sLow + ' _______ (' + v1 + ') ' + objPhrase + '.',
+        explanation: 'Quá khứ đơn (dấu hiệu "Yesterday afternoon"): dùng V2/ed → "' + v2 + '".'
       },
       past_continuous: {
-        correct: 'was ' + ving,
-        distractors: ['were ' + ving, 'is ' + ving, v2],
-        prompt: 'Chia động từ "' + v1 + '" (' + meaning + ') ở thì Quá khứ tiếp diễn với "She" (dấu hiệu "at 8 p.m. yesterday"):',
-        explanation: 'Quá khứ tiếp diễn với "She": was + V-ing → "was ' + ving + '".'
+        correct: bePast + ' ' + ving,
+        distractors: [bePastWrong + ' ' + ving, bePres + ' ' + ving, v2, havePres + ' ' + v3],
+        prompt: 'At 8 p.m. last night, ' + sLow + ' _______ (' + v1 + ') ' + objPhrase + '.',
+        explanation: 'Quá khứ tiếp diễn (giờ cụ thể trong quá khứ "At 8 p.m. last night"): ' + S + ' + ' + bePast + ' + V-ing → "' + bePast + ' ' + ving + '".'
       },
       past_perfect: {
         correct: 'had ' + v3,
-        distractors: ['has ' + v3, 'had ' + fakeReg, v2 !== v3 ? ('had ' + v2) : ('have ' + v3)],
-        prompt: 'Chia động từ "' + v1 + '" (' + meaning + ') ở thì Quá khứ hoàn thành (dấu hiệu "before + quá khứ đơn"):',
-        explanation: 'Quá khứ hoàn thành: S + had + V3 ("' + v3 + '") → "had ' + v3 + '".'
+        distractors: [havePres + ' ' + v3, bePast + ' ' + ving, presSimpleCorrect, v2 !== v3 ? ('had ' + v2) : ('will have ' + v3)],
+        prompt: 'Before the manager arrived, ' + sLow + ' _______ (' + v1 + ') ' + objPhrase + ' for the meeting.',
+        explanation: 'Quá khứ hoàn thành (hành động hoàn tất trước mốc quá khứ "Before the manager arrived"): had + V3/ed → "had ' + v3 + '".'
       },
       past_perfect_continuous: {
         correct: 'had been ' + ving,
-        distractors: ['has been ' + ving, 'was ' + ving, 'had ' + ving],
-        prompt: 'Chia động từ "' + v1 + '" (' + meaning + ') ở thì Quá khứ hoàn thành tiếp diễn (dấu hiệu "for 2 hours before..."):',
-        explanation: 'Quá khứ hoàn thành tiếp diễn: S + had + been + V-ing → "had been ' + ving + '".'
+        distractors: [havePres + ' been ' + ving, bePres + ' ' + ving, 'will have been ' + ving, 'had ' + ving],
+        prompt: S + ' _______ (' + v1 + ') ' + objPhrase + ' for two hours before the storm started.',
+        explanation: 'Quá khứ hoàn thành tiếp diễn (quá trình liên tục "for two hours" trước mốc quá khứ "before the storm started"): had been + V-ing → "had been ' + ving + '".'
       },
       future_simple: {
         correct: 'will ' + v1,
-        distractors: ['will ' + v2, 'will ' + ving, 'will ' + vs],
-        prompt: 'Chia động từ "' + v1 + '" (' + meaning + ') ở thì Tương lai đơn (dấu hiệu "tomorrow / promise"):',
-        explanation: 'Tương lai đơn: S + will + V1 nguyên mẫu → "will ' + v1 + '".'
+        distractors: [v2, 'will ' + ving, havePres + ' ' + v3, 'will ' + vs],
+        prompt: 'I think ' + sLow + ' _______ (' + v1 + ') ' + objPhrase + ' next week.',
+        explanation: 'Tương lai đơn (dự đoán "I think ... next week"): will + V1 nguyên mẫu → "will ' + v1 + '".'
       },
       future_continuous: {
         correct: 'will be ' + ving,
-        distractors: ['will ' + ving, 'will be ' + v1, 'is ' + ving],
-        prompt: 'Chia động từ "' + v1 + '" (' + meaning + ') ở thì Tương lai tiếp diễn (dấu hiệu "at 9 a.m. tomorrow"):',
-        explanation: 'Tương lai tiếp diễn: S + will + be + V-ing → "will be ' + ving + '".'
+        distractors: ['will ' + ving, v2, bePast + ' ' + ving, 'will have ' + v3],
+        prompt: 'At 9 a.m. tomorrow, ' + sLow + ' _______ (' + v1 + ') ' + objPhrase + '.',
+        explanation: 'Tương lai tiếp diễn (giờ cụ thể trong tương lai "At 9 a.m. tomorrow"): will + be + V-ing → "will be ' + ving + '".'
       },
       future_perfect: {
         correct: 'will have ' + v3,
-        distractors: ['will have ' + fakeReg, v2 !== v3 ? ('will have ' + v2) : ('will ' + v3), 'had ' + v3],
-        prompt: 'Chia động từ "' + v1 + '" (' + meaning + ') ở thì Tương lai hoàn thành (dấu hiệu "By next month"):',
-        explanation: 'Tương lai hoàn thành: S + will + have + V3 ("' + v3 + '") → "will have ' + v3 + '".'
+        distractors: ['will ' + v1, v2, 'had ' + v3, v2 !== v3 ? ('will have ' + v2) : (havePres + ' ' + v3)],
+        prompt: 'By 6 p.m. tomorrow, ' + sLow + ' _______ (' + v1 + ') ' + objPhrase + '.',
+        explanation: 'Tương lai hoàn thành (mốc hoàn tất "By 6 p.m. tomorrow"): will + have + V3/ed → "will have ' + v3 + '".'
       },
       future_perfect_continuous: {
         correct: 'will have been ' + ving,
-        distractors: ['will have ' + ving, 'will be ' + ving, 'has been ' + ving],
-        prompt: 'Chia động từ "' + v1 + '" (' + meaning + ') ở thì Tương lai hoàn thành tiếp diễn (dấu hiệu "By 6 p.m. ... for 5 hours"):',
-        explanation: 'Tương lai hoàn thành tiếp diễn: S + will + have + been + V-ing → "will have been ' + ving + '".'
+        distractors: ['will be ' + ving, havePres + ' been ' + ving, 'had been ' + ving, 'will have ' + ving],
+        prompt: 'By next September, ' + sLow + ' _______ (' + v1 + ') ' + objPhrase + ' for five years.',
+        explanation: 'Tương lai hoàn thành tiếp diễn ("By next September" + "for five years"): will + have + been + V-ing → "will have been ' + ving + '".'
       }
     };
 
@@ -1056,7 +2768,7 @@
       badge,
       verbInfo,
       prompt: spec.prompt,
-      options: pickVerbDistractors(spec.correct, spec.distractors),
+      options: uniqueFourOptions(spec.correct, spec.distractors),
       correctIndex: 0,
       explanation: spec.explanation
     });
@@ -1064,12 +2776,18 @@
 
   function buildDynamicTenseDrills(tenseIds, needed) {
     if (needed <= 0 || !tenseIds.length) return [];
-    const verbs = shuffle(IRREGULAR_VERBS);
+    const combos = [];
+    ACTION_COLLOCATIONS.forEach((col) => {
+      SUBJECT_PROFILES.forEach((subj) => {
+        combos.push({ col, subj });
+      });
+    });
+    const shuffledCombos = shuffle(combos);
     const out = [];
     for (let i = 0; i < needed; i++) {
       const tid = tenseIds[i % tenseIds.length];
-      const verb = verbs[i % verbs.length];
-      out.push(buildSingleTenseVerbDrill(tid, verb));
+      const pair = shuffledCombos[i % shuffledCombos.length];
+      out.push(buildSingleTenseVerbDrill(tid, pair.col, pair.subj));
     }
     return out;
   }
@@ -1089,11 +2807,21 @@
       return shuffle(buildDynamicIrregularFormQuestions(count, topic === 'irregular_forms' ? 'irregular_all' : topic)).slice(0, count);
     }
 
+    if (topic === 'ielts_tenses') {
+      const ieltsPool = IELTS_TENSE_QUESTIONS.map((q) => {
+        const t = getTenseById(q.tenseId);
+        return shuffleQuestionOptions(Object.assign({}, q, {
+          badge: '📘 IELTS • ' + (t ? (t.nameVi + ' (' + t.nameEn + ')') : '12 Thì')
+        }));
+      });
+      return shuffle(ieltsPool).slice(0, Math.min(count, ieltsPool.length));
+    }
+
     const singleTense = getTenseById(topic);
     if (singleTense) {
-      const curated = TENSE_QUESTIONS.filter((q) => q.tenseId === topic).map((q) =>
+      const curated = ALL_TENSE_QUESTIONS.filter((q) => q.tenseId === topic).map((q) =>
         shuffleQuestionOptions(Object.assign({}, q, {
-          badge: singleTense.nameVi + ' (' + singleTense.nameEn + ')'
+          badge: (q.source === 'ielts' ? '📘 IELTS • ' : '') + singleTense.nameVi + ' (' + singleTense.nameEn + ')'
         }))
       );
       const extraNeeded = Math.max(0, count - curated.length);
@@ -1102,10 +2830,10 @@
     }
 
     if (topic === 'present' || topic === 'past' || topic === 'future') {
-      const curated = TENSE_QUESTIONS.filter((q) => q.group === topic).map((q) => {
+      const curated = ALL_TENSE_QUESTIONS.filter((q) => q.group === topic).map((q) => {
         const t = getTenseById(q.tenseId);
         return shuffleQuestionOptions(Object.assign({}, q, {
-          badge: t ? (t.nameVi + ' (' + t.nameEn + ')') : '12 Thì'
+          badge: (q.source === 'ielts' ? '📘 IELTS • ' : '') + (t ? (t.nameVi + ' (' + t.nameEn + ')') : '12 Thì')
         }));
       });
       const groupTenseIds = TENSES.filter((t) => t.group === topic).map((t) => t.id);
@@ -1114,10 +2842,10 @@
       return shuffle(pool).slice(0, Math.min(count, pool.length));
     }
 
-    const curatedAll = TENSE_QUESTIONS.map((q) => {
+    const curatedAll = ALL_TENSE_QUESTIONS.map((q) => {
       const t = getTenseById(q.tenseId);
       return shuffleQuestionOptions(Object.assign({}, q, {
-        badge: t ? (t.nameVi + ' (' + t.nameEn + ')') : '12 Thì'
+        badge: (q.source === 'ielts' ? '📘 IELTS • ' : '') + (t ? (t.nameVi + ' (' + t.nameEn + ')') : '12 Thì')
       }));
     });
     const allTenseIds = TENSES.map((t) => t.id);

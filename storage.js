@@ -75,44 +75,55 @@
     return (prefix || 'id') + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
   }
 
+  function buildCommonStarterDecksAndWords(baseTime) {
+    const now = baseTime || Date.now();
+    const starterDecks =
+      global.VocabStarterData && Array.isArray(global.VocabStarterData.COMMON_TOPIC_DECKS)
+        ? global.VocabStarterData.COMMON_TOPIC_DECKS
+        : [];
+    const decks = [];
+    const words = [];
+
+    starterDecks.forEach((d, dIdx) => {
+      decks.push({
+        id: d.id,
+        name: d.name,
+        createdAt: now + dIdx
+      });
+      (d.words || []).forEach((tuple, wIdx) => {
+        words.push({
+          id: 'w_' + d.id + '_' + wIdx,
+          deckId: d.id,
+          word: tuple[0],
+          ipa: tuple[1] || '',
+          pos: tuple[2] || 'n',
+          meaning: tuple[3] || '',
+          example: tuple[4] || '',
+          audioUrl: '',
+          status: 'new',
+          correctCount: 0,
+          wrongCount: 0,
+          lastReviewedAt: null,
+          createdAt: now + dIdx * 100 + wIdx
+        });
+      });
+    });
+
+    return { decks, words };
+  }
+
   function createSampleData() {
-    const defaultDeckId = 'deck_sample_core';
     const now = Date.now();
-    const samples = [
-      { word: 'resilient', ipa: '/rɪˈzɪliənt/', pos: 'adj', meaning: 'kiên cường, mau hồi phục', example: 'She is resilient enough to overcome any setback.' },
-      { word: 'ubiquitous', ipa: '/juːˈbɪkwɪtəs/', pos: 'adj', meaning: 'phổ biến khắp mọi nơi', example: 'Smartphones have become ubiquitous in modern life.' },
-      { word: 'accomplish', ipa: '/əˈkʌmplɪʃ/', pos: 'v', meaning: 'hoàn thành, đạt được', example: 'We can accomplish great things together.' },
-      { word: 'meticulous', ipa: '/məˈtɪkjələs/', pos: 'adj', meaning: 'tỉ mỉ, kỹ lưỡng', example: 'He keeps meticulous notes for every project.' },
-      { word: 'collaborate', ipa: '/kəˈlæbəreɪt/', pos: 'v', meaning: 'hợp tác, cộng tác', example: 'Our teams collaborate closely on design.' },
-      { word: 'inevitable', ipa: '/ɪnˈevɪtəbl/', pos: 'adj', meaning: 'không thể tránh khỏi', example: 'Change is an inevitable part of growth.' },
-      { word: 'eloquent', ipa: '/ˈeləkwənt/', pos: 'adj', meaning: 'hùng biện, lưu loát', example: 'She gave an eloquent speech at the conference.' },
-      { word: 'pragmatic', ipa: '/præɡˈmætɪk/', pos: 'adj', meaning: 'thực tế, thực dụng', example: 'Let us take a pragmatic approach to this problem.' },
-      { word: 'perseverance', ipa: '/ˌpɜːrsəˈvɪrəns/', pos: 'n', meaning: 'sự kiên trì, bền chí', example: 'Success requires patience and perseverance.' },
-      { word: 'ambiguous', ipa: '/æmˈbɪɡjuəs/', pos: 'adj', meaning: 'mơ hồ, hai nghĩa', example: 'The instructions were rather ambiguous.' },
-      { word: 'enhance', ipa: '/ɪnˈhæns/', pos: 'v', meaning: 'nâng cao, cải thiện', example: 'Reading daily helps enhance your vocabulary.' },
-      { word: 'serendipity', ipa: '/ˌserənˈdɪpəti/', pos: 'n', meaning: 'sự tình cờ may mắn', example: 'Finding that rare book was pure serendipity.' }
-    ];
+    const built = buildCommonStarterDecksAndWords(now);
+    const decks = built.decks.length
+      ? built.decks
+      : [{ id: 'deck_default', name: 'Bộ từ mặc định', createdAt: now }];
 
     return {
-      activeDeckId: defaultDeckId,
-      decks: [
-        { id: defaultDeckId, name: 'Từ vựng cốt lõi (Mẫu)', createdAt: now }
-      ],
-      words: samples.map((item, idx) => ({
-        id: uid('w_' + idx),
-        deckId: defaultDeckId,
-        word: item.word,
-        ipa: item.ipa,
-        pos: item.pos,
-        meaning: item.meaning,
-        example: item.example,
-        audioUrl: '',
-        status: 'new',
-        correctCount: 0,
-        wrongCount: 0,
-        lastReviewedAt: null,
-        createdAt: now + idx
-      })),
+      activeDeckId: decks[0].id,
+      decks,
+      words: built.words,
+      commonVocab21Migrated: built.decks.length > 0,
       bestMatchTimeMs: null,
       streak: createDefaultStreak(),
       settings: {
@@ -126,6 +137,56 @@
         geminiModel: 'gemini-2.5-flash'
       }
     };
+  }
+
+  function migrateCommonVocabDecks(parsed) {
+    if (!parsed || parsed.commonVocab21Migrated) return false;
+    if (!global.VocabStarterData || !Array.isArray(global.VocabStarterData.COMMON_TOPIC_DECKS) || !global.VocabStarterData.COMMON_TOPIC_DECKS.length) {
+      return false;
+    }
+
+    // 1. Safely remove ONLY the old untouched 12 starter sample words (NEVER delete user's own added words)
+    const oldSampleSet = new Set(
+      (global.VocabStarterData.OLD_SAMPLE_WORDS || []).map((w) => String(w).trim().toLowerCase())
+    );
+    const hadOldSampleDeck = parsed.decks.some((d) => d.id === 'deck_sample_core');
+    if (hadOldSampleDeck) {
+      parsed.words = parsed.words.filter((w) => {
+        if (w.deckId !== 'deck_sample_core') return true;
+        return !oldSampleSet.has(String(w.word || '').trim().toLowerCase());
+      });
+      const remainingInOldSample = parsed.words.some((w) => w.deckId === 'deck_sample_core');
+      if (!remainingInOldSample) {
+        parsed.decks = parsed.decks.filter((d) => d.id !== 'deck_sample_core');
+      }
+    }
+
+    // 2. Append the 21 common topic decks without duplicating existing decks/words
+    const built = buildCommonStarterDecksAndWords(Date.now());
+    const existingDeckIds = new Set(parsed.decks.map((d) => d.id));
+    const existingWordKeys = new Set(
+      parsed.words.map((w) => w.deckId + '::' + String(w.word || '').trim().toLowerCase())
+    );
+
+    built.decks.forEach((d) => {
+      if (!existingDeckIds.has(d.id)) {
+        parsed.decks.push(d);
+        existingDeckIds.add(d.id);
+      }
+    });
+    built.words.forEach((w) => {
+      const k = w.deckId + '::' + String(w.word || '').trim().toLowerCase();
+      if (!existingWordKeys.has(k)) {
+        parsed.words.push(w);
+        existingWordKeys.add(k);
+      }
+    });
+
+    if (!parsed.decks.some((d) => d.id === parsed.activeDeckId) && parsed.decks.length > 0) {
+      parsed.activeDeckId = parsed.decks[0].id;
+    }
+    parsed.commonVocab21Migrated = true;
+    return true;
   }
 
   let state = loadState();
@@ -214,6 +275,7 @@
     if (parsed.decks.length === 0) {
       parsed.decks.push({ id: 'deck_default', name: 'Bộ từ mặc định', createdAt: Date.now() });
     }
+    migrateCommonVocabDecks(parsed);
     if (!parsed.decks.some((d) => d.id === parsed.activeDeckId)) {
       parsed.activeDeckId = parsed.decks[0].id;
     }
@@ -249,7 +311,13 @@
         localStorage.setItem(key, JSON.stringify(fresh));
         return fresh;
       }
-      return normalizeLoadedState(JSON.parse(raw));
+      const parsed = JSON.parse(raw);
+      const wasMigrated = Boolean(parsed && parsed.commonVocab21Migrated);
+      const normalized = normalizeLoadedState(parsed);
+      if (!wasMigrated && normalized.commonVocab21Migrated) {
+        localStorage.setItem(key, JSON.stringify(normalized));
+      }
+      return normalized;
     } catch (err) {
       console.warn('Failed to load storage, initializing defaults:', err);
       return createSampleData();
@@ -396,6 +464,7 @@
       activeDeckId: preferActive,
       decks: mergedDecks,
       words: mergedWords,
+      commonVocab21Migrated: Boolean(state.commonVocab21Migrated || remote.commonVocab21Migrated),
       bestMatchTimeMs:
         state.bestMatchTimeMs && remote.bestMatchTimeMs
           ? Math.min(state.bestMatchTimeMs, remote.bestMatchTimeMs)
