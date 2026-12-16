@@ -237,91 +237,97 @@
     }
   ];
 
-  // Format: [v1, v2, v3, meaningVi, fakeReg (plausible wrong regular form)]
-  const IRREGULAR_VERBS = [
-    ['go', 'went', 'gone', 'đi', 'goed'],
-    ['eat', 'ate', 'eaten', 'ăn', 'eated'],
-    ['write', 'wrote', 'written', 'viết', 'writed'],
-    ['take', 'took', 'taken', 'lấy, cầm, đưa', 'taked'],
-    ['give', 'gave', 'given', 'cho, tặng', 'gived'],
-    ['see', 'saw', 'seen', 'nhìn thấy', 'seed'],
-    ['come', 'came', 'come', 'đến', 'comed'],
-    ['become', 'became', 'become', 'trở thành', 'becomed'],
-    ['begin', 'began', 'begun', 'bắt đầu', 'begined'],
-    ['break', 'broke', 'broken', 'làm vỡ, gãy', 'breaked'],
-    ['bring', 'brought', 'brought', 'mang lại', 'bringed'],
-    ['build', 'built', 'built', 'xây dựng', 'builded'],
-    ['buy', 'bought', 'bought', 'mua', 'buyed'],
-    ['catch', 'caught', 'caught', 'bắt, chụp lấy', 'catched'],
-    ['choose', 'chose', 'chosen', 'chọn lựa', 'choosed'],
-    ['do', 'did', 'done', 'làm', 'doed'],
-    ['draw', 'drew', 'drawn', 'vẽ, kéo', 'drawed'],
-    ['drink', 'drank', 'drunk', 'uống', 'drinked'],
-    ['drive', 'drove', 'driven', 'lái xe', 'drived'],
-    ['fall', 'fell', 'fallen', 'ngã, rơi', 'falled'],
-    ['feel', 'felt', 'felt', 'cảm thấy', 'feeled'],
-    ['find', 'found', 'found', 'tìm thấy', 'finded'],
-    ['fly', 'flew', 'flown', 'bay', 'flied'],
-    ['forget', 'forgot', 'forgotten', 'quên', 'forgetted'],
-    ['forgive', 'forgave', 'forgiven', 'tha thứ', 'forgived'],
-    ['freeze', 'froze', 'frozen', 'đóng băng', 'freezed'],
-    ['get', 'got', 'gotten', 'nhận được, trở nên', 'getted'],
-    ['grow', 'grew', 'grown', 'lớn lên, trồng', 'growed'],
-    ['have', 'had', 'had', 'có', 'haved'],
-    ['hear', 'heard', 'heard', 'nghe thấy', 'heared'],
-    ['hide', 'hid', 'hidden', 'giấu, trốn', 'hided'],
-    ['hold', 'held', 'held', 'cầm, nắm, tổ chức', 'holded'],
-    ['keep', 'kept', 'kept', 'giữ', 'keeped'],
-    ['know', 'knew', 'known', 'biết', 'knowed'],
-    ['lead', 'led', 'led', 'dẫn dắt', 'leaded'],
-    ['leave', 'left', 'left', 'rời đi, để lại', 'leaved'],
-    ['lend', 'lent', 'lent', 'cho mượn', 'lended'],
-    ['lose', 'lost', 'lost', 'làm mất, thua', 'losed'],
-    ['make', 'made', 'made', 'làm, chế tạo', 'maked'],
-    ['mean', 'meant', 'meant', 'có nghĩa là', 'meaned'],
-    ['meet', 'met', 'met', 'gặp gỡ', 'meeted'],
-    ['pay', 'paid', 'paid', 'trả tiền', 'payed'],
-    ['put', 'put', 'put', 'đặt, để', 'putted'],
-    ['read', 'read', 'read', 'đọc', 'readed'],
-    ['ride', 'rode', 'ridden', 'cưỡi, đi xe đạp/máy', 'rided'],
-    ['ring', 'rang', 'rung', 'rung chuông', 'ringed'],
-    ['rise', 'rose', 'risen', 'mọc lên, tăng lên', 'rised'],
-    ['run', 'ran', 'run', 'chạy', 'runned'],
-    ['say', 'said', 'said', 'nói', 'sayed'],
-    ['sell', 'sold', 'sold', 'bán', 'selled'],
-    ['send', 'sent', 'sent', 'gửi', 'sended'],
-    ['shake', 'shook', 'shaken', 'lắc, rung', 'shaked'],
-    ['shine', 'shone', 'shone', 'chiếu sáng', 'shined'],
-    ['show', 'showed', 'shown', 'cho xem, thể hiện', 'showen'],
-    ['sing', 'sang', 'sung', 'hát', 'singed'],
-    ['sink', 'sank', 'sunk', 'chìm', 'sinked'],
-    ['sit', 'sat', 'sat', 'ngồi', 'sitted'],
-    ['sleep', 'slept', 'slept', 'ngủ', 'sleeped'],
-    ['speak', 'spoke', 'spoken', 'nói (ngôn ngữ)', 'speaked'],
-    ['spend', 'spent', 'spent', 'tiêu, dành thời gian', 'spended'],
-    ['stand', 'stood', 'stood', 'đứng', 'standed'],
-    ['steal', 'stole', 'stolen', 'ăn cắp', 'stealed'],
-    ['swim', 'swam', 'swum', 'bơi', 'swimmed'],
-    ['teach', 'taught', 'taught', 'dạy học', 'teached'],
-    ['tear', 'tore', 'torn', 'xé rách', 'teared'],
-    ['tell', 'told', 'told', 'kể, bảo', 'telled'],
-    ['think', 'thought', 'thought', 'suy nghĩ', 'thinked'],
-    ['throw', 'threw', 'thrown', 'ném', 'throwed'],
-    ['understand', 'understood', 'understood', 'hiểu', 'understanded'],
-    ['wake', 'woke', 'woken', 'thức dậy', 'waked'],
-    ['wear', 'wore', 'worn', 'mặc, đeo', 'weared'],
-    ['win', 'won', 'won', 'chiến thắng', 'winned'],
-    ['bite', 'bit', 'bitten', 'cắn', 'bited'],
-    ['blow', 'blew', 'blown', 'thổi', 'blowed'],
-    ['cut', 'cut', 'cut', 'cắt', 'cutted'],
-    ['feed', 'fed', 'fed', 'cho ăn', 'feeded'],
-    ['fight', 'fought', 'fought', 'chiến đấu', 'fighted'],
-    ['hit', 'hit', 'hit', 'đánh, trúng', 'hitted'],
-    ['hurt', 'hurt', 'hurt', 'làm đau', 'hurted'],
-    ['lie', 'lay', 'lain', 'nằm xuống', 'lied'],
-    ['lay', 'laid', 'laid', 'đặt xuống, đẻ trứng', 'layed'],
-    ['sweep', 'swept', 'swept', 'quét dọn', 'sweeped']
+  // Format: [v1, v2, v3, meaningVi, fakeReg, tier ('common' | 'rare')]
+  // Uses the complete 360+ irregular verbs dataset from irregular_verbs_360.js when loaded
+  const FALLBACK_IRREGULAR_VERBS = [
+    ['go', 'went', 'gone', 'đi', 'goed', 'common'],
+    ['eat', 'ate', 'eaten', 'ăn', 'eated', 'common'],
+    ['write', 'wrote', 'written', 'viết', 'writed', 'common'],
+    ['take', 'took', 'taken', 'lấy, cầm, đưa', 'taked', 'common'],
+    ['give', 'gave', 'given', 'cho, tặng', 'gived', 'common'],
+    ['see', 'saw', 'seen', 'nhìn thấy', 'seed', 'common'],
+    ['come', 'came', 'come', 'đến', 'comed', 'common'],
+    ['become', 'became', 'become', 'trở thành', 'becomed', 'common'],
+    ['begin', 'began', 'begun', 'bắt đầu', 'begined', 'common'],
+    ['break', 'broke', 'broken', 'làm vỡ, gãy', 'breaked', 'common'],
+    ['bring', 'brought', 'brought', 'mang lại', 'bringed', 'common'],
+    ['build', 'built', 'built', 'xây dựng', 'builded', 'common'],
+    ['buy', 'bought', 'bought', 'mua', 'buyed', 'common'],
+    ['catch', 'caught', 'caught', 'bắt, chụp lấy', 'catched', 'common'],
+    ['choose', 'chose', 'chosen', 'chọn lựa', 'choosed', 'common'],
+    ['do', 'did', 'done', 'làm', 'doed', 'common'],
+    ['draw', 'drew', 'drawn', 'vẽ, kéo', 'drawed', 'common'],
+    ['drink', 'drank', 'drunk', 'uống', 'drinked', 'common'],
+    ['drive', 'drove', 'driven', 'lái xe', 'drived', 'common'],
+    ['fall', 'fell', 'fallen', 'ngã, rơi', 'falled', 'common'],
+    ['feel', 'felt', 'felt', 'cảm thấy', 'feeled', 'common'],
+    ['find', 'found', 'found', 'tìm thấy', 'finded', 'common'],
+    ['fly', 'flew', 'flown', 'bay', 'flied', 'common'],
+    ['forget', 'forgot', 'forgotten', 'quên', 'forgetted', 'common'],
+    ['forgive', 'forgave', 'forgiven', 'tha thứ', 'forgived', 'common'],
+    ['freeze', 'froze', 'frozen', 'đóng băng', 'freezed', 'common'],
+    ['get', 'got', 'got / gotten', 'nhận được, trở nên', 'getted', 'common'],
+    ['grow', 'grew', 'grown', 'lớn lên, trồng', 'growed', 'common'],
+    ['have', 'had', 'had', 'có', 'haved', 'common'],
+    ['hear', 'heard', 'heard', 'nghe thấy', 'heared', 'common'],
+    ['hide', 'hid', 'hidden', 'giấu, trốn', 'hided', 'common'],
+    ['hold', 'held', 'held', 'cầm, nắm, tổ chức', 'holded', 'common'],
+    ['keep', 'kept', 'kept', 'giữ', 'keeped', 'common'],
+    ['know', 'knew', 'known', 'biết', 'knowed', 'common'],
+    ['lead', 'led', 'led', 'dẫn dắt', 'leaded', 'common'],
+    ['leave', 'left', 'left', 'rời đi, để lại', 'leaved', 'common'],
+    ['lend', 'lent', 'lent', 'cho mượn', 'lended', 'common'],
+    ['lose', 'lost', 'lost', 'làm mất, thua', 'losed', 'common'],
+    ['make', 'made', 'made', 'làm, chế tạo', 'maked', 'common'],
+    ['mean', 'meant', 'meant', 'có nghĩa là', 'meaned', 'common'],
+    ['meet', 'met', 'met', 'gặp gỡ', 'meeted', 'common'],
+    ['pay', 'paid', 'paid', 'trả tiền', 'payed', 'common'],
+    ['put', 'put', 'put', 'đặt, để', 'putted', 'common'],
+    ['read', 'read', 'read', 'đọc', 'readed', 'common'],
+    ['ride', 'rode', 'ridden', 'cưỡi, đi xe đạp/máy', 'rided', 'common'],
+    ['ring', 'rang', 'rung', 'rung chuông', 'ringed', 'common'],
+    ['rise', 'rose', 'risen', 'mọc lên, tăng lên', 'rised', 'common'],
+    ['run', 'ran', 'run', 'chạy', 'runned', 'common'],
+    ['say', 'said', 'said', 'nói', 'sayed', 'common'],
+    ['sell', 'sold', 'sold', 'bán', 'selled', 'common'],
+    ['send', 'sent', 'sent', 'gửi', 'sended', 'common'],
+    ['shake', 'shook', 'shaken', 'lắc, rung', 'shaked', 'common'],
+    ['shine', 'shone', 'shone', 'chiếu sáng', 'shined', 'common'],
+    ['show', 'showed', 'shown / showed', 'cho xem, thể hiện', 'showen', 'common'],
+    ['sing', 'sang', 'sung', 'hát', 'singed', 'common'],
+    ['sink', 'sank', 'sunk', 'chìm', 'sinked', 'common'],
+    ['sit', 'sat', 'sat', 'ngồi', 'sitted', 'common'],
+    ['sleep', 'slept', 'slept', 'ngủ', 'sleeped', 'common'],
+    ['speak', 'spoke', 'spoken', 'nói (ngôn ngữ)', 'speaked', 'common'],
+    ['spend', 'spent', 'spent', 'tiêu, dành thời gian', 'spended', 'common'],
+    ['stand', 'stood', 'stood', 'đứng', 'standed', 'common'],
+    ['steal', 'stole', 'stolen', 'ăn cắp', 'stealed', 'common'],
+    ['swim', 'swam', 'swum', 'bơi', 'swimmed', 'common'],
+    ['teach', 'taught', 'taught', 'dạy học', 'teached', 'common'],
+    ['tear', 'tore', 'torn', 'xé rách', 'teared', 'common'],
+    ['tell', 'told', 'told', 'kể, bảo', 'telled', 'common'],
+    ['think', 'thought', 'thought', 'suy nghĩ', 'thinked', 'common'],
+    ['throw', 'threw', 'thrown', 'ném', 'throwed', 'common'],
+    ['understand', 'understood', 'understood', 'hiểu', 'understanded', 'common'],
+    ['wake', 'woke', 'woken', 'thức dậy', 'waked', 'common'],
+    ['wear', 'wore', 'worn', 'mặc, đeo', 'weared', 'common'],
+    ['win', 'won', 'won', 'chiến thắng', 'winned', 'common'],
+    ['bite', 'bit', 'bitten', 'cắn', 'bited', 'common'],
+    ['blow', 'blew', 'blown', 'thổi', 'blowed', 'common'],
+    ['cut', 'cut', 'cut', 'cắt', 'cutted', 'common'],
+    ['feed', 'fed', 'fed', 'cho ăn', 'feeded', 'common'],
+    ['fight', 'fought', 'fought', 'chiến đấu', 'fighted', 'common'],
+    ['hit', 'hit', 'hit', 'đánh, trúng', 'hitted', 'common'],
+    ['hurt', 'hurt', 'hurt', 'làm đau', 'hurted', 'common'],
+    ['lie', 'lay', 'lain', 'nằm xuống', 'lied', 'common'],
+    ['lay', 'laid', 'laid', 'đặt xuống, đẻ trứng', 'layed', 'common'],
+    ['sweep', 'swept', 'swept', 'quét dọn', 'sweeped', 'common']
   ];
+
+  const IRREGULAR_VERBS =
+    global.VocabIrregular360 && Array.isArray(global.VocabIrregular360.LIST) && global.VocabIrregular360.LIST.length
+      ? global.VocabIrregular360.LIST
+      : FALLBACK_IRREGULAR_VERBS;
 
   // Curated 12-tense MCQ bank (with strong irregular verb integration)
   const TENSE_QUESTIONS = [
@@ -2505,18 +2511,78 @@
     return out;
   }
 
-  function buildSingleIrregularQuestion(v, askType) {
-    const [v1, v2, v3, meaning, fakeReg] = v;
-    const fakeEn = v1.endsWith('e') ? (v1 + 'n') : (v1 + 'en');
-    const safeFakeEn = (fakeEn === v3 || fakeEn === v2) ? (v1 + 'ing') : fakeEn;
+  function isVariantPartOf(candidate, answerStr) {
+    const c = String(candidate || '').trim().toLowerCase();
+    const parts = String(answerStr || '')
+      .toLowerCase()
+      .split(/\s*\/\s*/)
+      .map((p) => p.trim())
+      .filter(Boolean);
+    return parts.includes(c) || c === String(answerStr || '').trim().toLowerCase();
+  }
 
-    if (askType === 0) {
-      const opts = pickVerbDistractors(v2, [fakeReg, v3 !== v2 ? v3 : (v1 + 'ing'), v1 + 's', v1]);
+  function makeSafeWrongForm(v1, v2, v3, fakeReg) {
+    const candidates = [
+      fakeReg,
+      v1.endsWith('e') ? (v1 + 'n') : (v1 + 'en'),
+      v1 + 'ied',
+      v1 + 't',
+      v1 + 'ed'
+    ];
+    for (let i = 0; i < candidates.length; i++) {
+      const c = candidates[i];
+      if (c && !isVariantPartOf(c, v2) && !isVariantPartOf(c, v3) && c !== v1) {
+        return c;
+      }
+    }
+    return v1 + 'en';
+  }
+
+  function pickSimilarV1Distractors(targetV1) {
+    const first = String(targetV1 || '').charAt(0).toLowerCase();
+    const sameStart = shuffle(IRREGULAR_VERBS.filter((row) => row[0] !== targetV1 && row[0].charAt(0).toLowerCase() === first));
+    const out = sameStart.slice(0, 3).map((row) => row[0]);
+    while (out.length < 3) {
+      const rnd = IRREGULAR_VERBS[Math.floor(Math.random() * IRREGULAR_VERBS.length)];
+      if (rnd && rnd[0] !== targetV1 && !out.includes(rnd[0])) out.push(rnd[0]);
+    }
+    return out;
+  }
+
+  function buildSingleIrregularQuestion(v, askForm) {
+    const [v1, v2, v3, meaning, fakeReg, tier] = v;
+    const isCommon = (tier || 'common') === 'common';
+    const tierBadge = isCommon ? '⭐ Thông dụng' : '📚 Ít dùng';
+    const wrong1 = makeSafeWrongForm(v1, v2, v3, fakeReg);
+    const wrongEn = makeSafeWrongForm(v1, v2, v3, v1.endsWith('e') ? (v1 + 'n') : (v1 + 'en'));
+    const ving = toIngForm(v1);
+    const vs = toThirdPersonS(v1);
+    const verbInfo = v1 + ' – ' + v2 + ' – ' + v3 + ' (' + meaning + ')';
+    const speakText = v1 + ', ' + v2.split('/')[0].trim() + ', ' + v3.split('/')[0].trim();
+
+    let mode = askForm || 'v2';
+    // Avoid trivial V1 question when V1 === V2 === V3 (e.g. cut – cut – cut)
+    if (mode === 'v1' && isVariantPartOf(v1, v2) && isVariantPartOf(v1, v3)) {
+      mode = 'pair';
+    }
+
+    if (mode === 'v2') {
+      const cand = [
+        wrong1,
+        !isVariantPartOf(v3, v2) ? v3 : wrongEn,
+        !isVariantPartOf(v1, v2) ? v1 : vs,
+        ving,
+        vs
+      ].filter((c) => c && !isVariantPartOf(c, v2));
+      const opts = pickVerbDistractors(v2, cand);
       return shuffleQuestionOptions({
-        tenseId: 'past_simple',
+        tenseId: null,
         group: 'irregular',
-        badge: 'Bất quy tắc • Cột V2',
-        verbInfo: v1 + ' – ' + v2 + ' – ' + v3 + ' (' + meaning + ')',
+        isIrregularDrill: true,
+        tier: isCommon ? 'common' : 'rare',
+        badge: tierBadge + ' • Cột V2',
+        verbInfo,
+        verbSpeak: speakText,
         prompt: 'Dạng Quá khứ đơn (cột V2) của động từ "' + v1 + '" (' + meaning + ') là gì?',
         options: opts,
         correctIndex: 0,
@@ -2524,77 +2590,117 @@
       });
     }
 
-    if (askType === 1) {
-      const opts = pickVerbDistractors(v3, [v2 !== v3 ? v2 : fakeReg, fakeReg, safeFakeEn, v1]);
+    if (mode === 'v3') {
+      const cand = [
+        !isVariantPartOf(v2, v3) ? v2 : wrong1,
+        wrong1,
+        wrongEn,
+        !isVariantPartOf(v1, v3) ? v1 : vs,
+        ving
+      ].filter((c) => c && !isVariantPartOf(c, v3));
+      const opts = pickVerbDistractors(v3, cand);
       return shuffleQuestionOptions({
-        tenseId: 'present_perfect',
+        tenseId: null,
         group: 'irregular',
-        badge: 'Bất quy tắc • Cột V3',
-        verbInfo: v1 + ' – ' + v2 + ' – ' + v3 + ' (' + meaning + ')',
-        prompt: 'Dạng Quá khứ phân từ (cột V3 — dùng cho thì Hoàn thành / Bị động) của "' + v1 + '" (' + meaning + ') là gì?',
+        isIrregularDrill: true,
+        tier: isCommon ? 'common' : 'rare',
+        badge: tierBadge + ' • Cột V3',
+        verbInfo,
+        verbSpeak: speakText,
+        prompt: 'Dạng Quá khứ phân từ (cột V3) của động từ "' + v1 + '" (' + meaning + ') là gì?',
         options: opts,
         correctIndex: 0,
-        explanation: 'Bảng động từ bất quy tắc: ' + v1 + ' (V1) → ' + v2 + ' (V2) → ' + v3 + ' (V3) — dùng sau have/has/had hoặc câu bị động.'
+        explanation: 'Bảng động từ bất quy tắc: ' + v1 + ' (V1) → ' + v2 + ' (V2) → ' + v3 + ' (V3) — nghĩa: "' + meaning + '".'
       });
     }
 
-    const usePerfect = Math.random() >= 0.5;
-    if (usePerfect) {
-      const correct = 'has ' + v3;
-      const opts = pickVerbDistractors(correct, [
-        'has ' + fakeReg,
-        v2 !== v3 ? ('has ' + v2) : ('have ' + v3),
-        'is ' + v2,
-        'did ' + v3
-      ]);
+    if (mode === 'v1') {
+      const shownForms = v2 === v3 ? ('"' + v2 + '"') : ('"' + v2 + ' / ' + v3 + '"');
+      const opts = [v1].concat(pickSimilarV1Distractors(v1));
       return shuffleQuestionOptions({
-        tenseId: 'present_perfect',
+        tenseId: null,
         group: 'irregular',
-        badge: 'Điền động từ bất quy tắc (V3)',
-        verbInfo: v1 + ' – ' + v2 + ' – ' + v3 + ' (' + meaning + ')',
-        prompt: 'Chọn dạng đúng (Hiện tại hoàn thành): She _______ (' + v1 + ' — ' + meaning + ') already.',
+        isIrregularDrill: true,
+        tier: isCommon ? 'common' : 'rare',
+        badge: tierBadge + ' • Tìm gốc V1',
+        verbInfo,
+        verbSpeak: speakText,
+        prompt: 'Động từ nguyên mẫu (V1) của dạng V2–V3 ' + shownForms + ' (' + meaning + ') là gì?',
         options: opts,
         correctIndex: 0,
-        explanation: 'Hiện tại hoàn thành với "She" + "already": has + V3. Dạng V3 của "' + v1 + '" là "' + v3 + '" → "' + correct + '".'
+        explanation: 'Động từ nguyên mẫu là "' + v1 + '": ' + v1 + ' (V1) → ' + v2 + ' (V2) → ' + v3 + ' (V3) — nghĩa: "' + meaning + '".'
       });
     }
 
-    const opts = pickVerbDistractors(v2, [fakeReg, v3 !== v2 ? v3 : (v1 + 'ing'), 'has ' + v3, v1 + 's']);
+    // mode === 'pair' (V2 – V3 pair)
+    const correctPair = v2 + ' – ' + v3;
+    const pairCandidates = [
+      wrong1 + ' – ' + wrong1,
+      v2 !== v3 ? (v3 + ' – ' + v2) : (v2 + ' – ' + wrong1),
+      v2 !== v3 ? (v2 + ' – ' + v2) : (wrong1 + ' – ' + v3),
+      !isVariantPartOf(v1, v2) ? (v1 + ' – ' + v3) : (v1 + ' – ' + wrong1),
+      v2 !== v3 ? (v3 + ' – ' + v3) : (wrongEn + ' – ' + wrongEn)
+    ].filter((p) => p && p !== correctPair);
+    const pairOpts = [correctPair];
+    pairCandidates.forEach((p) => {
+      if (!pairOpts.includes(p) && pairOpts.length < 4) pairOpts.push(p);
+    });
+    while (pairOpts.length < 4) {
+      const rnd = IRREGULAR_VERBS[Math.floor(Math.random() * IRREGULAR_VERBS.length)];
+      const rp = rnd[1] + ' – ' + rnd[2];
+      if (!pairOpts.includes(rp)) pairOpts.push(rp);
+    }
     return shuffleQuestionOptions({
-      tenseId: 'past_simple',
+      tenseId: null,
       group: 'irregular',
-      badge: 'Điền động từ bất quy tắc (V2)',
-      verbInfo: v1 + ' – ' + v2 + ' – ' + v3 + ' (' + meaning + ')',
-      prompt: 'Chọn dạng đúng (Quá khứ đơn): Yesterday, he _______ (' + v1 + ' — ' + meaning + ') very well.',
-      options: opts,
+      isIrregularDrill: true,
+      tier: isCommon ? 'common' : 'rare',
+      badge: tierBadge + ' • Cặp V2 – V3',
+      verbInfo,
+      verbSpeak: speakText,
+      prompt: 'Chọn cặp V2 – V3 đúng của động từ "' + v1 + '" (' + meaning + '):',
+      options: pairOpts,
       correctIndex: 0,
-      explanation: 'Quá khứ đơn ("Yesterday") dùng cột V2. Bảng bất quy tắc: ' + v1 + ' – ' + v2 + ' – ' + v3 + ' → đáp án đúng là "' + v2 + '".'
+      explanation: 'Bảng động từ bất quy tắc: ' + v1 + ' (V1) → ' + v2 + ' (V2) → ' + v3 + ' (V3) — nghĩa: "' + meaning + '".'
     });
   }
 
-  function buildDynamicIrregularFormQuestions(count, subMode) {
-    const mode = subMode || 'irregular_all';
-    const pairs = [];
+  function getIrregularCounts() {
+    let common = 0;
+    let rare = 0;
     IRREGULAR_VERBS.forEach((v) => {
-      if (mode === 'irregular_v2') {
-        pairs.push({ v, askType: 0 });
-      } else if (mode === 'irregular_v3') {
-        pairs.push({ v, askType: 1 });
-      } else if (mode === 'irregular_context') {
-        pairs.push({ v, askType: 2 });
-      } else {
-        pairs.push({ v, askType: 0 });
-        pairs.push({ v, askType: 1 });
-        pairs.push({ v, askType: 2 });
-      }
+      if ((v[5] || 'common') === 'common') common++;
+      else rare++;
     });
+    return { total: IRREGULAR_VERBS.length, common, rare };
+  }
 
+  function buildDynamicIrregularFormQuestions(count, tierMode, askForm) {
+    const mode = tierMode || 'irregular_common';
+    let filteredVerbs = IRREGULAR_VERBS;
+    let effectiveForm = askForm || 'mix';
+
+    if (mode === 'irregular_common') {
+      filteredVerbs = IRREGULAR_VERBS.filter((v) => (v[5] || 'common') === 'common');
+    } else if (mode === 'irregular_rare') {
+      filteredVerbs = IRREGULAR_VERBS.filter((v) => v[5] === 'rare');
+    } else if (mode === 'irregular_v2') {
+      effectiveForm = 'v2';
+    } else if (mode === 'irregular_v3') {
+      effectiveForm = 'v3';
+    }
+    if (!filteredVerbs.length) filteredVerbs = IRREGULAR_VERBS;
+
+    const formCycle = effectiveForm === 'mix' ? ['v2', 'v3', 'pair', 'v1'] : [effectiveForm];
     const out = [];
-    while (out.length < count && pairs.length > 0) {
-      const batch = shuffle(pairs);
+    let round = 0;
+    while (out.length < count && filteredVerbs.length > 0) {
+      const batch = shuffle(filteredVerbs);
       for (let i = 0; i < batch.length && out.length < count; i++) {
-        out.push(buildSingleIrregularQuestion(batch[i].v, batch[i].askType));
+        const form = formCycle[(i + round) % formCycle.length];
+        out.push(buildSingleIrregularQuestion(batch[i], form));
       }
+      round++;
     }
     return out;
   }
@@ -2803,8 +2909,17 @@
 
     let pool = [];
 
-    if (topic === 'irregular_all' || topic === 'irregular_v2' || topic === 'irregular_v3' || topic === 'irregular_context' || topic === 'irregular_forms') {
-      return shuffle(buildDynamicIrregularFormQuestions(count, topic === 'irregular_forms' ? 'irregular_all' : topic)).slice(0, count);
+    if (
+      topic === 'irregular_all' ||
+      topic === 'irregular_common' ||
+      topic === 'irregular_rare' ||
+      topic === 'irregular_v2' ||
+      topic === 'irregular_v3' ||
+      topic === 'irregular_context' ||
+      topic === 'irregular_forms'
+    ) {
+      const normalizedTier = topic === 'irregular_forms' || topic === 'irregular_context' ? 'irregular_all' : topic;
+      return buildDynamicIrregularFormQuestions(count, normalizedTier, opts.askForm || 'mix').slice(0, count);
     }
 
     if (topic === 'ielts_tenses') {
@@ -2857,6 +2972,7 @@
   global.VocabGrammar = {
     TENSES,
     IRREGULAR_VERBS,
+    getIrregularCounts,
     getTenseById,
     buildGrammarQuizPool
   };

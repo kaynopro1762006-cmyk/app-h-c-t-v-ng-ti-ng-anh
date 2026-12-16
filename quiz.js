@@ -236,7 +236,8 @@
     let pool = [];
     let grammarQuestions = null;
     const isIrregMode = mode === 'grammar_irregular';
-    const defaultGrammarTopic = isIrregMode ? 'irregular_all' : 'tenses_all';
+    const defaultGrammarTopic = isIrregMode ? 'irregular_common' : 'tenses_all';
+    const defaultIrregForm = 'mix';
 
     if (isGrammarMode(mode)) {
       if (!global.VocabGrammar) {
@@ -246,7 +247,11 @@
         grammarQuestions = customWords.map((w) => w._grammarQ);
       } else {
         const gCount = config && config.count === 'all' ? 100 : (parseInt(config && config.count, 10) || 10);
-        grammarQuestions = global.VocabGrammar.buildGrammarQuizPool({ topic: defaultGrammarTopic, count: gCount });
+        grammarQuestions = global.VocabGrammar.buildGrammarQuizPool({
+          topic: defaultGrammarTopic,
+          count: gCount,
+          askForm: defaultIrregForm
+        });
       }
       pool = grammarQuestions.map((q) => ({
         id: 'gram_' + Math.random().toString(36).slice(2, 8),
@@ -290,10 +295,12 @@
       currentAiQuestion: null,
       aiBusy: false,
       grammarTopic: defaultGrammarTopic,
+      grammarIrregForm: defaultIrregForm,
       grammarCount: grammarQuestions ? grammarQuestions.length : 10,
       grammarQuestions: grammarQuestions,
       grammarCheatOpen: false,
       grammarCheatTab: isIrregMode ? 'verbs' : 'tenses',
+      grammarCheatVerbTier: 'all',
       dom: { bodyEl, modeBadge, progressLabel, scoreLabel, progressFill }
     };
 
@@ -2675,15 +2682,28 @@
       );
     }).join('');
 
-    const verbsRows = global.VocabGrammar.IRREGULAR_VERBS.map(
-      (v) =>
-        '<tr data-verb-search="' + escapeHtml((v[0] + ' ' + v[1] + ' ' + v[2] + ' ' + v[3]).toLowerCase()) + '">' +
+    const verbCounts = global.VocabGrammar.getIrregularCounts
+      ? global.VocabGrammar.getIrregularCounts()
+      : { total: global.VocabGrammar.IRREGULAR_VERBS.length, common: global.VocabGrammar.IRREGULAR_VERBS.length, rare: 0 };
+    const activeVerbTier = (activeSession && activeSession.grammarCheatVerbTier) || 'all';
+
+    const verbsRows = global.VocabGrammar.IRREGULAR_VERBS.map((v) => {
+      const tier = v[5] === 'rare' ? 'rare' : 'common';
+      const hiddenByTier = activeVerbTier !== 'all' && tier !== activeVerbTier;
+      const tierTag =
+        tier === 'common'
+          ? '<span class="tense-group-badge group-present">⭐ Thông dụng</span>'
+          : '<span class="tense-group-badge group-future">📚 Ít dùng</span>';
+      return (
+        '<tr class="' + (hiddenByTier ? 'hidden' : '') + '" data-verb-tier="' + tier + '" data-verb-search="' + escapeHtml((v[0] + ' ' + v[1] + ' ' + v[2] + ' ' + v[3]).toLowerCase()) + '">' +
         '  <td><strong>' + escapeHtml(v[0]) + '</strong></td>' +
         '  <td>' + escapeHtml(v[1]) + '</td>' +
         '  <td>' + escapeHtml(v[2]) + '</td>' +
         '  <td>' + escapeHtml(v[3]) + '</td>' +
+        '  <td>' + tierTag + '</td>' +
         '</tr>'
-    ).join('');
+      );
+    }).join('');
 
     const showVerbsTab = activeSession && activeSession.grammarCheatTab === 'verbs';
     const groupButtons = [
@@ -2698,13 +2718,24 @@
       )
       .join('');
 
+    const verbTierButtons = [
+      { id: 'all', label: 'Tất cả (' + verbCounts.total + ')' },
+      { id: 'common', label: '⭐ Thông dụng (' + verbCounts.common + ')' },
+      { id: 'rare', label: '📚 Ít dùng (' + verbCounts.rare + ')' }
+    ]
+      .map(
+        (t) =>
+          '<button type="button" class="tense-filter-pill' + (activeVerbTier === t.id ? ' active' : '') + '" data-cheat-verb-tier="' + t.id + '">' + t.label + '</button>'
+      )
+      .join('');
+
     return (
       '<div id="grammar-cheat-panel" class="grammar-cheat-panel' + (activeSession && activeSession.grammarCheatOpen ? '' : ' hidden') + '">' +
       '  <div class="grammar-cheat-tabs">' +
       '    <button type="button" class="btn btn-sm ' + (showVerbsTab ? 'btn-secondary' : 'btn-primary') + '" id="btn-cheat-tenses">12 Thì Tiếng Anh</button>' +
-      '    <button type="button" class="btn btn-sm ' + (showVerbsTab ? 'btn-primary' : 'btn-secondary') + '" id="btn-cheat-verbs">Bảng V1–V2–V3 (' + global.VocabGrammar.IRREGULAR_VERBS.length + ' từ)</button>' +
+      '    <button type="button" class="btn btn-sm ' + (showVerbsTab ? 'btn-primary' : 'btn-secondary') + '" id="btn-cheat-verbs">Bảng V1–V2–V3 (' + verbCounts.total + ' từ)</button>' +
       '    <input type="search" id="input-cheat-tense-search" class="input-control input-sm' + (showVerbsTab ? ' hidden' : '') + '" placeholder="Tìm tên thì, công thức, dấu hiệu..." style="max-width:240px;margin-left:auto" />' +
-      '    <input type="search" id="input-cheat-verb-search" class="input-control input-sm' + (showVerbsTab ? '' : ' hidden') + '" placeholder="Tìm động từ bất quy tắc..." style="max-width:210px;margin-left:auto" />' +
+      '    <input type="search" id="input-cheat-verb-search" class="input-control input-sm' + (showVerbsTab ? '' : ' hidden') + '" placeholder="Tìm động từ bất quy tắc (V1, V2, V3, nghĩa)..." style="max-width:240px;margin-left:auto" />' +
       '  </div>' +
       '  <div id="cheat-pane-tenses" class="' + (showVerbsTab ? 'hidden' : '') + '">' +
       '    <div class="tense-filter-bar">' + groupButtons + '</div>' +
@@ -2713,54 +2744,90 @@
       '      <div id="cheat-tenses-empty" class="tense-ref-empty hidden">Không tìm thấy thì phù hợp với từ khóa.</div>' +
       '    </div>' +
       '  </div>' +
-      '  <div id="cheat-pane-verbs" class="table-wrap' + (showVerbsTab ? '' : ' hidden') + '" style="max-height:320px;overflow:auto">' +
-      '    <table class="review-table" style="min-width:440px"><thead><tr><th>V1 (Nguyên mẫu)</th><th>V2 (Quá khứ đơn)</th><th>V3 (Quá khứ phân từ)</th><th>Nghĩa</th></tr></thead><tbody id="cheat-verbs-tbody">' +
+      '  <div id="cheat-pane-verbs" class="' + (showVerbsTab ? '' : 'hidden') + '">' +
+      '    <div class="tense-filter-bar">' + verbTierButtons + '</div>' +
+      '    <div class="table-wrap" style="max-height:320px;overflow:auto">' +
+      '      <table class="review-table" style="min-width:520px"><thead><tr><th>V1 (Nguyên mẫu)</th><th>V2 (Quá khứ đơn)</th><th>V3 (Quá khứ phân từ)</th><th>Nghĩa</th><th>Nhóm</th></tr></thead><tbody id="cheat-verbs-tbody">' +
       verbsRows +
-      '    </tbody></table>' +
+      '      </tbody></table>' +
+      '      <div id="cheat-verbs-empty" class="tense-ref-empty hidden">Không tìm thấy động từ phù hợp với từ khóa.</div>' +
+      '    </div>' +
       '  </div>' +
       '</div>'
     );
   }
 
-  async function generateAiGrammarExtras(topic) {
+  async function generateAiGrammarExtras(topic, askForm) {
     if (!global.VocabExtractor || !global.VocabExtractor.callAiTextJson) {
       throw new Error('Không tìm thấy bộ AI tạo câu hỏi.');
     }
-    const singleTense = global.VocabGrammar && global.VocabGrammar.getTenseById(topic);
-    const topicLabel =
-      (singleTense && (singleTense.nameEn + ' tense (' + singleTense.nameVi + ') ONLY')) ||
-      {
-        tenses_all: 'all 12 English tenses (fill-in-the-blank verb conjugation sentences, NOT standalone V2/V3 trivia)',
-        ielts_tenses: 'IELTS-level mixed 12 English tenses (tricky multi-clause time coordination, stative verbs, near future vs will, perfect continuous)',
-        present: '4 Present tenses (Present Simple, Continuous, Perfect, Perfect Continuous)',
-        past: '4 Past tenses (Past Simple, Continuous, Perfect, Perfect Continuous)',
-        future: '4 Future tenses (Future Simple, Continuous, Perfect, Perfect Continuous)',
-        irregular_all: 'English irregular verbs (V1, V2, V3 conjugation and usage)',
-        irregular_v2: 'Past Simple (V2) forms of English irregular verbs ONLY',
-        irregular_v3: 'Past Participle (V3) forms of English irregular verbs ONLY',
-        irregular_context: 'Filling English irregular verbs (V2/V3) into short sentences'
-      }[topic] ||
-      '12 English tenses';
+    const isIrregularOnly = String(topic || '').startsWith('irregular');
 
-    const isIrregularOnly = topic === 'irregular_v2' || topic === 'irregular_v3' || topic === 'irregular_all';
-    const promptRule = isIrregularOnly
-      ? 'English fill-in-the-blank sentence with _______ (base verb) or concise irregular-verb V2/V3 question'
-      : 'Natural English fill-in-the-blank exam sentence with _______ (base verb) ONLY. NEVER write Vietnamese instructions like "Chia động từ..." and NEVER mention the tense name in the prompt.';
+    let prompt = '';
+    if (isIrregularOnly) {
+      const tierDesc =
+        topic === 'irregular_common'
+          ? 'COMMON high-frequency English irregular verbs (everyday & exam essentials like arise, bear, bind, bleed, burst, creep, deal, dig, forbid, forgive, freeze, kneel, lay, lie, sew, shrink, sink, slide, split, spread, swear, sweep, swell, tear, weave, weep, withdraw)'
+          : topic === 'irregular_rare'
+            ? 'LESS-COMMON / ADVANCED / LITERARY English irregular verbs from the 360 irregular verbs list (e.g. abide, alight, befall, beget, behold, bereave, beseech, beset, bespeak, cleave, crow, dwell, fling, forbear, forsake, gild, gird, hew, lade, rend, shred, slay, sling, slink, smite, strew, stride, strive, thrust, tread, wreak, wring)'
+            : 'ALL 360 English irregular verbs (mixing both common and less-common verbs)';
 
-    const prompt =
-      'Create 5 fresh, crystal-clear, unambiguous multiple-choice English grammar questions for a Vietnamese learner about: ' + topicLabel + '.\n' +
-      'Each question MUST have exactly 1 unambiguously correct answer and 3 plausible distractors.\n' +
-      'Return ONLY a valid JSON array of 5 objects with exact keys:\n' +
-      '[\n' +
-      '  {\n' +
-      '    "badge": "Short Vietnamese tense name e.g. Quá khứ hoàn thành",\n' +
-      '    "verbInfo": "V1 – V2 – V3 if irregular verb used, else empty string",\n' +
-      '    "prompt": "' + promptRule + '",\n' +
-      '    "options": ["opt A", "opt B", "opt C", "opt D"],\n' +
-      '    "correctIndex": 0,\n' +
-      '    "explanation": "Clear Vietnamese explanation of tense rule, signal words, and verb form"\n' +
-      '  }\n' +
-      ']';
+      const formDesc =
+        {
+          v2: 'ONLY ask for the Past Simple (V2) form of a given V1 verb',
+          v3: 'ONLY ask for the Past Participle (V3) form of a given V1 verb',
+          pair: 'ONLY ask for the exact "V2 – V3" pair of a given V1 verb (options formatted like "broke – broken")',
+          v1: 'ONLY ask for the base infinitive (V1) from given V2–V3 forms',
+          mix: 'Mix questions asking for V2, V3, "V2 – V3" pair, and base V1'
+        }[askForm || 'mix'] || 'Mix questions asking for V2, V3, "V2 – V3" pair, and base V1';
+
+      prompt =
+        'Create 5 fresh, crystal-clear multiple-choice questions strictly testing the V1 – V2 – V3 forms of ' + tierDesc + ' for a Vietnamese learner.\n' +
+        'Question style: ' + formDesc + '.\n' +
+        'STRICT RULES:\n' +
+        '- NEVER create fill-in-the-blank tense sentences (do NOT test Present Perfect, Past Continuous, or any 12-tense grammar).\n' +
+        '- Ask DIRECTLY in Vietnamese for V2, V3, V2–V3 pair, or V1 (e.g., "Dạng Quá khứ phân từ (cột V3) của động từ \\"forsake\\" (bỏ rơi) là gì?").\n' +
+        '- Every question MUST have exactly 1 unambiguously correct answer and 3 plausible wrong distractors (NEVER include an alternative valid spelling as a distractor).\n' +
+        'Return ONLY a valid JSON array of 5 objects with exact keys:\n' +
+        '[\n' +
+        '  {\n' +
+        '    "badge": "e.g. ⭐ Thông dụng • Cột V3 or 📚 Ít dùng • Cặp V2 – V3",\n' +
+        '    "verbInfo": "v1 – v2 – v3 (nghĩa tiếng Việt)",\n' +
+        '    "verbSpeak": "v1, v2, v3",\n' +
+        '    "prompt": "Direct Vietnamese question asking for V2, V3, V2–V3 pair, or V1",\n' +
+        '    "options": ["opt A", "opt B", "opt C", "opt D"],\n' +
+        '    "correctIndex": 0,\n' +
+        '    "explanation": "Bảng động từ bất quy tắc: v1 (V1) → v2 (V2) → v3 (V3) — nghĩa tiếng Việt"\n' +
+        '  }\n' +
+        ']';
+    } else {
+      const singleTense = global.VocabGrammar && global.VocabGrammar.getTenseById(topic);
+      const topicLabel =
+        (singleTense && (singleTense.nameEn + ' tense (' + singleTense.nameVi + ') ONLY')) ||
+        {
+          tenses_all: 'all 12 English tenses (fill-in-the-blank verb conjugation sentences, NOT standalone V2/V3 trivia)',
+          ielts_tenses: 'IELTS-level mixed 12 English tenses (tricky multi-clause time coordination, stative verbs, near future vs will, perfect continuous)',
+          present: '4 Present tenses (Present Simple, Continuous, Perfect, Perfect Continuous)',
+          past: '4 Past tenses (Past Simple, Continuous, Perfect, Perfect Continuous)',
+          future: '4 Future tenses (Future Simple, Continuous, Perfect, Perfect Continuous)'
+        }[topic] ||
+        '12 English tenses';
+
+      prompt =
+        'Create 5 fresh, crystal-clear, unambiguous multiple-choice English grammar questions for a Vietnamese learner about: ' + topicLabel + '.\n' +
+        'Each question MUST have exactly 1 unambiguously correct answer and 3 plausible distractors.\n' +
+        'Return ONLY a valid JSON array of 5 objects with exact keys:\n' +
+        '[\n' +
+        '  {\n' +
+        '    "badge": "Short Vietnamese tense name e.g. Quá khứ hoàn thành",\n' +
+        '    "verbInfo": "V1 – V2 – V3 if irregular verb used, else empty string",\n' +
+        '    "prompt": "Natural English fill-in-the-blank exam sentence with _______ (base verb) ONLY. NEVER write Vietnamese instructions like \\"Chia động từ...\\" and NEVER mention the tense name in the prompt.",\n' +
+        '    "options": ["opt A", "opt B", "opt C", "opt D"],\n' +
+        '    "correctIndex": 0,\n' +
+        '    "explanation": "Clear Vietnamese explanation of tense rule, signal words, and verb form"\n' +
+        '  }\n' +
+        ']';
+    }
 
     const arr = await global.VocabExtractor.callAiTextJson(prompt, { temperature: 0.75 });
     if (!Array.isArray(arr) || !arr.length) throw new Error('AI không trả về danh sách câu hỏi hợp lệ.');
@@ -2770,11 +2837,15 @@
         const idx = Math.max(0, Math.min(q.options.length - 1, Number(q.correctIndex) || 0));
         const correctText = q.options[idx];
         const shuffled = shuffle(q.options.slice(0, 4));
+        const vInfo = String(q.verbInfo || '');
+        const vSpeak = String(q.verbSpeak || '') || (isIrregularOnly && vInfo ? vInfo.replace(/\([^)]*\)/g, '').replace(/[–—-]+/g, ', ').trim() : '');
         return {
-          tenseId: 'ai_custom',
+          tenseId: isIrregularOnly ? null : 'ai_custom',
           group: topic,
-          badge: '🤖 AI • ' + String(q.badge || '12 Thì & Bất quy tắc'),
-          verbInfo: String(q.verbInfo || ''),
+          isIrregularDrill: isIrregularOnly,
+          badge: '🤖 AI • ' + String(q.badge || (isIrregularOnly ? 'Bất quy tắc V1–V2–V3' : '12 Thì')),
+          verbInfo: vInfo,
+          verbSpeak: vSpeak,
           prompt: String(q.prompt),
           options: shuffled,
           correctIndex: shuffled.indexOf(correctText),
@@ -2793,15 +2864,19 @@
     updateHeaderProgress(s.index + 1, s.grammarQuestions.length, 'Đúng: ' + s.correctCount);
 
     const isIrregMode = s.mode === 'grammar_irregular';
-    const topic = s.grammarTopic || (isIrregMode ? 'irregular_all' : 'tenses_all');
+    const irregCounts =
+      global.VocabGrammar && global.VocabGrammar.getIrregularCounts
+        ? global.VocabGrammar.getIrregularCounts()
+        : { total: 360, common: 150, rare: 210 };
+    const topic = s.grammarTopic || (isIrregMode ? 'irregular_common' : 'tenses_all');
+    const irregForm = s.grammarIrregForm || 'mix';
     const gCount = s.grammarCount || 10;
-    const isSentencePrompt = q.prompt.includes('_______');
+    const isSentencePrompt = !q.isIrregularDrill && q.prompt.includes('_______');
 
     const topicOptionsHtml = isIrregMode
-      ? '      <option value="irregular_all"' + (topic === 'irregular_all' ? ' selected' : '') + '>⚡ Tất cả dạng (V2 + V3 + Điền câu)</option>' +
-        '      <option value="irregular_v2"' + (topic === 'irregular_v2' ? ' selected' : '') + '>2️⃣ Chỉ kiểm tra cột V2 (Quá khứ đơn)</option>' +
-        '      <option value="irregular_v3"' + (topic === 'irregular_v3' ? ' selected' : '') + '>3️⃣ Chỉ kiểm tra cột V3 (Quá khứ phân từ)</option>' +
-        '      <option value="irregular_context"' + (topic === 'irregular_context' ? ' selected' : '') + '>📝 Điền động từ bất quy tắc vào câu</option>'
+      ? '      <option value="irregular_common"' + (topic === 'irregular_common' ? ' selected' : '') + '>⭐ Từ thông dụng (' + irregCounts.common + ' từ)</option>' +
+        '      <option value="irregular_rare"' + (topic === 'irregular_rare' ? ' selected' : '') + '>📚 Từ ít dùng / Nâng cao (' + irregCounts.rare + ' từ)</option>' +
+        '      <option value="irregular_all"' + (topic === 'irregular_all' ? ' selected' : '') + '>⚡ Tất cả bảng 360+ (' + irregCounts.total + ' từ)</option>'
       : '      <option value="tenses_all"' + (topic === 'tenses_all' ? ' selected' : '') + '>⏱️ Tất cả 12 thì (220 câu: Cơ bản + IELTS)</option>' +
         '      <option value="ielts_tenses"' + (topic === 'ielts_tenses' ? ' selected' : '') + '>📘 Đề ôn IELTS — Chuyên đề Thì (100 câu)</option>' +
         '      <option value="present"' + (topic === 'present' ? ' selected' : '') + '>🟢 4 thì Hiện tại (Present)</option>' +
@@ -2818,12 +2893,23 @@
           : '') +
         '      </optgroup>';
 
+    const irregFormSelectHtml = isIrregMode
+      ? '    <select id="grammar-irreg-form-select" class="select-control select-sm" style="max-width:185px">' +
+        '      <option value="mix"' + (irregForm === 'mix' ? ' selected' : '') + '>🔀 Tổng hợp V1–V2–V3</option>' +
+        '      <option value="v2"' + (irregForm === 'v2' ? ' selected' : '') + '>2️⃣ Chỉ hỏi cột V2</option>' +
+        '      <option value="v3"' + (irregForm === 'v3' ? ' selected' : '') + '>3️⃣ Chỉ hỏi cột V3</option>' +
+        '      <option value="pair"' + (irregForm === 'pair' ? ' selected' : '') + '>🔗 Hỏi cả cặp V2 – V3</option>' +
+        '      <option value="v1"' + (irregForm === 'v1' ? ' selected' : '') + '>1️⃣ Tìm gốc V1</option>' +
+        '    </select>'
+      : '';
+
     s.dom.bodyEl.innerHTML =
       '<div class="quiz-prompt-card">' +
       '  <div class="ai-coach-toolbar">' +
       '    <select id="grammar-topic-select" class="select-control select-sm">' +
       topicOptionsHtml +
       '    </select>' +
+      irregFormSelectHtml +
       '    <select id="grammar-count-select" class="select-control select-sm" style="max-width:115px">' +
       '      <option value="10"' + (gCount === 10 ? ' selected' : '') + '>10 câu</option>' +
       '      <option value="30"' + (gCount === 30 ? ' selected' : '') + '>30 câu</option>' +
@@ -2831,7 +2917,7 @@
       '      <option value="100"' + (gCount === 100 ? ' selected' : '') + '>100 câu</option>' +
       '    </select>' +
       '    <button type="button" class="btn btn-secondary btn-sm" id="btn-grammar-cheat">' +
-      (isIrregMode ? '📖 Tra bảng V1–V2–V3' : '📖 Tra công thức 12 thì') +
+      (isIrregMode ? '📖 Tra bảng (' + irregCounts.total + ' từ)' : '📖 Tra công thức 12 thì') +
       '    </button>' +
       '    <button type="button" class="btn btn-secondary btn-sm" id="btn-grammar-ai-more">✨ AI +5 câu mới</button>' +
       '  </div>' +
@@ -2862,12 +2948,19 @@
     const restartGrammarDeck = () => {
       const newTopic = document.getElementById('grammar-topic-select').value;
       const newCount = parseInt(document.getElementById('grammar-count-select').value, 10) || 10;
+      const formSel = document.getElementById('grammar-irreg-form-select');
+      const newAskForm = formSel ? formSel.value : (s.grammarIrregForm || 'mix');
       s.grammarTopic = newTopic;
+      s.grammarIrregForm = newAskForm;
       s.grammarCount = newCount;
-      s.grammarQuestions = global.VocabGrammar.buildGrammarQuizPool({ topic: newTopic, count: newCount });
+      s.grammarQuestions = global.VocabGrammar.buildGrammarQuizPool({
+        topic: newTopic,
+        count: newCount,
+        askForm: newAskForm
+      });
       s.words = s.grammarQuestions.map((item) => ({
         id: 'gram_' + Math.random().toString(36).slice(2, 8),
-        word: item.badge || '12 Thì',
+        word: item.badge || (isIrregMode ? 'Bất quy tắc' : '12 Thì'),
         ipa: item.verbInfo || '',
         meaning: item.prompt,
         _grammarQ: item
@@ -2882,6 +2975,10 @@
 
     document.getElementById('grammar-topic-select').addEventListener('change', restartGrammarDeck);
     document.getElementById('grammar-count-select').addEventListener('change', restartGrammarDeck);
+    const irregFormSelectEl = document.getElementById('grammar-irreg-form-select');
+    if (irregFormSelectEl) {
+      irregFormSelectEl.addEventListener('change', restartGrammarDeck);
+    }
 
     const cheatBtn = document.getElementById('btn-grammar-cheat');
     const cheatPanel = document.getElementById('grammar-cheat-panel');
@@ -2950,15 +3047,35 @@
         applyTenseCheatFilter();
       });
     });
-    if (searchVerbInput) {
-      searchVerbInput.addEventListener('input', () => {
-        const kw = searchVerbInput.value.trim().toLowerCase();
-        document.querySelectorAll('#cheat-verbs-tbody tr').forEach((tr) => {
-          const hay = tr.getAttribute('data-verb-search') || '';
-          tr.classList.toggle('hidden', Boolean(kw && !hay.includes(kw)));
-        });
+    function applyVerbCheatFilter() {
+      const tier = s.grammarCheatVerbTier || 'all';
+      const kw = searchVerbInput ? searchVerbInput.value.trim().toLowerCase() : '';
+      let visibleCount = 0;
+      document.querySelectorAll('#cheat-verbs-tbody tr').forEach((tr) => {
+        const rowTier = tr.getAttribute('data-verb-tier') || 'common';
+        const hay = tr.getAttribute('data-verb-search') || '';
+        const matchTier = tier === 'all' || rowTier === tier;
+        const matchKw = !kw || hay.includes(kw);
+        const show = matchTier && matchKw;
+        tr.classList.toggle('hidden', !show);
+        if (show) visibleCount++;
       });
+      const emptyEl = document.getElementById('cheat-verbs-empty');
+      if (emptyEl) emptyEl.classList.toggle('hidden', visibleCount > 0);
     }
+
+    if (searchVerbInput) {
+      searchVerbInput.addEventListener('input', applyVerbCheatFilter);
+    }
+    document.querySelectorAll('[data-cheat-verb-tier]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        s.grammarCheatVerbTier = btn.getAttribute('data-cheat-verb-tier') || 'all';
+        document.querySelectorAll('[data-cheat-verb-tier]').forEach((b) => {
+          b.classList.toggle('active', b === btn);
+        });
+        applyVerbCheatFilter();
+      });
+    });
 
     const aiMoreBtn = document.getElementById('btn-grammar-ai-more');
     if (aiMoreBtn) {
@@ -2966,11 +3083,14 @@
         aiMoreBtn.disabled = true;
         aiMoreBtn.textContent = '⏳ AI đang tạo...';
         try {
-          const extras = await generateAiGrammarExtras(s.grammarTopic || 'all');
+          const extras = await generateAiGrammarExtras(
+            s.grammarTopic || (isIrregMode ? 'irregular_common' : 'tenses_all'),
+            s.grammarIrregForm || 'mix'
+          );
           s.grammarQuestions.splice(s.index + 1, 0, ...extras);
           s.words = s.grammarQuestions.map((item) => ({
             id: 'gram_' + Math.random().toString(36).slice(2, 8),
-            word: item.badge || '12 Thì',
+            word: item.badge || (isIrregMode ? 'Bất quy tắc' : '12 Thì'),
             ipa: item.verbInfo || '',
             meaning: item.prompt,
             _grammarQ: item
@@ -3085,7 +3205,16 @@
           '  </div>' +
           '  <div id="gram-trans-full-slot" class="inline-translation hidden"></div>' +
           '</div>'
-        : '') +
+        : q.verbSpeak
+          ? '<div class="ai-grade-row">' +
+            '  <div class="ai-sample-line">' +
+            '    <div><strong>Phát âm 3 cột (V1 → V2 → V3):</strong> <span class="text-emerald" style="font-weight:600">' + escapeHtml(q.verbSpeak.replace(/,\s*/g, ' → ')) + '</span></div>' +
+            '    <span class="sentence-actions">' +
+            '      <button type="button" class="mini-btn" id="btn-gram-speak-verb" title="Nghe phát âm V1 – V2 – V3">🔊</button>' +
+            '    </span>' +
+            '  </div>' +
+            '</div>'
+          : '') +
       '  <div class="form-actions-row">' +
       '    <button type="button" class="btn btn-primary btn-sm" id="btn-quiz-next">Câu tiếp theo →</button>' +
       '  </div>' +
@@ -3100,6 +3229,10 @@
         document.getElementById('gram-trans-full-slot'),
         fullSentence
       );
+    } else if (q.verbSpeak) {
+      if (s.config.autoSpeak) speakWord(q.verbSpeak);
+      const spVerbBtn = document.getElementById('btn-gram-speak-verb');
+      if (spVerbBtn) spVerbBtn.addEventListener('click', () => speakWord(q.verbSpeak));
     }
 
     document.getElementById('btn-quiz-next').addEventListener('click', () => {
@@ -3168,7 +3301,7 @@
         if (['1', '2', '3', '4'].includes(e.key) && !s.answeredCurrent) {
           e.preventDefault();
           const q = s.grammarQuestions && s.grammarQuestions[s.index];
-          handleGrammarPick(parseInt(e.key, 10) - 1, Boolean(q && q.prompt && q.prompt.includes('_______')));
+          handleGrammarPick(parseInt(e.key, 10) - 1, Boolean(q && !q.isIrregularDrill && q.prompt && q.prompt.includes('_______')));
           return;
         }
         if ((e.key === 'Enter' || e.key === ' ') && s.answeredCurrent) {
